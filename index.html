@@ -1237,7 +1237,7 @@
 <body>
   <div class="wrap">
     <div class="intro-banner">
-      <div class="ib-title">🎮 30초 무료 체험 · 내 손안의 배달 시뮬레이터</div>
+      <div class="ib-title">🎮 무료 체험 · 내 손안의 첫 배달 시뮬레이터</div>
       <div class="ib-sub">아래 스마트폰 화면을 순서대로 눌러보시면, 실제로 배달해서 돈이 들어오는 과정을 미리 경험해 보실 수 있어요!</div>
     </div>
 
@@ -1329,7 +1329,7 @@
       </button>
 
       <div class="cam-overlay" id="camOverlay">
-        <div class="cam-guide" id="camGuide" style="position:absolute; bottom:82px; left:50%; transform:translateX(-50%); z-index:2;">📸 1204호와 바닥 봉투가 다 들어오게 맞추세요!</div>
+        <div class="cam-guide" id="camGuide" style="position:absolute; bottom:82px; left:50%; transform:translateX(-50%); z-index:2;">↕️ 위아래로 움직여 1204호와 바닥 봉투를 맞추세요!</div>
         <div class="cam-frame" id="camFrame">
           <span class="cam-corner tl"></span><span class="cam-corner tr"></span>
           <span class="cam-corner bl"></span><span class="cam-corner br"></span>
@@ -1371,7 +1371,7 @@
 
     <!-- 추후 버전업 수익화 시 활성화 (현재는 게임 체험 100% 집중) -->
     <section class="gate-card" id="gateCard" style="display:none !important;">
-      <h2 class="gate-title">🎉 첫 배달 +4,200원 완료! 생각보다 쉽죠?</h2>
+      <h2 class="gate-title">🎉 첫 배달 모의 체험(+4,200원) 완료! 생각보다 쉽죠?</h2>
       <p class="gate-desc">
         방금 누르신 순서 그대로 실제 앱에서도 돌아갑니다. 이제 <strong>내 탈것에 맞는 가입 · 안전교육 · 통장 등록</strong> 안내를 전부 열어드릴까요?
       </p>
@@ -1739,7 +1739,7 @@
       shutterBtn.classList.toggle('locked', !ok);
       camGuide.textContent = ok
         ? '✅ 1204호 & 바닥 봉투 OK! 셔터를 누르세요'
-        : '⚠️ 1204호와 바닥 봉투가 다 들어오게 맞추세요! (배달 거지 방지)';
+        : '⚠️ 위아래로 움직여 1204호와 바닥 봉투를 맞추세요! (미수령 분쟁 예방)';
     }
 
     (function bindCamDrag() {
@@ -2274,17 +2274,17 @@
         hudMoney.textContent = '₩ 4,200';
         hudState.textContent = '배달 1건 정산 완료!';
         phoneScreen.innerHTML = `
-          <div class="p-title"><span style="color:#5eead4;">🎉 축하합니다!</span><span style="color:#5eead4;">+4,200원</span></div>
-          <div class="p-sub" style="color:#f8fafc; font-weight:700;">배달로 인한 첫 수입이 발생하였습니다!<br/><span style="color:var(--muted); font-weight:400;">아래 의견방에서 다른 분들과 소감을 나눠보세요!</span></div>
+          <div class="p-title"><span style="color:#5eead4;">🎉 축하합니다! (모의 정산)</span><span style="color:#5eead4;">+4,200원</span></div>
+          <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">실제 정산·입금은 공식 앱 가입 후 진행됩니다.</span></div>
           <button class="p-btn" type="button" onclick="resetGame()">다시 한 번 체험하기</button>
         `;
         const bs = document.getElementById('boardSection');
         if (bs) {
           bs.style.display = 'block';
           const fallbackPosts = [
-            {id:3, nick:"예비라이더", tag:"질문", body:"실전처럼 해보니까 감이 확 오네요! 완전 초보는 오토바이랑 전기자전거 중 뭐부터 많이 시작하나요?", likes:4, created_at:"2026-12-12 12:10"},
-            {id:2, nick:"40대도전", tag:"응원", body:"나이 때문에 망설였는데 시뮬레이터 해보니까 순서가 눈에 그려져서 용기가 납니다. 다들 안전운전하세요!", likes:5, created_at:"2026-12-12 11:45"},
-            {id:1, nick:"배달준비생", tag:"피드백", body:"공동현관 비번 입력이랑 벨 X 함정 진짜 현실적이네요 ㅋㅋ 인증 사진 각도 맞추는 거 도움 많이 됐어요!", likes:3, created_at:"2026-12-12 11:20"}
+            {id:3, nick:"예비라이더 (예시)", tag:"질문", body:"실전처럼 해보니까 감이 확 오네요! 완전 초보는 오토바이랑 전기자전거 중 뭐부터 많이 시작하나요?", likes:4, created_at:"2026-12-12 12:10"},
+            {id:2, nick:"40대도전 (예시)", tag:"응원", body:"나이 때문에 망설였는데 시뮬레이터 해보니까 순서가 눈에 그려져서 용기가 납니다. 다들 안전운전하세요!", likes:5, created_at:"2026-12-12 11:45"},
+            {id:1, nick:"배달준비생 (예시)", tag:"피드백", body:"공동현관 비번 입력이랑 벨 X 함정 진짜 현실적이네요 ㅋㅋ 인증 사진 각도 맞추는 거 도움 많이 됐어요!", likes:3, created_at:"2026-12-12 11:20"}
           ];
           renderBoardPosts((window.initialData && window.initialData.posts) || fallbackPosts);
           refreshBoard();
@@ -2519,7 +2519,7 @@
     window.finishCall = function () {
       if (!isCamFramed()) {
         playAlert();
-        warnToast.innerHTML = '🚨 <strong>동·호수(1204)와 바닥 봉투</strong>가 다 들어가야 찍혀요!<br/>안 그러면 배달 거지(미수령 주장) 분쟁 시 증빙이 안 됩니다!';
+        warnToast.innerHTML = '🚨 <strong>동·호수(1204)와 바닥 봉투</strong>가 다 들어가야 찍혀요!<br/>미수령 분쟁을 예방하려면 전달 위치가 한 화면에 나와야 해요.';
         warnToast.style.display = 'block';
         setTimeout(() => { warnToast.style.display = 'none'; }, 2400);
         return;
