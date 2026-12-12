@@ -1,0 +1,2728 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>배달 시작하기 · 실전 시뮬레이터</title>
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --surface: #171a23;
+      --surface-2: #222634;
+      --ink: #f5f6fa;
+      --muted: #9aa3b2;
+      --line: #2e3446;
+      --accent: #ff5722;
+      --accent-soft: rgba(255, 87, 34, 0.16);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --gold: #fbbf24;
+      --link: #60a5fa;
+      --link-bg: rgba(96, 165, 250, 0.14);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    body {
+      padding: 12px 12px calc(36px + env(safe-area-inset-bottom));
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+
+    /* Intro Banner */
+    .intro-banner {
+      background: linear-gradient(135deg, #1d2230 0%, #262d40 100%);
+      border: 1px solid #38415a;
+      border-radius: 18px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .intro-banner .ib-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+    .intro-banner .ib-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* GTA First-Person Stage */
+    .stage {
+      position: relative;
+      height: 500px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid #2c3244;
+      box-shadow: var(--shadow);
+      background: #090b10;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      body {
+        padding: 6px 0 calc(16px + env(safe-area-inset-bottom));
+      }
+      .intro-banner {
+        margin: 0 8px 8px;
+        border-radius: 14px;
+        padding: 10px 12px;
+      }
+      .stage {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        height: calc(100dvh - 104px);
+        min-height: 500px;
+        max-height: 780px;
+        margin-bottom: 0;
+      }
+    }
+    .scene-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      transition: opacity 0.45s ease, transform 1.2s ease;
+    }
+    .scene-img.hand-focus {
+      object-position: center 20%;
+    }
+    .scene-img.door-focus {
+      object-position: 32% 50%;
+    }
+    .scene-img.contain-fit {
+      object-fit: contain;
+      object-position: center center;
+    }
+    .scene-img.buzz-bg {
+      animation: bgBuzz 0.16s infinite;
+    }
+    @keyframes bgBuzz {
+      0%, 100% { transform: scale(1.02) translate(0, 0); }
+      25% { transform: scale(1.02) translate(-3px, 1px); }
+      75% { transform: scale(1.02) translate(3px, -1px); }
+    }
+    .buzz-badge {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      background: rgba(16, 19, 27, 0.9);
+      border: 2px solid #fbbf24;
+      color: #fde68a;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      display: none;
+      box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
+      animation: ringPulse 0.9s infinite;
+      white-space: nowrap;
+    }
+    .scene-img.riding {
+      animation: roadZoom 9s linear forwards;
+    }
+    @keyframes roadZoom {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.12); }
+    }
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,12,18,0.68) 0%, rgba(10,12,18,0.12) 42%, rgba(10,12,18,0.86) 100%);
+      pointer-events: none;
+    }
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      z-index: 20;
+    }
+    .flash.on { opacity: 0.85; }
+
+    /* Top GTA HUD */
+    .gta-hud {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+    }
+    .hud-pill {
+      background: rgba(16, 19, 27, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+    .dot.live { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .hud-money {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold);
+      font-size: 14px;
+    }
+
+    /* Realistic Smartphone Mockup Overlay */
+    .phone-frame {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%) translateY(0) scale(1);
+      width: calc(100% - 26px);
+      max-width: 330px;
+      background: #10141e;
+      border: 4px solid #47516b;
+      border-radius: 28px;
+      padding: 10px 13px 8px;
+      z-index: 6;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.75), inset 0 0 0 1px rgba(255,255,255,0.08);
+      opacity: 1;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .phone-frame.slow-rise {
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+    }
+    .phone-frame.mini-notify {
+      width: 220px;
+      bottom: 24px;
+      padding: 10px 12px 12px;
+      border-radius: 30px;
+      background: linear-gradient(160deg, #1f2937 0%, #0b0f17 100%);
+      border: 4px solid #64748b;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.12);
+    }
+    .phone-frame.on-hand {
+      bottom: 14px;
+    }
+    .phone-frame.riding-compact {
+      bottom: 10px;
+      padding: 8px 12px 6px;
+      background: rgba(16, 20, 30, 0.86);
+      backdrop-filter: blur(8px);
+      border-width: 2px;
+      border-radius: 20px;
+    }
+    .phone-frame.riding-compact .phone-notch,
+    .phone-frame.riding-compact .phone-homebar {
+      display: none;
+    }
+    .ride-overlay {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 54px;
+      z-index: 5;
+      background: rgba(12, 18, 30, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: none;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .phone-frame.hidden {
+      transform: translateX(-50%) translateY(120%) scale(0.9);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .hand-hotspot {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 12px;
+    }
+    .hotspot-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 87, 34, 0.28);
+      border: 3px solid #ff8c61;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 0 0 0 rgba(255, 87, 34, 0.65);
+      animation: ringPulse 1.6s infinite;
+    }
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 87, 34, 0.7); transform: scale(0.96); }
+      70% { box-shadow: 0 0 0 18px rgba(255, 87, 34, 0); transform: scale(1.04); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 87, 34, 0); transform: scale(0.96); }
+    }
+    .hotspot-label {
+      background: rgba(16, 19, 27, 0.92);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      top: 56px;
+      width: 3px;
+      height: 36px;
+      background: #64708f;
+      border-radius: 0 3px 3px 0;
+    }
+    .phone-notch {
+      width: 68px; height: 14px;
+      background: #07090e;
+      border-radius: 999px;
+      margin: 0 auto 8px;
+      border: 1px solid #2c3347;
+    }
+    .phone-homebar {
+      width: 90px; height: 4px;
+      background: #4b556e;
+      border-radius: 999px;
+      margin: 10px auto 2px;
+    }
+    .back-row {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 6px;
+    }
+    .back-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .phone-frame.buzz {
+      animation: phoneBuzz 0.35s ease-in-out 4;
+      border-color: #2AC1BC;
+    }
+    @keyframes phoneBuzz {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      25% { transform: translateX(calc(-50% - 4px)) rotate(-1deg); }
+      75% { transform: translateX(calc(-50% + 4px)) rotate(1deg); }
+    }
+    .scene-img.blur-in {
+      animation: blurIn 1.1s ease-out forwards;
+    }
+    @keyframes blurIn {
+      0% { filter: blur(18px) brightness(1.45); transform: scale(1.06); }
+      100% { filter: blur(0px) brightness(1); transform: scale(1); }
+    }
+    .scene-img.doom-in {
+      animation: quakeDoom 0.95s ease-out forwards;
+    }
+    @keyframes quakeDoom {
+      0% { filter: brightness(0.45) contrast(1.3); transform: scale(1.16) translate(0, 0); }
+      12% { transform: scale(1.14) translate(-11px, 6px) rotate(-1.2deg); }
+      24% { transform: scale(1.12) translate(10px, -7px) rotate(1.1deg); }
+      36% { filter: brightness(0.8) contrast(1.15); transform: scale(1.09) translate(-9px, -5px) rotate(-0.9deg); }
+      48% { transform: scale(1.07) translate(8px, 6px) rotate(0.8deg); }
+      62% { transform: scale(1.04) translate(-6px, 4px) rotate(-0.5deg); }
+      76% { transform: scale(1.02) translate(5px, -3px) rotate(0.4deg); }
+      88% { transform: scale(1.01) translate(-3px, 2px) rotate(-0.2deg); }
+      100% { filter: brightness(0.95) contrast(1.05); transform: scale(1) translate(0, 0) rotate(0deg); }
+    }
+    .speech-bubble {
+      position: absolute;
+      top: 18%;
+      left: 42%;
+      transform: none;
+      max-width: 182px;
+      background: #ffffff;
+      border: 2.5px solid #111827;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.4;
+      padding: 8px 11px;
+      border-radius: 16px;
+      box-shadow: 0 6px 0 rgba(17,24,39,0.28), 0 10px 24px rgba(0,0,0,0.45);
+      z-index: 7;
+      white-space: normal;
+      display: none;
+      animation: bubbleIn 0.35s ease-out;
+    }
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: scale(0.85) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 16px;
+      border-width: 9px 9px 0 0;
+      border-style: solid;
+      border-color: #111827 transparent transparent transparent;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 18px;
+      z-index: 1;
+      border-width: 6px 6px 0 0;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+    }
+    .memo-box {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #fde68a;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .pin-disp {
+      background: #090b10;
+      border: 1px solid #3c445c;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-align: center;
+      color: #34d399;
+      margin-bottom: 7px;
+      min-height: 34px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .k-btn {
+      background: #252b3b;
+      border: 1px solid #3c445c;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 7px 0;
+      cursor: pointer;
+    }
+    .k-btn:active { background: #2AC1BC; }
+    .gate-hotspot {
+      position: absolute;
+      left: 88%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .gate-hotspot .hotspot-label {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+    .door-hotspot {
+      position: absolute;
+      left: 62%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .place-hotspot {
+      position: absolute;
+      left: 24%;
+      top: 72%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .top-back-row {
+      position: absolute;
+      left: 14px;
+      bottom: 16px;
+      z-index: 9;
+      display: none;
+    }
+    .phone-call-hotspot, .bag-hotspot, .b101-hotspot, .b102-hotspot, .elev-hotspot, .bell-hotspot, .done-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 8;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .phone-call-hotspot { left: 52%; top: 55%; }
+    .bag-hotspot { left: 72%; top: 64%; }
+    .b101-hotspot { left: 22%; top: 44%; }
+    .b102-hotspot { left: 82%; top: 44%; }
+    .elev-hotspot { left: 72%; top: 42%; }
+    .bell-hotspot { left: 24%; top: 20%; }
+    .done-hotspot { left: 56%; top: 20%; }
+    .elev-floor-badge {
+      position: absolute;
+      top: 10%;
+      left: 72%;
+      transform: translateX(-50%);
+      z-index: 8;
+      display: none;
+      background: #090b10;
+      border: 2px solid #2AC1BC;
+      color: #5eead4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    }
+    .warn-toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 340px;
+      z-index: 12;
+      display: none;
+      background: rgba(127, 29, 29, 0.94);
+      border: 1.5px solid #f87171;
+      color: #fef2f2;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+      text-align: center;
+    }
+    .skip-btn {
+      background: rgba(42, 193, 188, 0.18);
+      border: 1px solid rgba(42, 193, 188, 0.55);
+      color: #5eead4;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .top-back-btn {
+      background: rgba(16, 19, 27, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .splash-box {
+      background: linear-gradient(135deg, #2AC1BC, #18A49F);
+      border-radius: 16px;
+      padding: 26px 14px;
+      text-align: center;
+      color: #fff;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      margin: 12px auto 0;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cam-overlay {
+      position: absolute;
+      inset: 38px 8px 10px;
+      z-index: 7;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+    }
+    .cam-frame {
+      position: relative;
+      width: 78%;
+      max-width: 300px;
+      height: 84%;
+      border: 2px dashed rgba(255,255,255,0.75);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.36);
+      border-radius: 14px;
+      pointer-events: none;
+      transition: transform 0.04s linear, border-color 0.2s ease;
+    }
+    .cam-frame.ok { border-color: #2AC1BC; border-style: solid; }
+    .cam-frame.bad { border-color: #f87171; border-style: dashed; }
+    .cam-frame.bad .cam-corner { border-color: #f87171; }
+    .cam-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: #2AC1BC;
+      border-style: solid;
+    }
+    .cam-corner.tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-radius: 10px 0 0 0; }
+    .cam-corner.tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; border-radius: 0 10px 0 0; }
+    .cam-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; border-radius: 0 0 0 10px; }
+    .cam-corner.br { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-radius: 0 0 10px 0; }
+    .cam-guide {
+      background: rgba(16, 19, 27, 0.9);
+      border: 1px solid rgba(42,193,188,0.6);
+      color: #5eead4;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      max-width: calc(100% - 20px);
+      text-align: center;
+      line-height: 1.35;
+    }
+    .cam-guide.bad {
+      border-color: rgba(248, 113, 113, 0.8);
+      color: #fecaca;
+    }
+    .shutter-btn {
+      pointer-events: auto;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #fff;
+      border: 5px solid #2AC1BC;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      font-size: 24px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      animation: btnPressGlow 1.4s infinite;
+    }
+    .shutter-btn.locked {
+      opacity: 0.45;
+      border-color: #ef4444;
+      animation: none;
+    }
+    .guide-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 6px 4px;
+    }
+    .app-ico {
+      background: #252b3d;
+      border: 1px solid #38415b;
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .app-ico.target {
+      position: relative;
+      background: linear-gradient(135deg, #0fb5ae 0%, #0d9488 100%);
+      border-color: #5eead4;
+      animation: pulse 1.5s infinite;
+    }
+    .app-finger {
+      position: absolute;
+      top: -10px;
+      right: -8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 87, 34, 0.95);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 0 0 0 rgba(255, 87, 34, 0.75);
+      animation: ringPulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .app-ico .em { font-size: 24px; display: block; margin-bottom: 4px; }
+
+    .p-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .p-sub {
+      font-size: 13px;
+      color: #c2c9d6;
+      margin-bottom: 10px;
+    }
+    .radar-map {
+      position: relative;
+      height: 82px;
+      border-radius: 12px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+        linear-gradient(0deg, rgba(255,255,255,0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+        #0c121e;
+      border: 1px solid #2b354b;
+      overflow: hidden;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radar-road {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(25deg, transparent 46%, rgba(56, 189, 248, 0.25) 48%, rgba(56, 189, 248, 0.25) 52%, transparent 54%),
+        linear-gradient(-35deg, transparent 47%, rgba(16, 185, 129, 0.22) 49%, rgba(16, 185, 129, 0.22) 51%, transparent 53%);
+    }
+    .radar-ring {
+      position: absolute;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 2px solid #34d399;
+      animation: radarPing 1.8s infinite ease-out;
+    }
+    .radar-ring.r2 { animation-delay: 0.9s; }
+    .sparkle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6;
+      display: none;
+    }
+    .sparkle-aura {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 42% 42%, rgba(255, 240, 175, 0.38), rgba(255, 195, 225, 0.16) 42%, transparent 70%);
+      animation: auraFlash 1.7s ease-out forwards;
+    }
+    @keyframes auraFlash {
+      0% { opacity: 0; transform: scale(0.92); }
+      22% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.06); }
+    }
+    .sparkle-star {
+      position: absolute;
+      color: #fff8c5;
+      text-shadow: 0 0 8px rgba(255, 225, 120, 0.95), 0 0 16px rgba(255, 180, 220, 0.75);
+      animation: sparklePop 1.5s ease-out forwards;
+      user-select: none;
+    }
+    @keyframes sparklePop {
+      0% { opacity: 0; transform: scale(0.2) rotate(0deg) translateY(8px); }
+      30% { opacity: 1; transform: scale(1.25) rotate(25deg) translateY(-4px); }
+      70% { opacity: 0.9; transform: scale(0.95) rotate(45deg) translateY(-12px); }
+      100% { opacity: 0; transform: scale(0.3) rotate(75deg) translateY(-20px); }
+    }
+    .title-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 16px 20px;
+      background: linear-gradient(180deg, rgba(10,14,23,0) 42%, rgba(10,14,23,0.78) 68%, rgba(10,14,23,0.95) 100%);
+      cursor: pointer;
+    }
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      background: rgba(42, 193, 188, 0.22);
+      border: 1px solid rgba(94, 234, 212, 0.55);
+      color: #5eead4;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      backdrop-filter: blur(6px);
+    }
+    .title-h1 {
+      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-size: 24px;
+      line-height: 1.25;
+      color: #ffffff;
+      margin: 0 0 6px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      font-weight: 400;
+    }
+    .title-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin: 0 0 14px;
+      word-break: keep-all;
+    }
+    .title-cta {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: linear-gradient(135deg, #2AC1BC, #18A49F);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      animation: btnPressGlow 1.5s infinite;
+    }
+    .board-section {
+      display: none;
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow);
+    }
+    .board-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .board-title {
+      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-size: 19px;
+      font-weight: 400;
+      margin: 0;
+    }
+    .board-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: #2AC1BC;
+      background: rgba(42, 193, 188, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .board-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      word-break: keep-all;
+    }
+    .board-form {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+    .board-tags {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .b-tag {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .b-tag.active {
+      background: #2AC1BC;
+      border-color: #2AC1BC;
+      color: #fff;
+    }
+    .board-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .board-input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .board-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: none;
+      min-height: 58px;
+    }
+    .board-submit {
+      width: 100%;
+      margin-top: 7px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2AC1BC, #18A49F);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .board-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .board-item {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+    .board-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+    }
+    .b-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 5px;
+    }
+    .b-pill.응원 { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .b-pill.질문 { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .b-pill.피드백 { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+    .board-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+      word-break: keep-all;
+      margin-bottom: 6px;
+    }
+    .board-like-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    @keyframes radarPing {
+      0% { width: 18px; height: 18px; opacity: 0.95; }
+      100% { width: 130px; height: 130px; opacity: 0; }
+    }
+    .radar-center {
+      position: relative;
+      z-index: 2;
+      font-size: 18px;
+      background: #10b981;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+    }
+    .route-minimap {
+      position: relative;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px) 0 0 / 20px 20px,
+        linear-gradient(0deg, rgba(255,255,255,0.04) 1px, transparent 1px) 0 0 / 20px 20px,
+        #0c121e;
+      border: 1px solid #2b354b;
+      border-radius: 12px;
+      padding: 12px 14px 10px;
+      margin-bottom: 10px;
+    }
+    .route-track {
+      position: relative;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      margin: 4px 14px 6px;
+    }
+    .route-line {
+      width: 100%;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #475569 0 8px, transparent 8px 14px);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+    .route-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 999px;
+    }
+    .route-scooter {
+      position: absolute;
+      left: 0%;
+      top: 50%;
+      transform: translate(-50%, -58%) scaleX(-1);
+      font-size: 22px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+      z-index: 2;
+    }
+    .route-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .route-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #171e2e;
+      border: 1px solid #334155;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .route-pin.dest {
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .timer-bar {
+      height: 5px;
+      background: #2f364a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #2AC1BC, #5eead4);
+      transition: width 0.2s linear;
+    }
+    .p-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.28);
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #2AC1BC, #18A49F);
+      cursor: pointer;
+    }
+    .p-btn:not(:disabled) {
+      animation: btnPressGlow 1.5s infinite;
+    }
+    @keyframes btnPressGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(42, 193, 188, 0.65); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(42, 193, 188, 0); transform: scale(1.02); }
+    }
+    .p-btn.mint { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
+    .p-btn.ok { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
+    .p-btn:disabled { opacity: 0.6; cursor: default; border-color: transparent; }
+
+    /* Gate & Guide */
+    .gate-card {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .gate-title {
+      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-size: 21px;
+      margin: 0 0 6px;
+      font-weight: 400;
+    }
+    .gate-desc { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--accent-soft);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .agree-row input {
+      width: 20px; height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .lock-banner {
+      background: var(--surface);
+      border: 1.5px dashed var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .guide-wrap.locked-blur {
+      filter: blur(5px);
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.4;
+    }
+    .q-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .q-head {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .q-title { font-size: 15px; font-weight: 800; }
+    .q-body { display: none; padding: 0 16px 16px; border-top: 1px dashed var(--line); }
+    .q-card.open .q-body { display: block; }
+    .step-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+    .step-box ol { margin: 6px 0 0; padding-left: 20px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .chip {
+      border: 1.5px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .ext-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--link-bg);
+      color: var(--link);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      margin-top: 8px;
+    }
+    .code-copy {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="intro-banner">
+      <div class="ib-title">🎮 30초 무료 체험 · 내 손안의 배달 시뮬레이터</div>
+      <div class="ib-sub">아래 스마트폰 화면을 순서대로 눌러보시면, 실제로 배달해서 돈이 들어오는 과정을 미리 경험해 보실 수 있어요!</div>
+    </div>
+
+    <!-- GTA 1인칭 실사 시뮬레이터 -->
+    <section class="stage">
+      <img id="sceneImg" class="scene-img" src="scene-hand.png" alt="배달 시뮬레이터 화면" />
+      <div class="stage-vignette"></div>
+      <div class="flash" id="flashFx"></div>
+
+      <div class="gta-hud">
+        <span class="hud-pill"><span class="dot" id="hudDot"></span><span id="hudState">오프라인 대기</span></span>
+        <span class="hud-pill hud-money" id="hudMoney">₩ 0</span>
+      </div>
+
+      <div class="top-back-row" id="topBackRow">
+        <button class="top-back-btn" type="button" onclick="goBackStep()">← 이전 단계</button>
+      </div>
+
+      <div class="speech-bubble" id="speechBubble"></div>
+
+      <div class="title-overlay" id="titleOverlay" onclick="startFromTitle()">
+        <span class="title-badge">🛵 예비 라이더 실전 체험</span>
+        <h2 class="title-h1">누구나 할 수 있어요, 첫 배달!</h2>
+        <p class="title-desc">청년·중장년 누구나 부담 없이 시작할 수 있도록 만든 1인칭 배달 모의 체험 시뮬레이터입니다. 콜 수락부터 문 앞 배달까지 미리 경험해 보세요!</p>
+        <div class="title-cta">👆 화면을 터치해 체험 시작하기</div>
+      </div>
+
+      <div class="ride-overlay" id="rideOverlay"></div>
+
+      <div class="buzz-badge" id="buzzBadge">📳 부르르~ 띠링!! 새 콜 수신!</div>
+
+      <button class="hand-hotspot" id="handHotspot" type="button" onclick="openPhoneFromCover()">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">스마트폰을 눌러 켜 보세요!</span>
+      </button>
+
+      <button class="phone-call-hotspot" id="phoneCallHotspot" type="button" onclick="goStep('incoming')">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">콜 확인하기</span>
+      </button>
+
+      <button class="door-hotspot" id="doorHotspot" type="button" onclick="goStep('store_wait')">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">문 열고 들어가기</span>
+      </button>
+
+      <button class="gate-hotspot" id="gateHotspot" type="button" onclick="openGatePad()">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">로비폰 누르기</span>
+      </button>
+
+      <button class="place-hotspot" id="placeHotspot" type="button" onclick="goStep('door_cam')">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">여기에 물건을 내려놓습니다</span>
+      </button>
+
+      <div class="warn-toast" id="warnToast"></div>
+      <div class="sparkle-layer" id="sparkleLayer"></div>
+      <div class="elev-floor-badge" id="elevFloorBadge">1F</div>
+
+      <button class="bag-hotspot" id="bagHotspot" type="button" onclick="goStep('store_pickup')">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">봉투 번호 확인·픽업</span>
+      </button>
+
+      <button class="b101-hotspot" id="b101Hotspot" type="button" onclick="pickBuilding(101)">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">101동</span>
+      </button>
+
+      <button class="b102-hotspot" id="b102Hotspot" type="button" onclick="pickBuilding(102)">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">102동</span>
+      </button>
+
+      <button class="elev-hotspot" id="elevHotspot" type="button" onclick="pressElev12()">
+        <span class="hotspot-ring">👆</span>
+        <span class="hotspot-label">12층 누르기</span>
+      </button>
+
+      <button class="bell-hotspot" id="bellHotspot" type="button" onclick="ringBellTrap()">
+        <span class="hotspot-ring" style="width:40px; height:40px; font-size:18px;">🔔</span>
+        <span class="hotspot-label" style="font-size:10px; padding:3px 7px;">벨 누르기</span>
+      </button>
+
+      <button class="done-hotspot" id="doneHotspot" type="button" onclick="openFinishPhone()">
+        <span class="hotspot-ring" style="width:44px; height:44px; font-size:20px; background:rgba(42,193,188,0.35); border-color:#2AC1BC;">✅</span>
+        <span class="hotspot-label" style="font-size:11px; padding:4px 9px; color:#5eead4; border-color:#2AC1BC;">👆 배달 완료</span>
+      </button>
+
+      <div class="cam-overlay" id="camOverlay">
+        <div class="cam-guide" id="camGuide" style="position:absolute; bottom:82px; left:50%; transform:translateX(-50%); z-index:2;">📸 1204호와 바닥 봉투가 다 들어오게 맞추세요!</div>
+        <div class="cam-frame" id="camFrame">
+          <span class="cam-corner tl"></span><span class="cam-corner tr"></span>
+          <span class="cam-corner bl"></span><span class="cam-corner br"></span>
+        </div>
+        <button class="shutter-btn" id="shutterBtn" style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); z-index:2;" type="button" onclick="finishCall()">📸</button>
+      </div>
+
+      <div class="phone-frame hidden" id="phoneFrame">
+        <div class="phone-notch"></div>
+        <div class="back-row" id="backRow"><button class="back-btn" type="button" onclick="goBackStep()">← 이전 단계</button></div>
+        <div id="phoneScreen"></div>
+        <div class="phone-homebar"></div>
+      </div>
+    </section>
+
+    <section class="board-section" id="boardSection">
+      <div class="board-head">
+        <h2 class="board-title">💬 예비 라이더 한 줄 의견 · 질문방</h2>
+        <span class="board-count" id="boardCount">0개</span>
+      </div>
+      <p class="board-sub">체험해 보신 소감이나 개선 피드백을 모아보는 공간이에요! <span style="color:#5eead4;">(외부 공유 체험판은 읽기 전용이며, 의견은 협업판 또는 전달해 주신 분께 남겨 주세요!)</span></p>
+
+      <div class="board-form">
+        <div class="board-tags" id="boardTags">
+          <button class="b-tag active" type="button" onclick="pickBoardTag('응원', this)">👏 응원</button>
+          <button class="b-tag" type="button" onclick="pickBoardTag('질문', this)">❓ 질문</button>
+          <button class="b-tag" type="button" onclick="pickBoardTag('피드백', this)">💡 피드백</button>
+        </div>
+        <div class="board-row">
+          <input class="board-input" id="boardNick" type="text" maxlength="16" placeholder="닉네임 (비우면 익명 라이더)" />
+        </div>
+        <textarea class="board-textarea" id="boardBody" maxlength="140" placeholder="체험 소감이나 궁금한 점을 한 줄로 남겨 보세요! (최대 140자)"></textarea>
+        <button class="board-submit" id="boardSubmitBtn" type="button" onclick="submitBoardPost()">의견 남기기</button>
+        <div id="boardErr" style="display:none; color:#f87171; font-size:11.5px; font-weight:700; margin-top:6px;"></div>
+      </div>
+
+      <div class="board-list" id="boardList"></div>
+    </section>
+
+    <!-- 추후 버전업 수익화 시 활성화 (현재는 게임 체험 100% 집중) -->
+    <section class="gate-card" id="gateCard" style="display:none !important;">
+      <h2 class="gate-title">🎉 첫 배달 +4,200원 완료! 생각보다 쉽죠?</h2>
+      <p class="gate-desc">
+        방금 누르신 순서 그대로 실제 앱에서도 돌아갑니다. 이제 <strong>내 탈것에 맞는 가입 · 안전교육 · 통장 등록</strong> 안내를 전부 열어드릴까요?
+      </p>
+      <label class="agree-row">
+        <input type="checkbox" id="refAgreeChk" />
+        <span>네! 가입 시 추천인 <strong style="color:var(--accent);">nowave1004</strong> 입력하고 첫 배달 보너스 받으며 시작할게요.</span>
+      </label>
+      <button class="p-btn ok" id="unlockBtn" onclick="unlockGuide()">실제 배달 시작 안내 열기 🔓</button>
+      <div id="agreeWarn" style="display:none; color:var(--accent); font-size:13px; font-weight:700; margin-top:8px;">
+        위 네모 칸에 체크하시면 아래 실전 안내가 바로 열립니다!
+      </div>
+    </section>
+
+    <div class="lock-banner" id="lockBanner" style="display:none !important;">
+      🔒 위 화면의 <strong>스마트폰 배달 체험</strong>을 완료하시면 실제 시작 안내가 열립니다!
+    </div>
+
+    <!-- 잠금 해제되는 실전 가이드 (추후 버전업 시 활성화) -->
+    <div class="guide-wrap locked-blur" id="guideWrap" style="display:none !important;">
+      <div class="q-card open" id="g1">
+        <div class="q-head" onclick="toggleG(1)">
+          <span class="q-title">1. 내 탈것 고르기 &amp; 필요 서류</span>
+          <span>열기/닫기</span>
+        </div>
+        <div class="q-body">
+          <div class="chips" id="vehicleChips">
+            <button class="chip active" data-v="walk">🚶 걸어서</button>
+            <button class="chip" data-v="bike">🚲 자전거</button>
+            <button class="chip" data-v="kick">🛴 전동킥보드</button>
+            <button class="chip" data-v="moto">🛵 오토바이</button>
+            <button class="chip" data-v="car">🚗 자동차</button>
+          </div>
+          <div class="step-box" id="vGuideBox"></div>
+        </div>
+      </div>
+
+      <div class="q-card open" id="g2">
+        <div class="q-head" onclick="toggleG(2)">
+          <span class="q-title">2. 배달 앱 가입하기 (추천인 nowave1004)</span>
+          <span>열기/닫기</span>
+        </div>
+        <div class="q-body">
+          <div class="step-box">
+            <strong>하나만 하셔도 되고, 둘 다 가입해도 돼요!</strong>
+            <ol>
+              <li><strong>🟢 배민커넥트 (배달의민족 배달 앱):</strong> 주문이 제일 많아요.</li>
+              <li><strong>🔵 쿠팡이츠 배달파트너 (쿠팡 배달 앱):</strong> 화면이 단순해 쉬워요.</li>
+            </ol>
+          </div>
+          <div class="code-copy">
+            <span style="user-select:all;">nowave1004</span>
+            <span style="font-size:12px; color:var(--muted); font-family:'Pretendard',sans-serif;">추천인 (길게 눌러 복사)</span>
+          </div>
+          <a class="ext-link" href="https://join.baeminconnect.com/" target="_blank">
+            <span>🟢 배민커넥트 공식 가입하러 가기</span><span>누르기 ↗</span>
+          </a>
+          <a class="ext-link" href="https://ces.coupangeats.com/" target="_blank">
+            <span>🔵 쿠팡이츠 배달파트너 공식 가입하기</span><span>누르기 ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="q-card open" id="g3">
+        <div class="q-head" onclick="toggleG(3)">
+          <span class="q-title">3. 안전교육 사이트 &amp; 보험 확인 (필수)</span>
+          <span>열기/닫기</span>
+        </div>
+        <div class="q-body">
+          <div class="step-box">
+            <strong>순서대로 하시면 배달 버튼이 켜집니다</strong>
+            <ol>
+              <li>교육 사이트에서 <strong>새로 회원가입</strong> (배달 앱과 같은 이름·번호로!)</li>
+              <li>영상 2개 시청 후 시험(60점 이상) 통과</li>
+            </ol>
+          </div>
+          <a class="ext-link" href="https://woowahan.wisehrd.com/front/crs/main.do" target="_blank">
+            <span>🎓 배민 안전교육 사이트 바로가기</span><span>누르기 ↗</span>
+          </a>
+          <a class="ext-link" href="https://edp.wisehrd.com" target="_blank">
+            <span>🎓 쿠팡이츠 안전교육 사이트 바로가기</span><span>누르기 ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // step: 'cover' -> 'home' -> 'ready' -> 'search_ride' -> 'incoming' -> 'to_store_ride' -> 'store' -> 'to_door_ride' -> 'apt_gate' -> 'door' -> 'done'
+    let step = 'title';
+    let timerId = null;
+    let rideTimer = null;
+    let popTimer = null;
+    let popTimer2 = null;
+    const sceneImg = document.getElementById('sceneImg');
+    const phoneFrame = document.getElementById('phoneFrame');
+    const handHotspot = document.getElementById('handHotspot');
+    const phoneCallHotspot = document.getElementById('phoneCallHotspot');
+    const doorHotspot = document.getElementById('doorHotspot');
+    const bagHotspot = document.getElementById('bagHotspot');
+    const b101Hotspot = document.getElementById('b101Hotspot');
+    const b102Hotspot = document.getElementById('b102Hotspot');
+    const elevHotspot = document.getElementById('elevHotspot');
+    const bellHotspot = document.getElementById('bellHotspot');
+    const doneHotspot = document.getElementById('doneHotspot');
+    const warnToast = document.getElementById('warnToast');
+    const elevFloorBadge = document.getElementById('elevFloorBadge');
+    const camFrame = document.getElementById('camFrame');
+    const camGuide = document.getElementById('camGuide');
+    const shutterBtn = document.getElementById('shutterBtn');
+    const stageEl = document.querySelector('.stage');
+    let camOffX = 0, camOffY = 0;
+    let riderGender = 'male';
+    window.isReSearch = false;
+    window.callAttempt = 0;
+
+    const sfxPool = {};
+    const sfxFiles = {
+      moto: 'sfx-moto.mp3',
+      motoRide: 'sfx-moto-ride.mp3',
+      bell: 'sfx-bell.mp3',
+      female: 'sfx-female.mp3',
+      male: 'sfx-male.mp3',
+      suspense: 'sfx-suspense.mp3',
+      baby: 'sfx-baby.mp3',
+      elev: 'sfx-elev.mp3',
+      elevBtn: 'sfx-elev-btn.mp3',
+      win: 'sfx-win.mp3'
+    };
+    function unlockSfx(names) {
+      names.forEach(name => {
+        try {
+          if (!sfxPool[name]) {
+            const a = new Audio(sfxFiles[name]);
+            a.preload = 'auto';
+            sfxPool[name] = a;
+          }
+          const a = sfxPool[name];
+          a.muted = true;
+          const p = a.play();
+          if (p && p.then) {
+            p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+          } else {
+            a.muted = false;
+          }
+        } catch (e) {}
+      });
+    }
+    function stopAllSfx() {
+      Object.values(sfxPool).forEach(a => {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+      });
+    }
+    function playSfx(name, vol) {
+      try {
+        stopAllSfx();
+        let a = sfxPool[name];
+        if (!a) {
+          a = new Audio(sfxFiles[name]);
+          a.preload = 'auto';
+          sfxPool[name] = a;
+        }
+        a.muted = false;
+        a.volume = 1.0;
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
+    function getStoreImg() {
+      if (riderGender === 'secret') return 'scene-store-cook-pickup.png';
+      if (riderGender === 'female') return 'scene-store-male.png';
+      return 'scene-store.png';
+    }
+
+    let sharedAC = null;
+    function getAC() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!sharedAC || sharedAC.state === 'closed') sharedAC = new AC();
+      if (sharedAC.state === 'suspended') {
+        try { sharedAC.resume(); } catch (e) {}
+      }
+      return sharedAC;
+    }
+
+    function playSparkle() {
+      try {
+        const ctx = getAC();
+        if (!ctx) return;
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          const t = ctx.currentTime + idx * 0.075;
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.11, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    function playDoom() {
+      try {
+        const ctx = getAC();
+        if (!ctx) return;
+        [110, 82].forEach((f, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          const t = ctx.currentTime + idx * 0.24;
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, t);
+          o.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.38);
+          g.gain.setValueAtTime(0.16, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function playAlert() {
+      try {
+        const ctx = getAC();
+        if (!ctx) return;
+        [330, 260].forEach((f, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          const t = ctx.currentTime + idx * 0.14;
+          o.type = 'square';
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.02, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.12);
+        });
+      } catch (e) {}
+    }
+
+    function playShutter() {
+      try {
+        const ctx = getAC();
+        if (!ctx) return;
+        const clickAt = (offset, dur, freq) => {
+          const bufSize = Math.floor(ctx.sampleRate * dur);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.28));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = freq;
+          filter.Q.value = 1.4;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.05, ctx.currentTime + offset);
+          src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+          src.start(ctx.currentTime + offset);
+        };
+        clickAt(0, 0.045, 2200);
+        clickAt(0.065, 0.065, 1600);
+      } catch (e) {}
+    }
+
+    const gateHotspot = document.getElementById('gateHotspot');
+    const placeHotspot = document.getElementById('placeHotspot');
+    const camOverlay = document.getElementById('camOverlay');
+    const topBackRow = document.getElementById('topBackRow');
+    const sparkleLayer = document.getElementById('sparkleLayer');
+    const titleOverlay = document.getElementById('titleOverlay');
+    const phoneScreen = document.getElementById('phoneScreen');
+
+    (function preloadScenes() {
+      const imgs = [
+        'scene-title.png', 'scene-hand.png',
+        'scene-store-door.png', 'scene-store-empty.png', 'scene-store.png',
+        'scene-store-male.png', 'scene-store-cook.png', 'scene-store-cook-pickup.png',
+        'scene-apt-buildings.png', 'scene-apt-gate.png', 'scene-elevator.png',
+        'scene-elevator-open.png', 'scene-door-empty.png', 'scene-door-placed.png'
+      ];
+      imgs.forEach(src => { const i = new Image(); i.src = src; });
+    })();
+
+    function spawnSparkles() {
+      if (!sparkleLayer) return;
+      sparkleLayer.innerHTML = '<div class="sparkle-aura"></div>';
+      const stars = [
+        { x: 24, y: 24, s: 22, d: 0 },
+        { x: 56, y: 20, s: 18, d: 0.12 },
+        { x: 38, y: 15, s: 26, d: 0.2 },
+        { x: 18, y: 46, s: 16, d: 0.16 },
+        { x: 64, y: 38, s: 20, d: 0.08 },
+        { x: 30, y: 58, s: 18, d: 0.26 },
+        { x: 52, y: 56, s: 24, d: 0.18 },
+        { x: 44, y: 32, s: 15, d: 0.34 },
+        { x: 22, y: 34, s: 20, d: 0.4 },
+        { x: 60, y: 26, s: 22, d: 0.3 },
+        { x: 36, y: 44, s: 17, d: 0.45 },
+        { x: 48, y: 66, s: 16, d: 0.38 }
+      ];
+      stars.forEach(st => {
+        const el = document.createElement('span');
+        el.className = 'sparkle-star';
+        el.textContent = Math.random() > 0.35 ? '✦' : '✨';
+        el.style.left = st.x + '%';
+        el.style.top = st.y + '%';
+        el.style.fontSize = st.s + 'px';
+        el.style.animationDelay = st.d + 's';
+        sparkleLayer.appendChild(el);
+      });
+      sparkleLayer.style.display = 'block';
+      popTimer2 = setTimeout(() => {
+        sparkleLayer.style.display = 'none';
+        sparkleLayer.innerHTML = '';
+      }, 2000);
+    }
+
+    function showAfterImgReady(imgEl, cb, delayMs) {
+      let done = false;
+      const run = () => {
+        if (done) return;
+        done = true;
+        popTimer = setTimeout(cb, delayMs);
+      };
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        run();
+      } else {
+        imgEl.addEventListener('load', run, { once: true });
+        popTimer2 = setTimeout(run, 1200);
+      }
+    }
+    const hudDot = document.getElementById('hudDot');
+    const hudState = document.getElementById('hudState');
+    const hudMoney = document.getElementById('hudMoney');
+    const flashFx = document.getElementById('flashFx');
+    const speechBubble = document.getElementById('speechBubble');
+    const rideOverlay = document.getElementById('rideOverlay');
+    const buzzBadge = document.getElementById('buzzBadge');
+
+    function isCamFramed() {
+      if (!stageEl || !camFrame) return false;
+      const sr = stageEl.getBoundingClientRect();
+      const fr = camFrame.getBoundingClientRect();
+      if (!sr.width || !fr.width) return false;
+      const imgAspect = 4 / 3;
+      const dispH = Math.max(sr.height, sr.width / imgAspect);
+      const dispW = dispH * imgAspect;
+      const offX = (sr.width - dispW) * 0.32;
+      const offY = (sr.height - dispH) * 0.50;
+      const numX = sr.left + offX + dispW * 0.485;
+      const numY = sr.top + offY + dispH * 0.145;
+      const bagX = sr.left + offX + dispW * 0.24;
+      const bagY = sr.top + offY + dispH * 0.74;
+      const pad = 8;
+      const inBox = (x, y) => x >= fr.left + pad && x <= fr.right - pad && y >= fr.top + pad && y <= fr.bottom - pad;
+      return inBox(numX, numY) && inBox(bagX, bagY);
+    }
+
+    function updateCamJudge() {
+      const ok = isCamFramed();
+      camFrame.classList.toggle('ok', ok);
+      camFrame.classList.toggle('bad', !ok);
+      camGuide.classList.toggle('bad', !ok);
+      shutterBtn.classList.toggle('locked', !ok);
+      camGuide.textContent = ok
+        ? '✅ 1204호 & 바닥 봉투 OK! 셔터를 누르세요'
+        : '⚠️ 1204호와 바닥 봉투가 다 들어오게 맞추세요! (배달 거지 방지)';
+    }
+
+    (function bindCamDrag() {
+      let dragging = false, sx = 0, sy = 0, bx = 0, by = 0;
+      const down = (cx, cy) => { dragging = true; sx = cx; sy = cy; bx = camOffX; by = camOffY; };
+      const move = (cx, cy) => {
+        if (!dragging) return;
+        camOffX = Math.max(-75, Math.min(75, bx + (cx - sx)));
+        camOffY = Math.max(-55, Math.min(55, by + (cy - sy)));
+        camFrame.style.transform = `translate(${camOffX}px, ${camOffY}px)`;
+        updateCamJudge();
+      };
+      const up = () => { dragging = false; };
+      camOverlay.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        down(e.clientX, e.clientY);
+        camOverlay.setPointerCapture(e.pointerId);
+      });
+      camOverlay.addEventListener('pointermove', (e) => move(e.clientX, e.clientY));
+      camOverlay.addEventListener('pointerup', up);
+      camOverlay.addEventListener('pointercancel', up);
+    })();
+
+    function playTone(f1, f2) {
+      try {
+        const ctx = getAC();
+        if (!ctx) return;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f1, ctx.currentTime);
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, ctx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.06, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.24);
+      } catch (e) {}
+    }
+
+    function playDingDong() {
+      try {
+        const ctx = getAC();
+        if (!ctx) return;
+        const chime = (startAt, freq, dur) => {
+          const o1 = ctx.createOscillator();
+          const o2 = ctx.createOscillator();
+          const g = ctx.createGain();
+          o1.type = 'sine';
+          o2.type = 'triangle';
+          o1.frequency.setValueAtTime(freq, startAt);
+          o2.frequency.setValueAtTime(freq * 2, startAt);
+          g.gain.setValueAtTime(0.001, startAt);
+          g.gain.linearRampToValueAtTime(0.16, startAt + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+          o1.connect(g);
+          o2.connect(g);
+          g.connect(ctx.destination);
+          o1.start(startAt);
+          o2.start(startAt);
+          o1.stop(startAt + dur);
+          o2.stop(startAt + dur);
+        };
+        const t = ctx.currentTime;
+        // 딩~동! (1차)
+        chime(t, 1318.5, 0.28);
+        chime(t + 0.16, 1046.5, 0.36);
+        // 딩~동! (2차)
+        chime(t + 0.56, 1318.5, 0.28);
+        chime(t + 0.72, 1046.5, 0.44);
+      } catch (e) {}
+    }
+
+    function renderPhone() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (rideTimer) { clearTimeout(rideTimer); rideTimer = null; }
+      if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+      if (popTimer2) { clearTimeout(popTimer2); popTimer2 = null; }
+      stopAllSfx();
+      phoneFrame.classList.remove('buzz', 'riding-compact', 'mini-notify', 'slow-rise');
+      sceneImg.classList.remove('buzz-bg', 'blur-in', 'doom-in', 'door-focus', 'contain-fit');
+      speechBubble.style.display = 'none';
+      rideOverlay.style.display = 'none';
+      buzzBadge.style.display = 'none';
+      handHotspot.style.display = 'none';
+      phoneCallHotspot.style.display = 'none';
+      doorHotspot.style.display = 'none';
+      bagHotspot.style.display = 'none';
+      b101Hotspot.style.display = 'none';
+      b102Hotspot.style.display = 'none';
+      elevHotspot.style.display = 'none';
+      bellHotspot.style.display = 'none';
+      doneHotspot.style.display = 'none';
+      warnToast.style.display = 'none';
+      elevFloorBadge.style.display = 'none';
+      gateHotspot.style.display = 'none';
+      placeHotspot.style.display = 'none';
+      camOverlay.style.display = 'none';
+      topBackRow.style.display = 'none';
+      if (titleOverlay) titleOverlay.style.display = 'none';
+      if (sparkleLayer) { sparkleLayer.style.display = 'none'; sparkleLayer.innerHTML = ''; }
+      const bs = document.getElementById('boardSection');
+      if (bs) bs.style.display = 'none';
+
+      if (step === 'title') {
+        sceneImg.src = 'scene-title.png';
+        sceneImg.classList.remove('riding', 'hand-focus');
+        sceneImg.classList.add('contain-fit');
+        sceneImg.style.objectPosition = 'center 16%';
+        hudDot.classList.remove('live');
+        hudState.textContent = '배달 입문 시뮬레이터';
+        phoneFrame.classList.add('hidden');
+        phoneFrame.classList.remove('on-hand');
+        if (titleOverlay) titleOverlay.style.display = 'flex';
+      } else if (step === 'cover') {
+        sceneImg.style.objectPosition = '';
+        sceneImg.src = 'scene-hand.png';
+        sceneImg.classList.remove('riding', 'hand-focus');
+        hudDot.classList.remove('live');
+        hudState.textContent = '배달 시작 전 · 화면을 눌러보세요';
+        handHotspot.style.display = 'flex';
+        phoneFrame.classList.add('hidden');
+        phoneFrame.classList.remove('on-hand');
+      } else if (step === 'home') {
+        handHotspot.style.display = 'none';
+        phoneFrame.classList.remove('hidden');
+        phoneFrame.classList.add('on-hand');
+        sceneImg.src = 'scene-hand.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('hand-focus');
+        hudDot.classList.remove('live');
+        hudState.textContent = '내 손 안의 스마트폰';
+        phoneScreen.innerHTML = `
+          <div style="text-align:center;"><span class="guide-pill">👆 반짝이는 배달 앱을 누르세요</span></div>
+          <div class="home-grid">
+            <div class="app-ico"><span class="em">🗺️</span>지도</div>
+            <button class="app-ico target" type="button" onclick="goStep('app_splash')"><span class="app-finger">👆</span><span class="em">🛵</span>배달 앱</button>
+            <div class="app-ico"><span class="em">💬</span>메시지</div>
+          </div>
+        `;
+      } else if (step === 'app_splash') {
+        phoneFrame.classList.remove('hidden');
+        phoneFrame.classList.add('on-hand');
+        sceneImg.src = 'scene-hand.png';
+        sceneImg.classList.add('hand-focus');
+        hudDot.classList.remove('live');
+        hudState.textContent = '배달 앱 여는 중...';
+        phoneScreen.innerHTML = `
+          <div class="splash-box">
+            <div style="font-size:32px; margin-bottom:4px;">🛵</div>
+            <div style="font-size:17px; font-weight:900;">대박 파트너</div>
+            <div style="font-size:12px; opacity:0.9; margin-top:2px;">앱을 불러오고 있어요...</div>
+            <div class="spinner"></div>
+          </div>
+        `;
+        popTimer = setTimeout(() => {
+          step = 'ready';
+          renderPhone();
+        }, 2900);
+      } else if (step === 'ready') {
+        sceneImg.src = 'scene-hand.png';
+        sceneImg.classList.add('hand-focus');
+        hudDot.classList.remove('live');
+        hudState.textContent = '대박 파트너 실행됨';
+        phoneScreen.innerHTML = `
+          <span class="guide-pill">👆 이 버튼을 켜면 주문이 들어와요</span>
+          <div class="p-title"><span>🛵 대박 파트너</span><span style="font-size:12px; color:#9aa3b2;">오프라인</span></div>
+          <div class="p-sub">아래 버튼을 눌러 주문을 받아보세요.</div>
+          <button class="p-btn mint" type="button" onclick="startOnline()">👆 운행 시작하기 (ON)</button>
+        `;
+      } else if (step === 'search_ride') {
+        phoneFrame.classList.remove('on-hand');
+        const searchMs = window.isReSearch ? 3200 : 7500;
+        window.isReSearch = false;
+        playSfx('moto', 0.10);
+        runRide({
+          img: 'scene-ride-search.png',
+          title: '콜 받으러 이동 중',
+          sub: '집에서 나와 번화가 상권으로 이동하며<br/>배달을 찾고 있어요...',
+          from: '🏠 집',
+          to: '🏙️ 번화가 상권',
+          nextStep: 'incoming_wait',
+          search: true,
+          ms: searchMs
+        });
+      } else if (step === 'incoming_wait') {
+        sceneImg.src = 'scene-ride-search.png';
+        sceneImg.classList.remove('hand-focus', 'buzz-bg');
+        sceneImg.classList.add('riding');
+        hudDot.classList.add('live');
+        hudState.textContent = '주변 도로 주행 중...';
+        phoneFrame.classList.add('hidden');
+        popTimer = setTimeout(() => {
+          sceneImg.classList.remove('riding');
+          sceneImg.src = 'scene-ride-phone.png';
+          sceneImg.classList.add('buzz-bg');
+          playSfx('bell', 0.65);
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+          hudState.textContent = '📳 딩동! 거치대 폰 콜 수신!';
+          setTimeout(() => { sceneImg.classList.remove('buzz-bg'); }, 700);
+        }, 800);
+        popTimer2 = setTimeout(() => {
+          hudState.textContent = '👆 거치대 폰 옆 버튼을 눌러 확인하세요';
+          phoneCallHotspot.style.display = 'flex';
+          topBackRow.style.display = 'block';
+        }, 1800);
+      } else if (step === 'incoming') {
+        sceneImg.src = 'scene-ride-phone.png';
+        sceneImg.classList.remove('riding', 'hand-focus', 'buzz-bg');
+        hudDot.classList.add('live');
+        phoneFrame.classList.remove('hidden');
+        phoneFrame.classList.add('buzz');
+        hudState.textContent = '운행 중 · 주문 도착!';
+        window.callAttempt++;
+        const limit = (window.callAttempt === 1) ? 2 : 14;
+        let left = limit;
+        const guideTxt = (limit === 2)
+          ? '👆 실전은 순식간! 2초 안에 바로 누르세요!'
+          : '👆 이번엔 14초! 여유 있게 수락해 보세요!';
+        phoneScreen.innerHTML = `
+          <span class="guide-pill" style="color:#5eead4; background:rgba(42,193,188,0.16); border-color:rgba(42,193,188,0.4);">${guideTxt}</span>
+          <div class="p-title"><span style="color:#2AC1BC;">🔔 새 배달 요청!</span><span style="color:#5eead4; font-family:'JetBrains Mono',monospace;">+4,200원</span></div>
+          <div class="p-sub">대박치킨 → 메가히트 아파트<br/>101동 1204호 (1.1km)</div>
+          <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
+          <button class="p-btn" type="button" onclick="acceptCall()">👆 배달 수락하기 (<span id="tSec">${limit}</span>초)</button>
+        `;
+        timerId = setInterval(() => {
+          left--;
+          const secEl = document.getElementById('tSec');
+          const fillEl = document.getElementById('tFill');
+          if (secEl) secEl.textContent = Math.max(0, left);
+          if (fillEl) fillEl.style.width = (Math.max(0, left) / limit * 100) + '%';
+          if (left <= 0) {
+            clearInterval(timerId);
+            timerId = null;
+            playAlert();
+            phoneFrame.classList.add('hidden');
+            warnToast.innerHTML = (window.callAttempt === 1)
+              ? '💨 <strong>다른 기사님에게 콜이 넘어갔어요!</strong><br/>실전에서는 고민하면 바로 뺏깁니다.<br/>다음 콜은 뜨자마자 바로 잡으세요!'
+              : '💨 <strong>다른 기사님에게 콜이 넘어갔어요!</strong><br/>다시 주변을 돌며 새 콜을 찾습니다.';
+            warnToast.style.display = 'block';
+            window.isReSearch = true;
+            popTimer = setTimeout(() => {
+              step = 'search_ride';
+              renderPhone();
+            }, 2200);
+          }
+        }, 1000);
+      } else if (step === 'to_store_ride') {
+        phoneFrame.classList.remove('on-hand');
+        playSfx('motoRide', 0.10);
+        runRide({
+          img: 'scene-ride-store.png',
+          title: '치킨집으로 이동 중',
+          sub: '내비게이션 안내를 따라<br/>대박치킨으로 달리고 있어요...',
+          from: '🏙️ 번화가 상권',
+          to: '🍗 대박치킨',
+          nextStep: 'store_door',
+          search: false,
+          ms: 7500
+        });
+      } else if (step === 'store_door') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-store-door.png';
+        sceneImg.classList.remove('riding');
+        hudState.textContent = '치킨집 입구 도착';
+        topBackRow.style.display = 'block';
+        popTimer = setTimeout(() => {
+          topBackRow.style.display = 'none';
+          phoneFrame.classList.remove('hidden');
+          phoneScreen.innerHTML = `
+            <span class="guide-pill">👆 가게 앞에 도착했으면 먼저 눌러주세요</span>
+            <div class="p-title"><span>🍗 대박치킨 입구</span><span style="font-size:12px; color:#5eead4;">주문 B7MK</span></div>
+            <div class="p-sub">가게 도착을 누른 뒤 문을 열고 들어가세요.</div>
+            <button class="p-btn" type="button" onclick="goStep('store_gender')">👆 📍 가게 도착</button>
+          `;
+        }, 2000);
+      } else if (step === 'store_gender') {
+        phoneFrame.classList.remove('on-hand', 'hidden');
+        sceneImg.src = 'scene-store-door.png';
+        hudState.textContent = '간단 확인';
+        phoneScreen.innerHTML = `
+          <div class="p-title"><span>🎲 깜짝 재미 연출!</span></div>
+          <div class="p-sub" style="margin-bottom:8px;">선택에 따라 가게 안 풍경이 달라져요. 가볍게 골라보세요!</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="p-btn" style="padding:9px;" type="button" onclick="pickGender('male')">👨 남자 라이더</button>
+            <button class="p-btn" style="padding:9px; background:#0284c7;" type="button" onclick="pickGender('female')">👩 여자 라이더</button>
+            <button class="p-btn" style="padding:9px; background:#374151; animation:none;" type="button" onclick="pickGender('secret')">🤫 알려주기 싫다</button>
+          </div>
+        `;
+      } else if (step === 'store_door_open') {
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-store-door.png';
+        sceneImg.classList.remove('riding');
+        hudState.textContent = '문을 열고 들어가세요';
+        doorHotspot.style.display = 'flex';
+        topBackRow.style.display = 'block';
+      } else if (step === 'store_wait') {
+        phoneFrame.classList.remove('on-hand', 'hidden');
+        phoneFrame.classList.add('riding-compact');
+        sceneImg.src = 'scene-store-empty.png';
+        sceneImg.classList.remove('riding');
+        hudState.textContent = '조리 대기중';
+        phoneScreen.innerHTML = `
+          <div class="p-title" style="font-size:14px;"><span>⏱️ 조리 대기중</span><button class="skip-btn" type="button" onclick="goStep('store')">바로 받기 ▶</button></div>
+          <div class="p-sub" style="margin-bottom:6px;">음식의 조리가 끝나기를 기다리는 중이에요.</div>
+          <div class="timer-bar"><div class="timer-fill" id="cookFill" style="width:0%; transition:width 3.0s linear;"></div></div>
+        `;
+        setTimeout(() => {
+          const cf = document.getElementById('cookFill');
+          if (cf) cf.style.width = '100%';
+        }, 60);
+        popTimer = setTimeout(() => {
+          step = 'store';
+          renderPhone();
+        }, 3200);
+      } else if (step === 'store') {
+        phoneFrame.classList.remove('on-hand');
+        if (riderGender === 'secret') {
+          phoneFrame.classList.remove('hidden');
+          phoneFrame.classList.add('riding-compact');
+          sceneImg.src = 'scene-store-cook.png';
+          sceneImg.classList.add('doom-in');
+          if (navigator.vibrate) try { navigator.vibrate([90, 40, 140, 40, 180]); } catch (e) {}
+          playSfx('suspense', 0.65);
+          hudState.textContent = '🚨 조리 지연 위기!';
+          speechBubble.style.top = '18%';
+          speechBubble.style.left = '56%';
+          speechBubble.innerHTML = '안녕하세요 기사님...<br/>죄송합니다!! 주문이 밀려서<br/>10분만 더 기다려 주세요 💦';
+          popTimer = setTimeout(() => { speechBubble.style.display = 'block'; }, 550);
+          phoneScreen.innerHTML = `
+            <div class="p-title" style="font-size:14px;"><span>💦 조리가 밀렸대요! 어떻게 할까요?</span></div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button class="p-btn" style="flex:1; padding:9px; font-size:12px;" type="button" onclick="waitCookMore()">⏳ 10분 기다린다</button>
+              <button class="p-btn" style="flex:1; padding:9px; font-size:12px; background:#dc2626; animation:none;" type="button" onclick="cancelCookWarn()">❌ 콜 취소한다</button>
+            </div>
+          `;
+        } else {
+          phoneFrame.classList.add('hidden');
+          sceneImg.src = (riderGender === 'female') ? 'scene-store-male.png' : 'scene-store.png';
+          sceneImg.classList.add('blur-in');
+          playSfx(riderGender === 'female' ? 'male' : 'female', 0.65);
+          spawnSparkles();
+          hudState.textContent = '치킨 준비 완료!';
+          speechBubble.style.top = (riderGender === 'female') ? '15%' : '18%';
+          speechBubble.style.left = (riderGender === 'female') ? '48%' : '42%';
+          speechBubble.innerHTML = (riderGender === 'female')
+            ? '안녕하세요 기사님!<br/>B7MK번 치킨 나왔습니다!<br/>안전운전하세요! ✨'
+            : '안녕하세요 기사님~<br/>B7MK번 치킨 나왔어요!<br/>조심히 다녀오세요! ✨';
+          popTimer = setTimeout(() => {
+            speechBubble.style.display = 'block';
+            bagHotspot.style.left = (riderGender === 'female') ? '60%' : '72%';
+            bagHotspot.style.top = (riderGender === 'female') ? '66%' : '64%';
+            bagHotspot.style.display = 'flex';
+            topBackRow.style.display = 'block';
+          }, 950);
+        }
+      } else if (step === 'store_cook_done') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-store-cook-pickup.png';
+        sceneImg.classList.add('blur-in');
+        hudState.textContent = '치킨 준비 완료!';
+        speechBubble.style.top = '18%';
+        speechBubble.style.left = '54%';
+        speechBubble.innerHTML = '안녕하세요 기사님!<br/>오래 기다리셨죠?<br/>B7MK번 치킨 나왔습니다!';
+        popTimer = setTimeout(() => {
+          speechBubble.style.display = 'block';
+          bagHotspot.style.left = '46%';
+          bagHotspot.style.top = '68%';
+          bagHotspot.style.display = 'flex';
+          topBackRow.style.display = 'block';
+        }, 650);
+      } else if (step === 'store_pickup') {
+        phoneFrame.classList.remove('on-hand', 'hidden');
+        sceneImg.src = getStoreImg();
+        sceneImg.classList.remove('riding');
+        speechBubble.style.display = 'none';
+        hudState.textContent = '픽업 번호 입력';
+        window.pickupVal = '';
+        phoneScreen.innerHTML = `
+          <div class="p-title"><span>🍗 픽업 번호 입력</span><span style="font-size:12px; color:#5eead4;">봉투 번호: B7MK</span></div>
+          <div class="p-sub" style="margin-bottom:6px;">봉투에 적힌 <strong>B7MK</strong>를 누르고 확인하세요!</div>
+          <div class="pin-disp" id="pickupDisp">_</div>
+          <div class="keypad">
+            ${['B','M','K','A','P','4','7','8','9','←','0','✓'].map(k => {
+              if (k === '←') return `<button class="k-btn" type="button" onclick="clearPickup()">←</button>`;
+              if (k === '✓') return `<button class="k-btn" style="background:rgba(42,193,188,0.35); border-color:#2AC1BC;" type="button" onclick="checkPickup()">✓</button>`;
+              return `<button class="k-btn" type="button" onclick="tapPickup('${k}')">${k}</button>`;
+            }).join('')}
+          </div>
+          <button class="p-btn" style="padding:10px;" type="button" onclick="checkPickup()">👆 픽업 번호 확인</button>
+          <div id="pickupErr" style="font-size:11px; color:#ff8c61; font-weight:700; margin-top:4px; text-align:center;"></div>
+        `;
+      } else if (step === 'store_address') {
+        phoneFrame.classList.remove('on-hand', 'hidden');
+        sceneImg.src = getStoreImg();
+        sceneImg.classList.remove('riding');
+        speechBubble.style.display = 'none';
+        hudState.textContent = '픽업 완료 · 손님 집 출발';
+        phoneScreen.innerHTML = `
+          <span class="guide-pill" style="color:#5eead4; background:rgba(42,193,188,0.16); border-color:rgba(42,193,188,0.4);">✅ 픽업 완료! 도착지 주소가 열렸습니다</span>
+          <div class="p-title"><span>📍 도착지 주소</span><button class="skip-btn" type="button" onclick="goDoor()">바로 출발 ▶</button></div>
+          <div class="memo-box" style="margin-bottom:4px;">
+            <strong>메가히트 아파트 101동 1204호</strong><br/>
+            공동현관 비번 <strong>#1234*</strong> · 아기 자고 있어 <strong>벨 X</strong>
+          </div>
+          <div class="p-sub" style="margin-bottom:0; color:#5eead4; font-weight:700;">🛵 5초 후 손님 집으로 출발합니다...</div>
+        `;
+        popTimer = setTimeout(() => {
+          goDoor();
+        }, 5000);
+      } else if (step === 'to_door_ride') {
+        phoneFrame.classList.remove('on-hand');
+        playSfx('motoRide', 0.10);
+        runRide({
+          img: 'scene-ride-apt.png',
+          title: '손님 집으로 배달 중',
+          sub: '메가히트 아파트 101동 1204호<br/>(비번 #1234* · 아기 자고 있어 벨 X)',
+          from: '🍗 대박치킨',
+          to: '🏢 메가히트 101동',
+          nextStep: 'apt_buildings',
+          search: false,
+          ms: 7500
+        });
+      } else if (step === 'apt_buildings') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-apt-buildings.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('contain-fit');
+        hudState.textContent = '메가히트 아파트 단지 내 · 101동 찾기';
+        showAfterImgReady(sceneImg, () => {
+          b101Hotspot.style.display = 'flex';
+          b102Hotspot.style.display = 'flex';
+          topBackRow.style.display = 'block';
+        }, 650);
+      } else if (step === 'apt_gate') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-apt-gate.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('contain-fit');
+        hudState.textContent = '101동 공동현관 앞';
+        popTimer = setTimeout(() => {
+          gateHotspot.style.display = 'flex';
+          topBackRow.style.display = 'block';
+          playTone(587, 659);
+        }, 1200);
+      } else if (step === 'apt_gate_pad') {
+        phoneFrame.classList.remove('on-hand', 'hidden');
+        gateHotspot.style.display = 'none';
+        sceneImg.src = 'scene-apt-gate.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('contain-fit');
+        hudState.textContent = '공동현관 비번 입력';
+        window.pinVal = '';
+        phoneScreen.innerHTML = `
+          <div class="p-title"><span>🏢 101동 공동현관</span><span style="font-size:11px; color:#fde68a;">메모: 비번 #1234*</span></div>
+          <div class="memo-box">아기가 자고 있어 <strong>벨 X</strong> · 아래 키패드에 <strong>#1234*</strong>를 직접 눌러주세요!</div>
+          <div class="pin-disp" id="pinDisp">_</div>
+          <div class="keypad">
+            ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k => `<button class="k-btn" type="button" onclick="tapKey('${k}')">${k}</button>`).join('')}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="p-btn" style="flex:1; background:#374151; animation:none; padding:10px;" type="button" onclick="clearPin()">지우기</button>
+            <button class="p-btn" style="flex:2; padding:10px;" type="button" onclick="checkPin()">문 열기</button>
+          </div>
+          <div id="pinErr" style="font-size:11px; color:#ff8c61; font-weight:700; margin-top:4px; text-align:center;"></div>
+        `;
+      } else if (step === 'elevator') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-elevator.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('contain-fit');
+        hudState.textContent = '엘리베이터 탑승 · 12층 누르기';
+        elevFloorBadge.textContent = '1F';
+        elevFloorBadge.style.display = 'block';
+        showAfterImgReady(sceneImg, () => {
+          elevHotspot.style.display = 'flex';
+          topBackRow.style.display = 'block';
+        }, 650);
+      } else if (step === 'elev_open') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-elevator-open.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('contain-fit');
+        hudState.textContent = '12층 도착 · 문이 열립니다';
+        popTimer = setTimeout(() => {
+          step = 'door';
+          renderPhone();
+        }, 1600);
+      } else if (step === 'door') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-door-empty.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('door-focus');
+        hudState.textContent = '1204호 문 앞 도착 · 벨 X';
+        popTimer = setTimeout(() => {
+          placeHotspot.style.display = 'flex';
+          topBackRow.style.display = 'block';
+          playTone(587, 659);
+        }, 900);
+      } else if (step === 'door_cam') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-door-placed.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('door-focus');
+        hudState.textContent = '문 앞 인증 사진 촬영';
+        camOffX = 0; camOffY = 0;
+        camFrame.style.transform = 'translate(0px, 0px)';
+        camOverlay.style.display = 'flex';
+        topBackRow.style.display = 'block';
+        requestAnimationFrame(updateCamJudge);
+      } else if (step === 'door_finish') {
+        phoneFrame.classList.remove('on-hand');
+        phoneFrame.classList.add('hidden');
+        sceneImg.src = 'scene-door-placed.png';
+        sceneImg.classList.remove('riding');
+        sceneImg.classList.add('door-focus');
+        hudState.textContent = '사진 전송 완료 · 벨 X 주의!';
+        bellHotspot.style.display = 'flex';
+        doneHotspot.style.display = 'flex';
+        topBackRow.style.display = 'block';
+      } else if (step === 'done') {
+        phoneFrame.classList.remove('hidden');
+        playSfx('win', 0.65);
+        hudMoney.textContent = '₩ 4,200';
+        hudState.textContent = '배달 1건 정산 완료!';
+        phoneScreen.innerHTML = `
+          <div class="p-title"><span style="color:#5eead4;">🎉 축하합니다!</span><span style="color:#5eead4;">+4,200원</span></div>
+          <div class="p-sub" style="color:#f8fafc; font-weight:700;">배달로 인한 첫 수입이 발생하였습니다!<br/><span style="color:var(--muted); font-weight:400;">아래 의견방에서 다른 분들과 소감을 나눠보세요!</span></div>
+          <button class="p-btn" type="button" onclick="resetGame()">다시 한 번 체험하기</button>
+        `;
+        const bs = document.getElementById('boardSection');
+        if (bs) {
+          bs.style.display = 'block';
+          const fallbackPosts = [
+            {id:3, nick:"예비라이더", tag:"질문", body:"실전처럼 해보니까 감이 확 오네요! 완전 초보는 오토바이랑 전기자전거 중 뭐부터 많이 시작하나요?", likes:4, created_at:"2026-12-12 12:10"},
+            {id:2, nick:"40대도전", tag:"응원", body:"나이 때문에 망설였는데 시뮬레이터 해보니까 순서가 눈에 그려져서 용기가 납니다. 다들 안전운전하세요!", likes:5, created_at:"2026-12-12 11:45"},
+            {id:1, nick:"배달준비생", tag:"피드백", body:"공동현관 비번 입력이랑 벨 X 함정 진짜 현실적이네요 ㅋㅋ 인증 사진 각도 맞추는 거 도움 많이 됐어요!", likes:3, created_at:"2026-12-12 11:20"}
+          ];
+          renderBoardPosts((window.initialData && window.initialData.posts) || fallbackPosts);
+          refreshBoard();
+          setTimeout(() => { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 650);
+        }
+      }
+    }
+
+    window.tapPickup = function (k) {
+      playTone(720, null);
+      if ((window.pickupVal || '').length < 4) {
+        window.pickupVal = (window.pickupVal || '') + k;
+        document.getElementById('pickupDisp').textContent = window.pickupVal;
+      }
+    };
+    window.clearPickup = function () {
+      window.pickupVal = '';
+      document.getElementById('pickupDisp').textContent = '_';
+      document.getElementById('pickupErr').textContent = '';
+    };
+    window.checkPickup = function () {
+      if (window.pickupVal === 'B7MK') {
+        playTone(880, 1174);
+        goStep('store_address');
+      } else {
+        playTone(240, 180);
+        document.getElementById('pickupErr').textContent = '봉투에 적힌 B7MK 를 그대로 눌러주세요!';
+      }
+    };
+
+    window.openGatePad = function () {
+      playTone(523, 784);
+      step = 'apt_gate_pad';
+      renderPhone();
+    };
+
+    window.tapKey = function (k) {
+      playTone(720, null);
+      if ((window.pinVal || '').length < 8) {
+        window.pinVal = (window.pinVal || '') + k;
+        document.getElementById('pinDisp').textContent = window.pinVal;
+      }
+    };
+    window.clearPin = function () {
+      window.pinVal = '';
+      document.getElementById('pinDisp').textContent = '_';
+      document.getElementById('pinErr').textContent = '';
+    };
+    window.checkPin = function () {
+      if (window.pinVal === '#1234*') {
+        playTone(880, 1174);
+        goStep('elevator');
+      } else {
+        playTone(240, 180);
+        document.getElementById('pinErr').textContent = '앗! 메모에 적힌 #1234* 를 그대로 눌러주세요.';
+      }
+    };
+
+    window.goStep = function (s) { step = s; playTone(523, 659); renderPhone(); };
+
+    window.startOnline = function () {
+      hudDot.classList.add('live');
+      playTone(523, 659);
+      runRide('콜 받으러 이동 중', '상권 주변을 천천히 돌며 주문을 기다리고 있어요...', 'incoming');
+    };
+
+    function runRide(opts) {
+      sceneImg.src = opts.img;
+      sceneImg.classList.remove('riding');
+      void sceneImg.offsetWidth;
+      sceneImg.classList.add('riding');
+      hudState.textContent = opts.title;
+      phoneFrame.classList.add('hidden');
+      phoneFrame.classList.add('riding-compact');
+      const dur = ((opts.ms - 2100) / 1000).toFixed(1) + 's';
+
+      const radarHtml = opts.search
+        ? `<div class="radar-map" style="height:46px; margin-bottom:6px;">
+             <div class="radar-road"></div>
+             <div class="radar-ring"></div>
+             <div class="radar-ring r2"></div>
+             <div class="radar-center" style="width:24px; height:24px; font-size:14px;">📡</div>
+           </div>`
+        : '';
+      phoneScreen.innerHTML = `
+        <div class="p-title" style="margin-bottom:2px; font-size:14px;"><span>🛵 ${opts.title}</span><button class="skip-btn" type="button" onclick="skipRide('${opts.nextStep}')">바로 도착 ▶</button></div>
+        <div class="p-sub" style="margin-bottom:6px; font-size:12px;">${opts.sub}</div>
+        ${radarHtml}
+      `;
+
+      popTimer = setTimeout(() => {
+        phoneFrame.classList.remove('hidden');
+        rideOverlay.style.display = 'block';
+        rideOverlay.innerHTML = `
+          <div class="route-track" style="margin:2px 14px 6px;">
+            <div class="route-line"><div class="route-fill" id="routeFill" style="transition:width ${dur} linear;"></div></div>
+            <div class="route-scooter" id="routeScooter" style="transition:left ${dur} linear;">🛵</div>
+          </div>
+          <div class="route-labels">
+            <span class="route-pin">${opts.from}</span>
+            <span style="font-size:11px; color:#38bdf8; font-weight:800;">${opts.search ? '📡 탐색 중' : '💨 주행 중'}</span>
+            <span class="route-pin dest">${opts.to}</span>
+          </div>
+        `;
+        setTimeout(() => {
+          const rf = document.getElementById('routeFill');
+          const rs = document.getElementById('routeScooter');
+          if (rf) rf.style.width = '100%';
+          if (rs) rs.style.left = '100%';
+        }, 50);
+      }, 2000);
+
+      rideTimer = setTimeout(() => { step = opts.nextStep; renderPhone(); }, opts.ms);
+    }
+
+    window.skipRide = function (next) {
+      if (rideTimer) { clearTimeout(rideTimer); rideTimer = null; }
+      if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+      playTone(587, 784);
+      step = next;
+      renderPhone();
+    };
+
+    window.pickGender = function (g) {
+      riderGender = g;
+      playTone(587, 784);
+      step = 'store_door_open';
+      renderPhone();
+    };
+
+    window.waitCookMore = function () {
+      playTone(523, 659);
+      speechBubble.style.display = 'none';
+      phoneScreen.innerHTML = `
+        <div class="p-title" style="font-size:14px;"><span>⏳ 포장 마무리 중...</span></div>
+        <div class="p-sub" style="margin-bottom:6px;">조금 기다리니 드디어 치킨이 나왔어요!</div>
+      `;
+      popTimer = setTimeout(() => {
+        step = 'store_cook_done';
+        renderPhone();
+      }, 1800);
+    };
+
+    window.cancelCookWarn = function () {
+      playAlert();
+      warnToast.innerHTML = '💡 실전에선 배차 취소 시 패널티가 생길 수 있어요!<br/>첫 배달이니 1초만 기다려서 +4,200원 챙겨봅시다!';
+      warnToast.style.display = 'block';
+      popTimer = setTimeout(() => {
+        warnToast.style.display = 'none';
+        waitCookMore();
+      }, 2400);
+    };
+
+    window.pickBuilding = function (num) {
+      if (num === 101) {
+        playTone(659, 987);
+        step = 'apt_gate';
+        renderPhone();
+      } else {
+        playAlert();
+        warnToast.innerHTML = '🚨 오배송 주의! 주문서는 <strong>메가히트 아파트 101동</strong>이에요!<br/>102동으로 들어가면 다시 내려와야 합니다.';
+        warnToast.style.display = 'block';
+        setTimeout(() => { warnToast.style.display = 'none'; }, 2400);
+      }
+    };
+
+    window.pressElev12 = function () {
+      elevHotspot.style.display = 'none';
+      getAC();
+      hudState.textContent = '엘리베이터 상승 중...';
+      const floors = ['1F', '3F', '6F', '9F', '12F'];
+      let idx = 0;
+      const iv = setInterval(() => {
+        idx++;
+        if (idx < floors.length) {
+          elevFloorBadge.textContent = floors[idx];
+          playTone(440 + idx * 60, null);
+        }
+        if (idx >= floors.length - 1) {
+          clearInterval(iv);
+          setTimeout(() => {
+            step = 'elev_open';
+            renderPhone();
+          }, 800);
+        }
+      }, 480);
+    };
+
+    window.openFinishPhone = function () {
+      playTone(587, 784);
+      bellHotspot.style.display = 'none';
+      doneHotspot.style.display = 'none';
+      topBackRow.style.display = 'none';
+      phoneFrame.classList.remove('hidden', 'riding-compact');
+      phoneScreen.innerHTML = `
+        <div class="p-title"><span>📸 인증 사진 저장 완료!</span><span style="font-size:11px; color:#fde68a;">메모: 벨 X</span></div>
+        <div class="p-sub" style="margin-bottom:8px;">아기가 자고 있어 벨은 누르지 않았습니다. 아래 버튼을 눌러 배달을 완료하세요!</div>
+        <button class="p-btn" type="button" onclick="goStep('done')">👆 배달 완료 (+4,200원)</button>
+      `;
+    };
+
+    window.ringBellTrap = function () {
+      playSfx('baby', 0.35);
+      warnToast.innerHTML = '🚨 <strong>응애!! 아기가 깨서 울기 시작했어요!</strong><br/>메모에 <strong>"벨 X (아기 자고 있음)"</strong>이었잖아요!<br/>옆의 <strong>✅ 배달 완료</strong>를 누르세요!';
+      warnToast.style.display = 'block';
+      setTimeout(() => { warnToast.style.display = 'none'; }, 3800);
+    };
+
+    window.startOnline = function () {
+      hudDot.classList.add('live');
+      window.callAttempt = 0;
+      unlockSfx(['bell', 'moto', 'motoRide', 'elev', 'win']);
+      playTone(523, 659);
+      step = 'search_ride';
+      renderPhone();
+    };
+
+    window.acceptCall = function () {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      playTone(587, 784);
+      step = 'to_store_ride';
+      renderPhone();
+    };
+
+    window.goDoor = function () {
+      playTone(587, 784);
+      speechBubble.style.display = 'none';
+      step = 'to_door_ride';
+      renderPhone();
+    };
+
+    window.finishCall = function () {
+      if (!isCamFramed()) {
+        playAlert();
+        warnToast.innerHTML = '🚨 <strong>동·호수(1204)와 바닥 봉투</strong>가 다 들어가야 찍혀요!<br/>안 그러면 배달 거지(미수령 주장) 분쟁 시 증빙이 안 됩니다!';
+        warnToast.style.display = 'block';
+        setTimeout(() => { warnToast.style.display = 'none'; }, 2400);
+        return;
+      }
+      flashFx.classList.add('on');
+      playShutter();
+      setTimeout(() => { flashFx.classList.remove('on'); }, 180);
+      setTimeout(() => { step = 'door_finish'; renderPhone(); }, 350);
+    };
+
+    const prevMap = {
+      home: 'cover',
+      app_splash: 'home',
+      ready: 'home',
+      search_ride: 'ready',
+      incoming_wait: 'search_ride',
+      incoming: 'incoming_wait',
+      to_store_ride: 'incoming',
+      store_door: 'to_store_ride',
+      store_gender: 'store_door',
+      store_door_open: 'store_gender',
+      store_wait: 'store_door_open',
+      store: 'store_wait',
+      store_cook_done: 'store',
+      store_address: 'store_pickup',
+      to_door_ride: 'store_address',
+      apt_buildings: 'to_door_ride',
+      apt_gate: 'apt_buildings',
+      apt_gate_pad: 'apt_gate',
+      elevator: 'apt_gate_pad',
+      door: 'elevator',
+      door_cam: 'door',
+      door_finish: 'door_cam',
+      done: 'door_finish'
+    };
+    window.goBackStep = function () {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (rideTimer) { clearTimeout(rideTimer); rideTimer = null; }
+      if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+      if (popTimer2) { clearTimeout(popTimer2); popTimer2 = null; }
+      stopAllSfx();
+      const prev = (step === 'store_pickup')
+        ? (riderGender === 'secret' ? 'store_cook_done' : 'store')
+        : (prevMap[step] || 'cover');
+      if (step === 'done') hudMoney.textContent = '₩ 0';
+      step = prev;
+      playTone(440, 392);
+      renderPhone();
+    };
+
+    window.openPhoneFromCover = function () {
+      playTone(523, 784);
+      step = 'home';
+      renderPhone();
+    };
+
+    window.startFromTitle = function () {
+      getAC();
+      playTone(523, 659);
+      step = 'cover';
+      renderPhone();
+    };
+
+    window.resetGame = function () {
+      hudMoney.textContent = '₩ 0';
+      window.callAttempt = 0;
+      step = 'title';
+      renderPhone();
+    };
+
+    let boardTag = '응원';
+    window.pickBoardTag = function (t, btn) {
+      boardTag = t;
+      document.querySelectorAll('#boardTags .b-tag').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    };
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function renderBoardPosts(posts) {
+      const list = document.getElementById('boardList');
+      const cnt = document.getElementById('boardCount');
+      if (!list || !cnt) return;
+      cnt.textContent = posts.length + '개';
+      list.innerHTML = posts.map(p => `
+        <div class="board-item">
+          <div class="board-item-top">
+            <div><span class="b-pill ${escHtml(p.tag)}">${escHtml(p.tag)}</span><strong>${escHtml(p.nick)}</strong></div>
+            <span style="color:var(--muted); font-size:10.5px;">${escHtml(p.created_at)}</span>
+          </div>
+          <div class="board-body">${escHtml(p.body)}</div>
+          <button class="board-like-btn" type="button" onclick="likeBoardPost(${Number(p.id)})">👍 공감 ${Number(p.likes)}</button>
+        </div>
+      `).join('');
+    }
+    async function refreshBoard() {
+      try {
+        const res = await fetch('api/posts');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.posts) renderBoardPosts(data.posts);
+        }
+      } catch (e) {}
+    }
+    window.submitBoardPost = async function () {
+      const nickEl = document.getElementById('boardNick');
+      const bodyEl = document.getElementById('boardBody');
+      const errEl = document.getElementById('boardErr');
+      const btn = document.getElementById('boardSubmitBtn');
+      const body = (bodyEl.value || '').trim();
+      errEl.style.display = 'none';
+      if (body.length < 2) {
+        errEl.textContent = '내용을 2글자 이상 입력해 주세요!';
+        errEl.style.display = 'block';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '등록 중...';
+      if (!window.initialData) {
+        errEl.textContent = '외부 체험판에서는 글 등록이 지원되지 않습니다. 협업판이나 전달해 주신 분께 의견을 남겨 주세요!';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '의견 남기기';
+        return;
+      }
+      try {
+        const res = await fetch('api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nick: nickEl.value, tag: boardTag, body })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || '등록에 실패했어요.';
+          errEl.style.display = 'block';
+        } else {
+          bodyEl.value = '';
+          if (data.posts) renderBoardPosts(data.posts);
+          playTone(587, 784);
+        }
+      } catch (e) {
+        errEl.textContent = '네트워크 오류가 발생했어요.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '의견 남기기';
+      }
+    };
+    window.likeBoardPost = async function (id) {
+      try {
+        const res = await fetch('api/posts/' + id + '/like', { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.posts) renderBoardPosts(data.posts);
+        }
+      } catch (e) {}
+    };
+
+    window.unlockGuide = function () {
+      if (!document.getElementById('refAgreeChk').checked) {
+        document.getElementById('agreeWarn').style.display = 'block';
+        return;
+      }
+      document.getElementById('agreeWarn').style.display = 'none';
+      document.getElementById('guideWrap').classList.remove('locked-blur');
+      localStorage.setItem('quest_unlocked', '1');
+      playTone(659, 987);
+      document.getElementById('unlockBtn').textContent = '🔓 아래 실전 안내가 열렸어요!';
+    };
+
+    if (localStorage.getItem('quest_unlocked') === '1') {
+      document.getElementById('guideWrap').classList.remove('locked-blur');
+      document.getElementById('lockBanner').style.display = 'none';
+      document.getElementById('gateCard').style.display = 'block';
+      document.getElementById('refAgreeChk').checked = true;
+      document.getElementById('unlockBtn').textContent = '🔓 아래 실전 안내가 열렸어요!';
+    }
+
+    const vTexts = {
+      walk: '<strong>걸어서 배달:</strong> 면허·서류·보험 없이 본인 휴대폰과 통장만 있으면 바로 시작할 수 있어요.',
+      bike: '<strong>자전거 배달:</strong> 일반/페달보조 전기자전거는 면허 없이 가능! 헬멧과 거치대만 챙기세요.',
+      kick: '<strong>전동킥보드:</strong> 원동기 이상 운전면허와 안전모(헬멧)가 꼭 필요해요.',
+      moto: '<strong>오토바이:</strong> 원동기·자동차 면허 + 사용신고필증 + 앱 내 시간제 유상보험 승인(1~3일)이 필요해요.',
+      car: '<strong>자동차:</strong> 2종 보통 이상 면허 + 자동차등록증 + 앱 내 시간제 유상보험 승인이 필요해요.'
+    };
+    let curV = localStorage.getItem('quest_vehicle') || 'walk';
+    function renderV() {
+      document.querySelectorAll('#vehicleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.v === curV));
+      document.getElementById('vGuideBox').innerHTML = vTexts[curV];
+    }
+    document.querySelectorAll('#vehicleChips .chip').forEach(c => {
+      c.addEventListener('click', () => {
+        curV = c.dataset.v;
+        localStorage.setItem('quest_vehicle', curV);
+        renderV();
+      });
+    });
+    renderV();
+    renderPhone();
+
+    window.toggleG = function (n) {
+      document.getElementById('g' + n).classList.toggle('open');
+    };
+  </script>
+</body>
+</html>
