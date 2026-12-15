@@ -1265,13 +1265,308 @@
       font-size: 14px;
       font-weight: 800;
     }
+      /* ── 게시판 v2: 광고 안내 · 선택 비번 수정/삭제 · 접히는 리플 · 마스터 관리 창 ── */
+    .board-warn {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.10);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+    .board-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .board-master-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .board-pin {
+      letter-spacing: 0.06em;
+    }
+    .board-input::placeholder,
+    .board-textarea::placeholder {
+      color: #6b7484;
+      letter-spacing: 0;
+    }
+    .bv2-lock { font-size: 10px; opacity: 0.75; }
+    .bv2-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .bv2-mini {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bv2-mini.danger { color: #f87171; border-color: rgba(248, 113, 113, 0.45); }
+    .bv2-box {
+      margin-top: 8px;
+      border: 1px dashed var(--line);
+      border-radius: 11px;
+      padding: 9px;
+      background: var(--surface);
+    }
+    .bv2-box.danger { border-color: rgba(248, 113, 113, 0.5); }
+    .bv2-box-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bv2-box-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .bv2-pin {
+      width: 118px;
+      flex: 0 0 118px;
+      letter-spacing: 0.06em;
+    }
+    .bv2-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      background: var(--surface-2);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .bv2-btn.ok { background: linear-gradient(135deg, #2AC1BC, #18A49F); color: #fff; }
+    .bv2-btn.danger { background: linear-gradient(135deg, #f87171, #ef4444); color: #fff; }
+    .bv2-btn:disabled { opacity: 0.55; }
+    .bv2-err {
+      display: none;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f87171;
+      margin-top: 5px;
+    }
+    .bv2-err.on { display: block; }
+    .bv2-replybar { margin-top: 4px; }
+    .bv2-reply-toggle {
+      border: none;
+      background: transparent;
+      color: #5eead4;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bv2-replies {
+      margin-top: 6px;
+      padding-left: 9px;
+      border-left: 2px solid rgba(42, 193, 188, 0.35);
+    }
+    .bv2-reply {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .bv2-reply-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .bv2-reply-head strong { color: var(--ink); }
+    .bv2-reply .board-body { font-size: 12.5px; margin-bottom: 4px; }
+    .bv2-replyform {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px;
+    }
+    .bv2-replyform .board-input,
+    .bv2-replyform .board-textarea { margin-bottom: 6px; }
+    .bv2-replyform .bv2-btn { width: 100%; }
+    /* 마스터 관리 창 */
+    .bm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      background: rgba(4, 6, 10, 0.74);
+      padding: 12px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .bm-overlay.on { display: block; }
+    .bm-card {
+      max-width: 560px;
+      margin: 5vh auto 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow);
+    }
+    .bm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .bm-head strong { font-size: 15px; font-weight: 800; }
+    .bm-x {
+      border: none;
+      background: var(--surface-2);
+      color: var(--ink);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .bm-desc { font-size: 12px; color: var(--muted); margin: 0 0 8px; word-break: keep-all; }
+    .bm-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .bm-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 10px;
+      min-width: 0;
+    }
+    .bm-stat b {
+      display: block;
+      font-size: 19px;
+      font-weight: 800;
+      color: #5eead4;
+      font-variant-numeric: tabular-nums;
+    }
+    .bm-stat span { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .bm-tools {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .bm-tools button {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bm-tools button.danger {
+      color: #fff;
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      border-color: transparent;
+    }
+    .bm-msg { font-size: 11.5px; font-weight: 800; margin-bottom: 8px; display: none; }
+    .bm-msg.on { display: block; }
+    .bm-msg.ok { color: #34d399; }
+    .bm-msg.err { color: #f87171; }
+    .bm-list {
+      max-height: 46vh;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .bm-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .bm-row:last-child { border-bottom: none; }
+    .bm-row input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: #2AC1BC;
+      flex: 0 0 auto;
+    }
+    .bm-meta { min-width: 0; flex: 1 1 auto; }
+    .bm-line1 {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .bm-line1 strong { color: var(--ink); }
+    .bm-line1 .b-pill { margin-right: 0; }
+    .bm-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(96, 165, 250, 0.16);
+      color: #60a5fa;
+    }
+    .bm-badge.reply { background: rgba(42, 193, 188, 0.16); color: #2AC1BC; }
+    .bm-body {
+      color: var(--ink);
+      font-size: 12px;
+      margin-top: 2px;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+    .bm-confirm {
+      display: none;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 11px;
+      padding: 9px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      word-break: keep-all;
+    }
+    .bm-confirm.on { display: block; }
+    .bm-confirm-row { display: flex; gap: 6px; margin-top: 7px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="intro-banner">
       <div class="ib-title">🎮 무료 체험 · 내 손안의 첫 배달 시뮬레이터</div>
-      <div class="ib-sub">아래 스마트폰 화면을 순서대로 눌러보시면, 실제로 배달해서 돈이 들어오는 과정을 미리 경험해 보실 수 있어요!</div>
+      <div class="ib-sub">아래 스마트폰 화면을 순서대로 눌러보시면, 실제 배달 앱이 어떻게 진행되는지 가상으로 미리 연습해 볼 수 있어요! (※ 실제 수익·현금이 지급되진 않습니다)</div>
     </div>
 
     <!-- GTA 1인칭 실사 시뮬레이터 -->
@@ -1382,9 +1677,14 @@
     <section class="board-section" id="boardSection">
       <div class="board-head">
         <h2 class="board-title">💬 예비 라이더 한 줄 의견 · 질문방</h2>
-        <span class="board-count" id="boardCount">0개</span>
+        <div class="board-head-right">
+          <span class="board-count" id="boardCount">0개</span>
+          <button class="board-master-btn" id="boardMasterBtn" type="button" onclick="openMasterPanel()">⚙️ 관리</button>
+        </div>
       </div>
       <p class="board-sub">체험해 보신 소감이나 개선 피드백을 한 줄로 남겨 주세요. 남기신 글은 서버에 저장되어 새로고침해도 그대로 남습니다.</p>
+      <p class="board-warn">📢 광고·도배·부적절한 글은 안내 없이 삭제될 수 있습니다.</p>
+      <div class="board-live off" id="boardLive">· 연결 확인 중</div>
 
       <div class="board-form">
         <div class="board-tags" id="boardTags">
@@ -1393,9 +1693,12 @@
           <button class="b-tag" type="button" onclick="pickBoardTag('피드백', this)">💡 피드백</button>
         </div>
         <div class="board-row">
-          <input class="board-input" id="boardNick" type="text" maxlength="16" placeholder="닉네임 (비우면 익명 라이더)" />
+          <input class="board-input" id="boardNick" type="text" maxlength="16" placeholder="닉네임 (비우면 게스트)" />
         </div>
-        <textarea class="board-textarea" id="boardBody" maxlength="140" placeholder="체험 소감이나 궁금한 점을 한 줄로 남겨 보세요! (최대 140자)"></textarea>
+        <div class="board-row">
+          <input class="board-input board-pin" id="boardPin" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리 (선택 · 미입력 시 수정·삭제 불가)" />
+        </div>
+        <textarea class="board-textarea" id="boardBody" maxlength="500" placeholder="체험 소감이나 궁금한 점을 한 줄로 남겨 보세요! (최대 500자)"></textarea>
         <button class="board-submit" id="boardSubmitBtn" type="button" onclick="submitBoardPost()">의견 남기기</button>
         <div id="boardErr" style="display:none; color:#f87171; font-size:11.5px; font-weight:700; margin-top:6px;"></div>
       </div>
@@ -1403,9 +1706,44 @@
       <div class="board-list" id="boardList"></div>
     </section>
 
+    <!-- ⚙️ 마스터 관리 창 (마스터 비밀번호는 코드에 저장하지 않습니다) -->
+    <div class="bm-overlay" id="bmOverlay" aria-hidden="true">
+      <div class="bm-card" role="dialog" aria-modal="true" aria-label="게시판 마스터 관리">
+        <div class="bm-head">
+          <strong>⚙️ 마스터 관리</strong>
+          <button class="bm-x" type="button" onclick="closeMasterPanel()" aria-label="닫기">✕</button>
+        </div>
+        <div id="bmLogin">
+          <p class="bm-desc">마스터 비밀번호를 넣으면 방문자 통계와 게시글 일괄 삭제를 쓸 수 있습니다.</p>
+          <div class="board-row">
+            <input class="board-input board-pin" id="bmPin" type="password" inputmode="numeric" maxlength="8" placeholder="마스터 비밀번호" />
+            <button class="bv2-btn ok" id="bmLoginBtn" type="button" onclick="masterLogin()">열기</button>
+          </div>
+          <div class="bm-msg err" id="bmErr"></div>
+        </div>
+        <div id="bmBody" style="display:none;">
+          <div class="bm-msg" id="bmMsg"></div>
+          <div class="bm-stats" id="bmStats"></div>
+          <div class="bm-tools">
+            <button type="button" onclick="bmSelectAll(true)">전체 선택</button>
+            <button type="button" onclick="bmSelectAll(false)">선택 해제</button>
+            <button class="danger" type="button" onclick="bmAskDelete()">선택 일괄 삭제</button>
+          </div>
+          <div class="bm-confirm" id="bmConfirm">
+            <div id="bmConfirmText"></div>
+            <div class="bm-confirm-row">
+              <button class="bv2-btn danger" id="bmDelBtn" type="button" onclick="bmDoDelete()">삭제</button>
+              <button class="bv2-btn" type="button" onclick="bmCancelDelete()">취소</button>
+            </div>
+          </div>
+          <div class="bm-list" id="bmList"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- 추후 버전업 수익화 시 활성화 (현재는 게임 체험 100% 집중) -->
     <section class="gate-card" id="gateCard" style="display:none !important;">
-      <h2 class="gate-title">🎉 첫 배달 모의 체험(+4,200원) 완료! 생각보다 쉽죠?</h2>
+      <h2 class="gate-title">🎉 첫 배달 모의 체험(+4,200원 가상 금액) 완료! 생각보다 쉽죠?</h2>
       <p class="gate-desc">
         방금 누르신 순서 그대로 실제 앱에서도 돌아갑니다. 이제 <strong>내 탈것에 맞는 가입 · 안전교육 · 통장 등록</strong> 안내를 전부 열어드릴까요?
       </p>
@@ -1994,7 +2332,7 @@
           : '👆 이번엔 14초! 여유 있게 수락해 보세요!';
         phoneScreen.innerHTML = `
           <span class="guide-pill" style="color:#5eead4; background:rgba(42,193,188,0.16); border-color:rgba(42,193,188,0.4);">${guideTxt}</span>
-          <div class="p-title"><span style="color:#2AC1BC;">🔔 새 배달 요청!</span><span style="color:#5eead4; font-family:'JetBrains Mono',monospace;">+4,200원</span></div>
+          <div class="p-title"><span style="color:#2AC1BC;">🔔 새 배달 요청!</span><span style="color:#5eead4; font-family:'JetBrains Mono',monospace;">+4,200원 (가상)</span></div>
           <div class="p-sub">대박치킨 → 메가히트 아파트<br/>101동 1204호 (1.1km)</div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
           <button class="p-btn" type="button" onclick="acceptCall()">👆 배달 수락하기 (<span id="tSec">${limit}</span>초)</button>
@@ -2305,11 +2643,11 @@
       } else if (step === 'done') {
         phoneFrame.classList.remove('hidden');
         playSfx('win', 0.65);
-        hudMoney.textContent = '₩ 4,200';
-        hudState.textContent = '배달 1건 정산 완료!';
+        hudMoney.textContent = '가상 ₩ 4,200';
+        hudState.textContent = '모의 배달 1건 완료!';
         phoneScreen.innerHTML = `
-          <div class="p-title"><span style="color:#5eead4;">🎉 축하합니다! (모의 정산)</span><span style="color:#5eead4;">+4,200원</span></div>
-          <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">실제 정산·입금은 공식 앱 가입 후 진행됩니다.</span></div>
+          <div class="p-title"><span style="color:#5eead4;">🎉 축하합니다! (모의 배달 완료)</span><span style="color:#5eead4;">가상 +4,200원</span></div>
+          <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</span></div>
           <button class="p-btn" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
           <div class="p-hint">위 내용을 다 읽으신 뒤 누르시면 게시판으로 내려갑니다.</div>
           <button class="p-btn" style="margin-top:6px;" type="button" onclick="resetGame()">다시 한 번 체험하기</button>
@@ -2513,7 +2851,7 @@
       phoneScreen.innerHTML = `
         <div class="p-title"><span>📸 인증 사진 저장 완료!</span><span style="font-size:11px; color:#fde68a;">메모: 벨 X</span></div>
         <div class="p-sub" style="margin-bottom:8px;">아기가 자고 있어 벨은 누르지 않았습니다. 아래 버튼을 눌러 배달을 완료하세요!</div>
-        <button class="p-btn" type="button" onclick="goStep('done')">👆 배달 완료 (+4,200원)</button>
+        <button class="p-btn" type="button" onclick="goStep('done')">👆 배달 완료 (가상 +4,200원)</button>
       `;
     };
 
@@ -2630,141 +2968,378 @@
     function escHtml(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
-    function renderBoardPosts(posts) {
-      const list = document.getElementById('boardList');
-      const cnt = document.getElementById('boardCount');
-      if (!list || !cnt) return;
-      const rows = Array.isArray(posts) ? posts : [];
-      cnt.textContent = rows.length + '개';
-      if (!rows.length) {
-        list.innerHTML = '<div class="board-empty">아직 남긴 의견이 없어요. 첫 한 줄을 남겨 주세요!</div>';
-        return;
-      }
-      list.innerHTML = rows.map(p => `
-        <div class="board-item">
-          <div class="board-item-top">
-            <div><span class="b-pill ${escHtml(p.tag)}">${escHtml(p.tag)}</span><strong>${escHtml(p.nick)}</strong></div>
-            <span style="color:var(--muted); font-size:10.5px;">${escHtml(p.created_at)}</span>
-          </div>
-          <div class="board-body">${escHtml(p.body)}</div>
-        </div>
-      `).join('');
+    // ══════════════════════════════════════════════════════════════
+    //  게시판 v2 — 선택 비밀번호 개인 수정·삭제 / 눌러서 펼치는 리플 / 마스터 관리 창
+    //  · GitHub Pages(정적 배포판)는 Supabase REST를 직접 호출
+    //  · 미니앱은 같은 동작을 Flask(app.py)가 api/board/... 로 중계
+    //  · 마스터 비밀번호는 코드에 넣지 않는다 (입력 → board_master_verify 로만 확인)
+    // ══════════════════════════════════════════════════════════════
+    var BV2 = {
+      sbUrl: 'https://sluupjpyaacppgukrkpu.supabase.co',
+      sbKey: 'sb_publishable_EVuI8Kmhkp7h9r32se4mgw_QvN_7_hv',
+      site: 'rider-debut-quest-web',
+      mode: '',            // 'rest' | 'proxy'
+      modePromise: null,
+      posts: [],
+      loaded: false,
+      expanded: {},
+      editId: null,
+      editDraft: null,
+      editErr: '',
+      delId: null,
+      delErr: '',
+      masterPin: '',       // 인증된 마스터 비번 — 메모리에만 두고 새로고침하면 사라진다
+      masterSelected: {},
+      masterBusy: false
+    };
+
+    function bv2Esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
-    // ── 게시판 · 방문 로그: Supabase 실시간 연동 (정적 배포판은 REST를 직접 호출) ──
-    const SB_URL = 'https://sluupjpyaacppgukrkpu.supabase.co';
-    const SB_KEY = 'sb_publishable_EVuI8Kmhkp7h9r32se4mgw_QvN_7_hv';
-    const SB_SITE = 'rider-debut-quest-web';
-    function sbHeaders(extra) {
-      return Object.assign({
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY,
-        'Content-Type': 'application/json'
-      }, extra || {});
-    }
-    function kstStamp(value) {
-      const d = new Date(value);
-      if (isNaN(d.getTime())) return String(value || '').slice(0, 16).replace('T', ' ');
+    function bv2PinOk(pin) { return /^\d{4}$/.test(String(pin || '')); }
+    function bv2Time(value) {
+      var raw = String(value === null || value === undefined ? '' : value);
+      if (!raw) return '';
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(raw)) return raw;
+      var d = new Date(raw);
+      if (isNaN(d.getTime())) return raw.slice(0, 16).replace('T', ' ');
       try {
-        const p = new Intl.DateTimeFormat('ko-KR', {
+        var parts = new Intl.DateTimeFormat('ko-KR', {
           timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
           hour: '2-digit', minute: '2-digit', hour12: false
         }).formatToParts(d);
-        const g = t => (p.find(x => x.type === t) || {}).value || '';
-        return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
+        var get = function (t) {
+          for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value;
+          return '';
+        };
+        var hh = get('hour') === '24' ? '00' : get('hour');
+        return get('year') + '-' + get('month') + '-' + get('day') + ' ' + hh + ':' + get('minute');
       } catch (e) {
-        return String(value || '').slice(0, 16).replace('T', ' ');
+        return raw.slice(0, 16).replace('T', ' ');
       }
+    }
+
+    // ── 통신: 미니앱(Flask 중계) / 정적 배포판(Supabase REST 직접) ──
+    function bv2Headers(extra) {
+      var h = {
+        'apikey': BV2.sbKey,
+        'Authorization': 'Bearer ' + BV2.sbKey,
+        'Content-Type': 'application/json'
+      };
+      if (extra) for (var k in extra) h[k] = extra[k];
+      return h;
+    }
+    function bv2UseProxy() {
+      if (BV2.mode) return Promise.resolve(BV2.mode);
+      if (BV2.modePromise) return BV2.modePromise;
+      var host = location.hostname || '';
+      if (/github\.io$/i.test(host)) { BV2.mode = 'rest'; return Promise.resolve('rest'); }
+      BV2.modePromise = fetch('api/board/ping', { cache: 'no-store' })
+        .then(function (r) { BV2.mode = r.ok ? 'proxy' : 'rest'; return BV2.mode; })
+        .catch(function () { BV2.mode = 'rest'; return 'rest'; });
+      return BV2.modePromise;
+    }
+    async function bv2RestList() {
+      var res = await fetch(
+        BV2.sbUrl + '/rest/v1/public_board_posts?select=id,category,nickname,content,parent_id,has_pin,created_at&order=created_at.desc&limit=200',
+        { headers: bv2Headers(), cache: 'no-store' }
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var rows = await res.json();
+      return Array.isArray(rows) ? rows : [];
+    }
+    async function bv2Rpc(name, payload) {
+      var res = await fetch(BV2.sbUrl + '/rest/v1/rpc/' + name, {
+        method: 'POST',
+        headers: bv2Headers(),
+        body: JSON.stringify(payload || {})
+      });
+      var text = '';
+      try { text = await res.text(); } catch (e) {}
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+      if (!res.ok) {
+        var msg = (data && data.message) ? data.message : ('HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      return data;
+    }
+    async function bv2Api(path, method, payload) {
+      var opt = { method: method || 'GET', headers: { 'Content-Type': 'application/json' }, cache: 'no-store' };
+      if (payload) opt.body = JSON.stringify(payload);
+      var res = await fetch('api/board/' + path, opt);
+      var data = {};
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+      return data;
+    }
+    async function bv2FetchPosts() {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('posts');
+        return Array.isArray(d.posts) ? d.posts : [];
+      }
+      return bv2RestList();
+    }
+    async function bv2Create(payload) {
+      var mode = await bv2UseProxy();
+      var parent = (payload.parent_id === null || payload.parent_id === undefined) ? null : payload.parent_id;
+      if (mode === 'proxy') {
+        return bv2Api('create', 'POST', {
+          category: payload.category,
+          nickname: payload.nickname,
+          content: payload.content,
+          parent_id: parent,
+          pin: payload.pin || ''
+        });
+      }
+      return bv2Rpc('board_post_create', {
+        p_category: payload.category,
+        p_nickname: payload.nickname,
+        p_content: payload.content,
+        p_parent_id: parent,
+        p_edit_pin: payload.pin ? payload.pin : null
+      });
+    }
+    async function bv2Update(payload) {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('update', 'POST', payload);
+        return d.updated === true;
+      }
+      var r = await bv2Rpc('board_post_update', {
+        p_id: payload.id,
+        p_pin: payload.pin,
+        p_content: payload.content,
+        p_category: payload.category
+      });
+      return r === true;
+    }
+    async function bv2Delete(id, pin) {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('delete', 'POST', { id: id, pin: pin });
+        return d.deleted === true;
+      }
+      var r = await bv2Rpc('board_post_delete', { p_id: id, p_pin: pin });
+      return r === true;
+    }
+    async function bv2MasterVerify(pin) {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('master/verify', 'POST', { pin: pin });
+        return d.verified === true;
+      }
+      var r = await bv2Rpc('board_master_verify', { p_pin: pin });
+      return r === true;
+    }
+    async function bv2MasterStats(pin) {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('master/stats', 'POST', { pin: pin });
+        return d.stats || null;
+      }
+      return bv2Rpc('board_master_visit_stats', { p_pin: pin });
+    }
+    async function bv2MasterDeleteMany(pin, ids) {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('master/delete_many', 'POST', { pin: pin, ids: ids });
+        return Number(d.deleted || 0);
+      }
+      var r = await bv2Rpc('board_master_delete_many', { p_pin: pin, p_ids: ids });
+      return Number(r || 0);
+    }
+
+    // ── 자료 다듬기 ──
+    function bv2Norm(row) {
+      var parent = row ? row.parent_id : null;
+      return {
+        id: Number(row.id),
+        category: row.category || row.tag || '피드백',
+        nickname: row.nickname || row.nick || '게스트',
+        content: (row.content !== undefined && row.content !== null) ? String(row.content) : String(row.body || ''),
+        parent_id: (parent === null || parent === undefined || parent === '') ? null : Number(parent),
+        has_pin: row.has_pin === true,
+        time: bv2Time(row.created_at)
+      };
+    }
+    function bv2FindPost(id) {
+      for (var i = 0; i < BV2.posts.length; i++) if (BV2.posts[i].id === Number(id)) return BV2.posts[i];
+      return null;
+    }
+    function setBoardLive(live, notice) {
+      var el = document.getElementById('boardLive');
+      if (!el) return;
+      if (live) {
+        el.className = 'board-live live';
+        el.textContent = '🟢 실시간 공유 중 · 누구나 보고 남길 수 있어요';
+      } else {
+        el.className = 'board-live off';
+        el.textContent = '🟡 ' + (notice || '공유 서버 연결 대기 중');
+      }
+    }
+
+    // ── 목록 그리기 ──
+    function bv2ActionsHtml(id) {
+      return '<div class="bv2-actions">' +
+        '<button class="bv2-mini" type="button" onclick="bvBoardEdit(' + id + ')">수정</button>' +
+        '<button class="bv2-mini danger" type="button" onclick="bvBoardAskDelete(' + id + ')">삭제</button>' +
+        '</div>';
+    }
+    function bv2EditHtml(p, isReply) {
+      var err = (BV2.editId === p.id) ? BV2.editErr : '';
+      var draft = (BV2.editId === p.id && BV2.editDraft !== null) ? BV2.editDraft : p.content;
+      return '<div class="bv2-box">' +
+        '<div class="bv2-box-title">✏️ 글 수정 — 비밀번호를 넣고 저장하세요</div>' +
+        '<textarea class="board-textarea" id="bv2EditText" maxlength="500">' + bv2Esc(draft) + '</textarea>' +
+        '<div class="bv2-box-row">' +
+        '<input class="board-input bv2-pin" id="bv2EditPin" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" />' +
+        '<button class="bv2-btn ok" type="button" onclick="bvBoardSaveEdit(' + p.id + ')">저장</button>' +
+        '<button class="bv2-btn" type="button" onclick="bvBoardCancelEdit()">취소</button>' +
+        '</div>' +
+        '<div class="bv2-err' + (err ? ' on' : '') + '" id="bv2EditErr">' + bv2Esc(err) + '</div>' +
+        '</div>';
+    }
+    function bv2DelHtml(id) {
+      var err = (BV2.delId === id) ? BV2.delErr : '';
+      return '<div class="bv2-box danger">' +
+        '<div class="bv2-box-title">🗑️ 이 글을 삭제할까요? 되돌릴 수 없습니다.</div>' +
+        '<div class="bv2-box-row">' +
+        '<input class="board-input bv2-pin" id="bv2DelPin" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" />' +
+        '<button class="bv2-btn danger" type="button" onclick="bvBoardConfirmDelete(' + id + ')">삭제</button>' +
+        '<button class="bv2-btn" type="button" onclick="bvBoardCancelDelete()">취소</button>' +
+        '</div>' +
+        '<div class="bv2-err' + (err ? ' on' : '') + '" id="bv2DelErr">' + bv2Esc(err) + '</div>' +
+        '</div>';
+    }
+    function bv2ReplyHtml(r) {
+      return '<div class="bv2-reply" id="bv2post-' + r.id + '">' +
+        '<div class="bv2-reply-head">' +
+        '<span>💬 <strong>' + bv2Esc(r.nickname) + '</strong></span>' +
+        '<span>' + bv2Esc(r.time) + '</span>' +
+        '</div>' +
+        '<div class="board-body">' + bv2Esc(r.content) + '</div>' +
+        (r.has_pin ? bv2ActionsHtml(r.id) : '') +
+        (BV2.editId === r.id ? bv2EditHtml(r, true) : '') +
+        (BV2.delId === r.id ? bv2DelHtml(r.id) : '') +
+        '</div>';
+    }
+    function bv2ReplyFormHtml(rootId) {
+      return '<div class="bv2-replyform">' +
+        '<div class="bv2-box-title">💬 답글 남기기</div>' +
+        '<input class="board-input" id="bv2rp-nick-' + rootId + '" type="text" maxlength="16" placeholder="닉네임 (비우면 게스트)" />' +
+        '<textarea class="board-textarea" id="bv2rp-body-' + rootId + '" maxlength="500" placeholder="짧은 답글을 남겨 주세요"></textarea>' +
+        '<input class="board-input board-pin" id="bv2rp-pin-' + rootId + '" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리 (선택 · 미입력 시 수정·삭제 불가)" />' +
+        '<button class="bv2-btn ok" type="button" onclick="bvBoardSubmitReply(' + rootId + ')">답글 등록</button>' +
+        '<div class="bv2-err" id="bv2rp-err-' + rootId + '"></div>' +
+        '</div>';
+    }
+    function bv2RootHtml(p, replies) {
+      var open = BV2.expanded[p.id] === true;
+      var label = replies.length
+        ? ('💬 답글 ' + replies.length + '개 ' + (open ? '▴' : '▾'))
+        : ('💬 답글 달기 ' + (open ? '▴' : '▾'));
+      return '<div class="board-item" id="bv2post-' + p.id + '">' +
+        '<div class="board-item-top">' +
+        '<div><span class="b-pill ' + bv2Esc(p.category) + '">' + bv2Esc(p.category) + '</span>' +
+        '<strong>' + bv2Esc(p.nickname) + '</strong>' + '' + '</div>' +
+        '<span style="color:var(--muted); font-size:10.5px;">' + bv2Esc(p.time) + '</span>' +
+        '</div>' +
+        '<div class="board-body">' + bv2Esc(p.content) + '</div>' +
+        (p.has_pin ? bv2ActionsHtml(p.id) : '') +
+        (BV2.editId === p.id ? bv2EditHtml(p, false) : '') +
+        (BV2.delId === p.id ? bv2DelHtml(p.id) : '') +
+        '<div class="bv2-replybar"><button class="bv2-reply-toggle" type="button" onclick="bvBoardToggle(' + p.id + ')">' + label + '</button></div>' +
+        '<div class="bv2-replies" id="bv2replies-' + p.id + '"' + (open ? '' : ' style="display:none"') + '>' +
+        replies.map(bv2ReplyHtml).join('') +
+        bv2ReplyFormHtml(p.id) +
+        '</div>' +
+        '</div>';
+    }
+    function bv2RenderList() {
+      var list = document.getElementById('boardList');
+      var cnt = document.getElementById('boardCount');
+      if (!list) return;
+      var roots = [];
+      var replies = {};
+      BV2.posts.forEach(function (p) {
+        if (p.parent_id === null) { roots.push(p); return; }
+        if (!replies[p.parent_id]) replies[p.parent_id] = [];
+        replies[p.parent_id].push(p);
+      });
+      roots.sort(function (a, b) { return b.id - a.id; });
+      Object.keys(replies).forEach(function (k) {
+        replies[k].sort(function (a, b) { return a.id - b.id; });
+      });
+      if (cnt) cnt.textContent = BV2.posts.length + '개';
+      if (!roots.length) {
+        list.innerHTML = '<div class="board-empty">아직 글이 없습니다.<br/>첫 한 줄을 남겨 주세요! ✍️</div>';
+        return;
+      }
+      list.innerHTML = roots.map(function (p) { return bv2RootHtml(p, replies[p.id] || []); }).join('');
+    }
+    function renderBoardPosts(posts, live, notice) {
+      if (Array.isArray(posts)) BV2.posts = posts.map(bv2Norm);
+      if (live !== undefined && live !== null) setBoardLive(live, notice);
+      bv2RenderList();
     }
     async function refreshBoard() {
       try {
-        const res = await fetch(SB_URL + '/rest/v1/board_posts?select=id,category,nickname,content,created_at&order=created_at.desc&limit=50', { headers: sbHeaders() });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rows = await res.json();
-        renderBoardPosts((Array.isArray(rows) ? rows : []).map(p => ({
-          id: p.id,
-          tag: p.category || '피드백',
-          nick: p.nickname || '익명 라이더',
-          body: p.content || '',
-          created_at: kstStamp(p.created_at)
-        })));
-        window.boardLoaded = true;
+        var rows = await bv2FetchPosts();
+        BV2.posts = (Array.isArray(rows) ? rows : []).map(bv2Norm);
+        BV2.loaded = true;
+        setBoardLive(true);
+        bv2RenderList();
       } catch (e) {
-        if (window.boardLoaded) return;
-        const list = document.getElementById('boardList');
+        if (BV2.loaded) { setBoardLive(false, '새 글을 불러오지 못했어요 — 잠시 뒤 다시 시도합니다'); return; }
+        var list = document.getElementById('boardList');
         if (list) list.innerHTML = '<div class="board-empty">게시판을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>';
+        setBoardLive(false, '공유 서버 연결 대기 중');
       }
     }
-    window.openBoardFromTitle = function (ev) {
-      if (ev && ev.stopPropagation) ev.stopPropagation();
-      const bs = document.getElementById('boardSection');
-      if (!bs) return;
-      bs.style.display = 'block';
-      refreshBoard();
-      playTone(659, 987);
-      bs.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    window.openBoardFromDone = function () {
-      const bs = document.getElementById('boardSection');
-      if (!bs) return;
-      bs.style.display = 'block';
-      refreshBoard();
-      playTone(659, 987);
-      bs.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    // 방문 로그: 같은 브라우저 세션에서는 1회만 남긴다 (실패해도 게임 진행에 영향 없음)
-    function logVisitOnce() {
-      try {
-        if (sessionStorage.getItem('rdq_visit_logged') === '1') return;
-      } catch (e) {}
-      try { sessionStorage.setItem('rdq_visit_logged', '1'); } catch (e) {}
-      try {
-        fetch(SB_URL + '/rest/v1/visit_logs', {
-          method: 'POST',
-          headers: sbHeaders({ 'Prefer': 'return=minimal' }),
-          body: JSON.stringify({
-            site: SB_SITE,
-            page_path: location.pathname + location.search,
-            referrer: document.referrer || '',
-            user_agent: navigator.userAgent || ''
-          }),
-          keepalive: true
-        }).catch(() => {});
-      } catch (e) {}
-    }
+
+    // ── 원글 등록 ──
     window.submitBoardPost = async function () {
-      const nickEl = document.getElementById('boardNick');
-      const bodyEl = document.getElementById('boardBody');
-      const errEl = document.getElementById('boardErr');
-      const btn = document.getElementById('boardSubmitBtn');
-      const body = (bodyEl.value || '').trim();
+      var nickEl = document.getElementById('boardNick');
+      var pinEl = document.getElementById('boardPin');
+      var bodyEl = document.getElementById('boardBody');
+      var errEl = document.getElementById('boardErr');
+      var btn = document.getElementById('boardSubmitBtn');
+      var content = (bodyEl.value || '').trim();
+      var pin = (pinEl.value || '').trim();
       errEl.style.display = 'none';
-      if (body.length < 2) {
-        errEl.textContent = '내용을 2글자 이상 입력해 주세요!';
+      if (!content) {
+        errEl.textContent = '내용을 한 글자 이상 입력해 주세요!';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (pin && !bv2PinOk(pin)) {
+        errEl.textContent = '비밀번호는 숫자 4자리로 입력해 주세요. (비우면 수정·삭제는 할 수 없어요)';
         errEl.style.display = 'block';
         return;
       }
       btn.disabled = true;
       btn.textContent = '등록 중...';
       try {
-        const res = await fetch(SB_URL + '/rest/v1/board_posts', {
-          method: 'POST',
-          headers: sbHeaders({ 'Prefer': 'return=representation' }),
-          body: JSON.stringify({
-            category: boardTag,
-            nickname: (nickEl.value || '').trim().slice(0, 16) || '익명 라이더',
-            content: body
-          })
+        await bv2Create({
+          category: typeof boardTag === 'string' ? boardTag : '피드백',
+          nickname: (nickEl.value || '').trim().slice(0, 16) || '게스트',
+          content: content,
+          parent_id: null,
+          pin: pin
         });
-        if (!res.ok) {
-          errEl.textContent = '등록에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
-          errEl.style.display = 'block';
-        } else {
-          bodyEl.value = '';
-          await refreshBoard();
-          playTone(587, 784);
-        }
+        bodyEl.value = '';
+        pinEl.value = '';
+        await refreshBoard();
+        playTone(587, 784);
       } catch (e) {
-        errEl.textContent = '네트워크 오류가 발생했어요.';
+        errEl.textContent = '등록에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
         errEl.style.display = 'block';
       } finally {
         btn.disabled = false;
@@ -2772,6 +3347,398 @@
       }
     };
 
+    // ── 리플 펼치기 / 등록 ──
+    window.bvBoardToggle = function (id) {
+      var key = Number(id);
+      BV2.expanded[key] = BV2.expanded[key] !== true;
+      bv2RenderList();
+    };
+    window.bvBoardSubmitReply = async function (rootId) {
+      var id = Number(rootId);
+      var nickEl = document.getElementById('bv2rp-nick-' + id);
+      var bodyEl = document.getElementById('bv2rp-body-' + id);
+      var pinEl = document.getElementById('bv2rp-pin-' + id);
+      var errEl = document.getElementById('bv2rp-err-' + id);
+      var content = (bodyEl && bodyEl.value || '').trim();
+      var pin = (pinEl && pinEl.value || '').trim();
+      var fail = function (msg) {
+        if (!errEl) return;
+        errEl.textContent = msg;
+        errEl.className = 'bv2-err on';
+      };
+      if (errEl) { errEl.className = 'bv2-err'; errEl.textContent = ''; }
+      if (!content) return fail('답글 내용을 한 글자 이상 입력해 주세요!');
+      if (pin && !bv2PinOk(pin)) return fail('비밀번호는 숫자 4자리로 입력해 주세요.');
+      var parent = bv2FindPost(id);
+      try {
+        await bv2Create({
+          category: parent ? parent.category : '피드백',
+          nickname: (nickEl && nickEl.value || '').trim().slice(0, 16) || '게스트',
+          content: content,
+          parent_id: id,
+          pin: pin
+        });
+      } catch (e) {
+        return fail('답글 등록에 실패했어요. 잠시 뒤 다시 시도해 주세요.');
+      }
+      BV2.expanded[id] = true;
+      await refreshBoard();
+      playTone(587, 784);
+    };
+
+    // ── 수정 / 삭제 (비밀번호 확인) ──
+    window.bvBoardEdit = function (id) {
+      var target = bv2FindPost(id);
+      BV2.editId = Number(id);
+      BV2.editDraft = target ? target.content : '';
+      BV2.editErr = '';
+      BV2.delId = null;
+      BV2.delErr = '';
+      bv2RenderList();
+      setTimeout(function () {
+        var el = document.getElementById('bv2EditText');
+        if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+      }, 40);
+    };
+    window.bvBoardCancelEdit = function () {
+      BV2.editId = null;
+      BV2.editDraft = null;
+      BV2.editErr = '';
+      bv2RenderList();
+    };
+    window.bvBoardSaveEdit = async function (id) {
+      var target = bv2FindPost(id);
+      var ta = document.getElementById('bv2EditText');
+      var pinEl = document.getElementById('bv2EditPin');
+      var content = (ta && ta.value || '').trim();
+      var pin = (pinEl && pinEl.value || '').trim();
+      BV2.editDraft = content;   // 비번이 틀려 다시 그려도 고친 글이 남아 있게
+      if (!content) { BV2.editErr = '내용을 한 글자 이상 입력해 주세요.'; bv2RenderList(); return; }
+      if (!bv2PinOk(pin)) { BV2.editErr = '비밀번호 4자리를 입력해 주세요.'; bv2RenderList(); return; }
+      try {
+        var ok = await bv2Update({
+          id: Number(id),
+          pin: pin,
+          content: content,
+          category: target ? target.category : '피드백'
+        });
+        if (!ok) { BV2.editErr = '비밀번호가 일치하지 않습니다.'; bv2RenderList(); return; }
+      } catch (e) {
+        BV2.editErr = '수정하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+        bv2RenderList();
+        return;
+      }
+      BV2.editId = null;
+      BV2.editDraft = null;
+      BV2.editErr = '';
+      await refreshBoard();
+      playTone(659, 880);
+    };
+    window.bvBoardAskDelete = function (id) {
+      BV2.delId = Number(id);
+      BV2.delErr = '';
+      BV2.editId = null;
+      BV2.editDraft = null;
+      BV2.editErr = '';
+      bv2RenderList();
+      setTimeout(function () {
+        var el = document.getElementById('bv2DelPin');
+        if (el) el.focus();
+      }, 40);
+    };
+    window.bvBoardCancelDelete = function () {
+      BV2.delId = null;
+      BV2.delErr = '';
+      bv2RenderList();
+    };
+    window.bvBoardConfirmDelete = async function (id) {
+      var pinEl = document.getElementById('bv2DelPin');
+      var pin = (pinEl && pinEl.value || '').trim();
+      if (!bv2PinOk(pin)) { BV2.delErr = '비밀번호 4자리를 입력해 주세요.'; bv2RenderList(); return; }
+      try {
+        var ok = await bv2Delete(Number(id), pin);
+        if (!ok) { BV2.delErr = '비밀번호가 일치하지 않습니다.'; bv2RenderList(); return; }
+      } catch (e) {
+        BV2.delErr = '삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+        bv2RenderList();
+        return;
+      }
+      var target = bv2FindPost(id);
+      if (target) {
+        var parentKey = target.parent_id === null ? Number(id) : target.parent_id;
+        delete BV2.expanded[parentKey];
+        if (target.parent_id !== null) BV2.expanded[target.parent_id] = true;
+      }
+      BV2.delId = null;
+      BV2.delErr = '';
+      await refreshBoard();
+      playTone(440, 330);
+    };
+
+    // ── 게시판 열기 ──
+    window.openBoardFromTitle = function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      var bs = document.getElementById('boardSection');
+      if (!bs) return;
+      bs.style.display = 'block';
+      refreshBoard();
+      playTone(659, 987);
+      try { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    };
+    window.openBoardFromDone = function () {
+      var bs = document.getElementById('boardSection');
+      if (!bs) return;
+      bs.style.display = 'block';
+      refreshBoard();
+      playTone(659, 987);
+      try { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    };
+
+    // ── 방문 로그: 같은 세션에서는 1회만 (실패해도 게임 진행에 영향 없음) ──
+    function logVisitOnce() {
+      try {
+        if (sessionStorage.getItem('rdq_visit_logged') === '1') return;
+        sessionStorage.setItem('rdq_visit_logged', '1');
+      } catch (e) {}
+      bv2UseProxy().then(function (mode) {
+        try {
+          var info = {
+            page_path: location.pathname + location.search,
+            referrer: document.referrer || '',
+            user_agent: navigator.userAgent || ''
+          };
+          if (mode === 'proxy') {
+            fetch('api/visit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(info)
+            }).catch(function () {});
+            return;
+          }
+          fetch(BV2.sbUrl + '/rest/v1/visit_logs', {
+            method: 'POST',
+            headers: bv2Headers({ 'Prefer': 'return=minimal' }),
+            body: JSON.stringify({
+              site: BV2.site,
+              page_path: info.page_path,
+              referrer: info.referrer,
+              user_agent: info.user_agent
+            }),
+            keepalive: true
+          }).catch(function () {});
+        } catch (e) {}
+      }).catch(function () {});
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    //  마스터 관리 창
+    // ══════════════════════════════════════════════════════════════
+    function bmSetMsg(text, kind) {
+      var el = document.getElementById('bmMsg');
+      if (!el) return;
+      el.className = 'bm-msg' + (text ? ' on ' + (kind || 'ok') : '');
+      el.textContent = text || '';
+    }
+    window.openMasterPanel = function () {
+      var ov = document.getElementById('bmOverlay');
+      if (!ov) return;
+      ov.classList.add('on');
+      ov.setAttribute('aria-hidden', 'false');
+      var loginEl = document.getElementById('bmLogin');
+      var bodyEl = document.getElementById('bmBody');
+      var errEl = document.getElementById('bmErr');
+      if (errEl) { errEl.className = 'bm-msg err'; errEl.textContent = ''; }
+      bmSetMsg('', 'ok');
+      bmCancelDelete();
+      if (BV2.masterPin) {
+        if (loginEl) loginEl.style.display = 'none';
+        if (bodyEl) bodyEl.style.display = '';
+        bv2MasterLoad();
+        return;
+      }
+      if (loginEl) loginEl.style.display = '';
+      if (bodyEl) bodyEl.style.display = 'none';
+      var inp = document.getElementById('bmPin');
+      if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 80); }
+    };
+    window.closeMasterPanel = function () {
+      var ov = document.getElementById('bmOverlay');
+      if (!ov) return;
+      ov.classList.remove('on');
+      ov.setAttribute('aria-hidden', 'true');
+      bmCancelDelete();
+      bmSetMsg('', 'ok');
+    };
+    window.masterLogin = async function () {
+      var inp = document.getElementById('bmPin');
+      var errEl = document.getElementById('bmErr');
+      var btn = document.getElementById('bmLoginBtn');
+      var pin = (inp && inp.value || '').trim();
+      if (errEl) { errEl.className = 'bm-msg err'; errEl.textContent = ''; }
+      if (!/^\d{4,8}$/.test(pin)) {
+        if (errEl) { errEl.textContent = '마스터 비밀번호를 숫자 4~8자리로 입력해 주세요.'; errEl.className = 'bm-msg err on'; }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '확인 중...'; }
+      try {
+        var ok = await bv2MasterVerify(pin);
+        if (!ok) {
+          if (errEl) { errEl.textContent = '비밀번호가 일치하지 않습니다.'; errEl.className = 'bm-msg err on'; }
+          return;
+        }
+        BV2.masterPin = pin;
+        if (inp) inp.value = '';
+        await bv2MasterLoad();
+      } catch (e) {
+        if (errEl) { errEl.textContent = '확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; errEl.className = 'bm-msg err on'; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '열기'; }
+      }
+    };
+    function bv2RenderMasterStats(stats) {
+      var el = document.getElementById('bmStats');
+      if (!el) return;
+      if (!stats || typeof stats !== 'object') {
+        el.innerHTML = '<div class="bm-stat"><b>-</b><span>통계를 불러오지 못했어요</span></div>';
+        return;
+      }
+      var n = function (v) {
+        var x = Number(v);
+        return isNaN(x) ? '-' : x.toLocaleString('ko-KR');
+      };
+      el.innerHTML =
+        '<div class="bm-stat"><b>' + n(stats.today) + '</b><span>오늘 방문</span></div>' +
+        '<div class="bm-stat"><b>' + n(stats.total) + '</b><span>전체 방문</span></div>' +
+        '<div class="bm-stat"><b>' + n(stats.web_total) + '</b><span>웹 방문</span></div>' +
+        '<div class="bm-stat"><b>' + n(stats.miniapp_total) + '</b><span>미니앱 방문</span></div>';
+    }
+    function bv2RenderMasterList() {
+      var el = document.getElementById('bmList');
+      if (!el) return;
+      if (!BV2.posts.length) {
+        el.innerHTML = '<div class="bm-row" style="cursor:default;color:var(--muted);">게시글이 없습니다.</div>';
+        return;
+      }
+      var rows = BV2.posts.slice().sort(function (a, b) { return b.id - a.id; });
+      el.innerHTML = rows.map(function (p) {
+        var badge = p.parent_id === null
+          ? '<span class="bm-badge">원글</span>'
+          : '<span class="bm-badge reply">답글</span>';
+        var body = p.content.length > 70 ? p.content.slice(0, 70) + '…' : p.content;
+        return '<label class="bm-row" for="bmck-' + p.id + '">' +
+          '<input type="checkbox" id="bmck-' + p.id + '" data-id="' + p.id + '"' +
+          (BV2.masterSelected[p.id] ? ' checked' : '') +
+          ' onchange="bmToggle(' + p.id + ', this.checked)" />' +
+          '<div class="bm-meta">' +
+          '<div class="bm-line1">' + badge +
+          '<span class="b-pill ' + bv2Esc(p.category) + '">' + bv2Esc(p.category) + '</span>' +
+          '<strong>' + bv2Esc(p.nickname) + '</strong>' +
+          '<span>· ' + bv2Esc(p.time) + '</span><span>#' + p.id + '</span>' +
+          '</div>' +
+          '<div class="bm-body">' + bv2Esc(body) + '</div>' +
+          '</div>' +
+          '</label>';
+      }).join('');
+    }
+    async function bv2MasterLoad() {
+      var loginEl = document.getElementById('bmLogin');
+      var bodyEl = document.getElementById('bmBody');
+      var statsEl = document.getElementById('bmStats');
+      var listEl = document.getElementById('bmList');
+      if (loginEl) loginEl.style.display = 'none';
+      if (bodyEl) bodyEl.style.display = '';
+      if (statsEl) statsEl.innerHTML = '<div class="bm-stat"><b>…</b><span>불러오는 중</span></div>';
+      if (listEl) listEl.innerHTML = '<div class="bm-row" style="cursor:default;color:var(--muted);">목록을 불러오는 중...</div>';
+      var postsOk = true;
+      try {
+        var rows = await bv2FetchPosts();
+        BV2.posts = (Array.isArray(rows) ? rows : []).map(bv2Norm);
+        bv2RenderList();
+      } catch (e) {
+        postsOk = false;
+      }
+      var stats = null;
+      try { stats = await bv2MasterStats(BV2.masterPin); } catch (e) { stats = null; }
+      bv2RenderMasterStats(stats);
+      if (!postsOk) {
+        if (listEl) listEl.innerHTML = '<div class="bm-row" style="cursor:default;color:#f87171;">목록을 불러오지 못했어요. 창을 닫았다 다시 열어 주세요.</div>';
+        return;
+      }
+      bv2RenderMasterList();
+    }
+    window.bmToggle = function (id, checked) {
+      if (checked) BV2.masterSelected[Number(id)] = true;
+      else delete BV2.masterSelected[Number(id)];
+      bmCancelDelete();
+      var msg = document.getElementById('bmMsg');
+      if (msg) { msg.className = 'bm-msg'; msg.textContent = ''; }
+    };
+    window.bmSelectAll = function (on) {
+      var boxes = document.querySelectorAll('#bmList input[type="checkbox"]');
+      for (var i = 0; i < boxes.length; i++) {
+        boxes[i].checked = !!on;
+        var id = Number(boxes[i].getAttribute('data-id'));
+        if (on) BV2.masterSelected[id] = true;
+        else delete BV2.masterSelected[id];
+      }
+      bmCancelDelete();
+    };
+    function bmSelectedIds() {
+      return Object.keys(BV2.masterSelected)
+        .filter(function (k) { return BV2.masterSelected[k]; })
+        .map(Number);
+    }
+    window.bmAskDelete = function () {
+      var ids = bmSelectedIds();
+      var box = document.getElementById('bmConfirm');
+      var textEl = document.getElementById('bmConfirmText');
+      if (!ids.length) {
+        bmSetMsg('삭제할 글을 먼저 선택해 주세요.', 'err');
+        if (box) box.classList.remove('on');
+        return;
+      }
+      bmSetMsg('', 'ok');
+      if (textEl) {
+        textEl.innerHTML = '선택한 <strong>' + ids.length + '개</strong>를 정말 삭제할까요?<br/>' +
+          '<span style="font-weight:600;color:var(--muted);">원글을 지우면 그 답글도 함께 지워지고, 되돌릴 수 없습니다.</span>';
+      }
+      if (box) box.classList.add('on');
+    };
+    window.bmCancelDelete = function () {
+      var box = document.getElementById('bmConfirm');
+      if (box) box.classList.remove('on');
+    };
+    window.bmDoDelete = async function () {
+      var ids = bmSelectedIds();
+      if (!ids.length) { bmSetMsg('삭제할 글을 먼저 선택해 주세요.', 'err'); return; }
+      var btn = document.getElementById('bmDelBtn');
+      if (BV2.masterBusy) return;
+      BV2.masterBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = '삭제 중...'; }
+      try {
+        var removed = await bv2MasterDeleteMany(BV2.masterPin, ids);
+        ids.forEach(function (id) { delete BV2.masterSelected[id]; });
+        bmCancelDelete();
+        bmSetMsg(removed + '개를 삭제했습니다.' + (removed < ids.length ? ' (이미 지워진 글이 있어요)' : ''), 'ok');
+        await bv2MasterLoad();
+      } catch (e) {
+        var msg = String(e && e.message || '');
+        if (/unauthorized/i.test(msg) || /일치/.test(msg) || /비밀번호/.test(msg)) {
+          BV2.masterPin = '';
+          var loginEl = document.getElementById('bmLogin');
+          var bodyEl = document.getElementById('bmBody');
+          if (loginEl) loginEl.style.display = '';
+          if (bodyEl) bodyEl.style.display = 'none';
+          var errEl = document.getElementById('bmErr');
+          if (errEl) { errEl.textContent = '마스터 비밀번호가 바뀐 것 같아요. 다시 넣어 주세요.'; errEl.className = 'bm-msg err on'; }
+        } else {
+          bmSetMsg('삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'err');
+        }
+      } finally {
+        BV2.masterBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '삭제'; }
+      }
+    };
     window.unlockGuide = function () {
       if (!document.getElementById('refAgreeChk').checked) {
         document.getElementById('agreeWarn').style.display = 'block';
