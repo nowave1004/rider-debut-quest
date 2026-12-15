@@ -177,6 +177,16 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* 대문 상단 배지의 비밀 3연속 탭 제스처 — 겉모습은 일반 방문자에게 그대로 */
+    .gta-hud.title-tap { z-index: 13; pointer-events: none; }
+    .gta-hud.title-tap #hudStatePill {
+      pointer-events: auto;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
     .dot {
       width: 8px; height: 8px;
@@ -1658,8 +1668,8 @@
       <div class="stage-vignette"></div>
       <div class="flash" id="flashFx"></div>
 
-      <div class="gta-hud">
-        <span class="hud-pill"><span class="dot" id="hudDot"></span><span id="hudState">오프라인 대기</span></span>
+      <div class="gta-hud" id="gtaHud">
+        <span class="hud-pill" id="hudStatePill"><span class="dot" id="hudDot"></span><span id="hudState">오프라인 대기</span></span>
         <span class="hud-pill hud-money" id="hudMoney">₩ 0</span>
       </div>
 
@@ -2124,6 +2134,58 @@
     const sparkleLayer = document.getElementById('sparkleLayer');
     const titleOverlay = document.getElementById('titleOverlay');
     const phoneScreen = document.getElementById('phoneScreen');
+    const gtaHud = document.getElementById('gtaHud');
+    const hudStatePill = document.getElementById('hudStatePill');
+
+    // ── 대문 상단 '배달 입문 시뮬레이터' 배지 비밀 제스처 ──
+    // 1.2초 안에 3번 연속 탭하면 완료(모의 정산) 화면으로 바로 이동한다.
+    // 1~2번만 탭하면 아무 일도 일어나지 않고 타이머가 끝나면 초기화된다.
+    const TITLE_TAP_WINDOW_MS = 1200;
+    let titleTapCount = 0;
+    let titleTapFirstAt = 0;
+    let titleTapTimer = null;
+
+    function resetTitleTaps() {
+      titleTapCount = 0;
+      titleTapFirstAt = 0;
+      if (titleTapTimer) { clearTimeout(titleTapTimer); titleTapTimer = null; }
+    }
+
+    function jumpToDoneFromTitle() {
+      if (step !== 'title') return;
+      getAC();
+      goStep('done'); // 완료 화면(🎉 모의 배달 체험 완료 / 가상 정산) 직행
+    }
+
+    function onTitleBadgeTap(ev) {
+      if (step !== 'title') { resetTitleTaps(); return; }
+      if (ev) {
+        if (ev.cancelable) ev.preventDefault();
+        if (ev.stopPropagation) ev.stopPropagation();
+      }
+      titleTapCount += 1;
+      if (titleTapCount === 1) titleTapFirstAt = Date.now();
+      else if (Date.now() - titleTapFirstAt > TITLE_TAP_WINDOW_MS) {
+        // 1.2초 창을 벗어나면 이번 탭을 새 시작으로 본다
+        titleTapFirstAt = Date.now();
+        titleTapCount = 1;
+      }
+      if (titleTapCount >= 3) {
+        resetTitleTaps();
+        jumpToDoneFromTitle();
+        return;
+      }
+      if (titleTapTimer) clearTimeout(titleTapTimer);
+      titleTapTimer = setTimeout(resetTitleTaps, TITLE_TAP_WINDOW_MS);
+    }
+
+    if (hudStatePill) {
+      if (window.PointerEvent) {
+        hudStatePill.addEventListener('pointerdown', onTitleBadgeTap);
+      } else {
+        hudStatePill.addEventListener('click', onTitleBadgeTap);
+      }
+    }
 
     (function preloadScenes() {
       const imgs = [
@@ -2319,6 +2381,8 @@
       camOverlay.style.display = 'none';
       topBackRow.style.display = 'none';
       if (titleOverlay) titleOverlay.style.display = 'none';
+      if (gtaHud) gtaHud.classList.remove('title-tap');
+      resetTitleTaps();
       if (sparkleLayer) { sparkleLayer.style.display = 'none'; sparkleLayer.innerHTML = ''; }
       const bs = document.getElementById('boardSection');
       if (bs) bs.style.display = 'none';
@@ -2333,6 +2397,7 @@
         phoneFrame.classList.add('hidden');
         phoneFrame.classList.remove('on-hand');
         if (titleOverlay) titleOverlay.style.display = 'flex';
+        if (gtaHud) gtaHud.classList.add('title-tap'); // 배지만 3연속 탭을 받는다
       } else if (step === 'cover') {
         sceneImg.style.objectPosition = '';
         sceneImg.src = 'scene-hand.png';
