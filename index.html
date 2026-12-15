@@ -1560,6 +1560,40 @@
     }
     .bm-confirm.on { display: block; }
     .bm-confirm-row { display: flex; gap: 6px; margin-top: 7px; }
+      .bm-role {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .bm-role.master { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+    .bm-role.admin { background: rgba(96, 165, 250, 0.16); color: #60a5fa; }
+    .bm-secret {
+      margin-top: 10px;
+      border-top: 1px dashed var(--line);
+      padding-top: 10px;
+    }
+    .bm-secret-toggle {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bm-field { margin-top: 10px; }
+    .bm-field .board-input { margin-bottom: 6px; }
+    .bm-inline { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .bm-inline .board-input { flex: 1 1 130px; margin-bottom: 0; }
+    .bm-field .bv2-btn { margin-top: 6px; }
+    .bm-hint { font-size: 11px; color: var(--muted); margin: 0 0 6px; word-break: keep-all; }
   </style>
 </head>
 <body>
@@ -1710,7 +1744,7 @@
     <div class="bm-overlay" id="bmOverlay" aria-hidden="true">
       <div class="bm-card" role="dialog" aria-modal="true" aria-label="게시판 마스터 관리">
         <div class="bm-head">
-          <strong>⚙️ 마스터 관리</strong>
+          <div><strong>⚙️ 마스터 관리</strong><span class="bm-role" id="bmRole" style="display:none;">마스터 모드</span></div>
           <button class="bm-x" type="button" onclick="closeMasterPanel()" aria-label="닫기">✕</button>
         </div>
         <div id="bmLogin">
@@ -1737,6 +1771,31 @@
             </div>
           </div>
           <div class="bm-list" id="bmList"></div>
+          <div class="bm-secret" id="bmSecret" style="display:none;">
+            <button class="bm-secret-toggle" id="bmSecretToggle" type="button" onclick="bmToggleSecret()">🔑 비밀번호 관리 (마스터 전용) ▾</button>
+            <div id="bmSecretBody" style="display:none;">
+              <div class="bm-field">
+                <div class="bv2-box-title">공용 관리자 비밀번호 (통계·일괄 삭제만 가능)</div>
+                <p class="bm-hint">지인에게 맡길 때 쓰는 비번입니다. 비우고 [해제]하면 관리자 로그인이 막힙니다.</p>
+                <div class="bm-inline">
+                  <input class="board-input board-pin" id="bmAdminPin" type="password" inputmode="numeric" maxlength="8" placeholder="새 관리자 비번 4~8자리" />
+                  <button class="bv2-btn ok" type="button" onclick="bmSaveAdminPin()">저장</button>
+                  <button class="bv2-btn" type="button" onclick="bmClearAdminPin()">해제(삭제)</button>
+                </div>
+                <div class="bm-msg" id="bmAdminMsg"></div>
+              </div>
+              <div class="bm-field">
+                <div class="bv2-box-title">마스터 비밀번호 변경</div>
+                <p class="bm-hint">이 비번은 게시판 코드에 저장되지 않고 DB에서만 확인합니다.<br/>바꾸면 다음부터 새 비번으로 열어 주세요.</p>
+                <div class="bm-inline">
+                  <input class="board-input board-pin" id="bmNewPin1" type="password" inputmode="numeric" maxlength="8" placeholder="새 마스터 비번 4~8자리" />
+                  <input class="board-input board-pin" id="bmNewPin2" type="password" inputmode="numeric" maxlength="8" placeholder="한 번 더 입력" />
+                </div>
+                <button class="bv2-btn ok" type="button" onclick="bmChangeMasterPin()">마스터 비번 저장</button>
+                <div class="bm-msg" id="bmMasterMsg"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2989,6 +3048,8 @@
       delId: null,
       delErr: '',
       masterPin: '',       // 인증된 마스터 비번 — 메모리에만 두고 새로고침하면 사라진다
+      role: '',            // 'master' | 'admin'
+      clearArmed: false,
       masterSelected: {},
       masterBusy: false
     };
@@ -3129,13 +3190,31 @@
       var r = await bv2Rpc('board_post_delete', { p_id: id, p_pin: pin });
       return r === true;
     }
-    async function bv2MasterVerify(pin) {
+    async function bv2AuthRole(pin) {
       var mode = await bv2UseProxy();
       if (mode === 'proxy') {
-        var d = await bv2Api('master/verify', 'POST', { pin: pin });
-        return d.verified === true;
+        var d = await bv2Api('master/auth', 'POST', { pin: pin });
+        return String(d.role || 'none');
       }
-      var r = await bv2Rpc('board_master_verify', { p_pin: pin });
+      var r = await bv2Rpc('board_auth_role', { p_pin: pin });
+      return (r === 'master' || r === 'admin') ? r : 'none';
+    }
+    async function bv2SetAdminPin(pin, newPin) {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('master/set_admin_pin', 'POST', { pin: pin, new_pin: newPin });
+        return d.updated === true;
+      }
+      var r = await bv2Rpc('board_master_set_admin_pin', { p_master_pin: pin, p_new_admin_pin: newPin });
+      return r === true;
+    }
+    async function bv2ChangeMasterPin(pin, newPin) {
+      var mode = await bv2UseProxy();
+      if (mode === 'proxy') {
+        var d = await bv2Api('master/change_master_pin', 'POST', { pin: pin, new_pin: newPin });
+        return d.updated === true;
+      }
+      var r = await bv2Rpc('board_master_change_master_pin', { p_master_pin: pin, p_new_master_pin: newPin });
       return r === true;
     }
     async function bv2MasterStats(pin) {
@@ -3581,12 +3660,13 @@
       }
       if (btn) { btn.disabled = true; btn.textContent = '확인 중...'; }
       try {
-        var ok = await bv2MasterVerify(pin);
-        if (!ok) {
+        var role = await bv2AuthRole(pin);
+        if (role !== 'master' && role !== 'admin') {
           if (errEl) { errEl.textContent = '비밀번호가 일치하지 않습니다.'; errEl.className = 'bm-msg err on'; }
           return;
         }
         BV2.masterPin = pin;
+        BV2.role = role;
         if (inp) inp.value = '';
         await bv2MasterLoad();
       } catch (e) {
@@ -3647,6 +3727,14 @@
       var listEl = document.getElementById('bmList');
       if (loginEl) loginEl.style.display = 'none';
       if (bodyEl) bodyEl.style.display = '';
+      var roleEl = document.getElementById('bmRole');
+      if (roleEl) {
+        roleEl.textContent = (BV2.role === 'admin') ? '관리자 모드' : '마스터 모드';
+        roleEl.className = 'bm-role ' + (BV2.role === 'admin' ? 'admin' : 'master');
+        roleEl.style.display = '';
+      }
+      var secretEl = document.getElementById('bmSecret');
+      if (secretEl) secretEl.style.display = (BV2.role === 'master') ? '' : 'none';
       if (statsEl) statsEl.innerHTML = '<div class="bm-stat"><b>…</b><span>불러오는 중</span></div>';
       if (listEl) listEl.innerHTML = '<div class="bm-row" style="cursor:default;color:var(--muted);">목록을 불러오는 중...</div>';
       var postsOk = true;
@@ -3737,6 +3825,87 @@
       } finally {
         BV2.masterBusy = false;
         if (btn) { btn.disabled = false; btn.textContent = '삭제'; }
+      }
+    };
+
+    // ── 마스터 전용: 비밀번호 관리 ──
+    window.bmToggleSecret = function () {
+      var body = document.getElementById('bmSecretBody');
+      var btn = document.getElementById('bmSecretToggle');
+      if (!body) return;
+      var open = body.style.display !== 'none';
+      body.style.display = open ? 'none' : '';
+      if (btn) btn.textContent = '🔑 비밀번호 관리 (마스터 전용) ' + (open ? '▾' : '▴');
+    };
+    function bmSecretMsg(id, text, ok) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'bm-msg' + (text ? ' on ' + (ok ? 'ok' : 'err') : '');
+      el.textContent = text || '';
+    }
+    window.bmSaveAdminPin = async function () {
+      var el = document.getElementById('bmAdminPin');
+      var pin = (el && el.value || '').trim();
+      if (!/^\d{4,8}$/.test(pin)) {
+        bmSecretMsg('bmAdminMsg', '관리자 비밀번호는 숫자 4~8자리로 정해 주세요.', false);
+        return;
+      }
+      try {
+        var ok = await bv2SetAdminPin(BV2.masterPin, pin);
+        if (!ok) {
+          bmSecretMsg('bmAdminMsg', '저장하지 못했어요. 마스터 비밀번호를 다시 확인해 주세요.', false);
+          return;
+        }
+        if (el) el.value = '';
+        bmSecretMsg('bmAdminMsg', '공용 관리자 비밀번호를 저장했습니다.', true);
+      } catch (e) {
+        bmSecretMsg('bmAdminMsg', '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.', false);
+      }
+    };
+    window.bmClearAdminPin = async function () {
+      if (!BV2.clearArmed) {
+        BV2.clearArmed = true;
+        bmSecretMsg('bmAdminMsg', '한 번 더 누르면 공용 관리자 비밀번호가 삭제됩니다.', false);
+        setTimeout(function () { BV2.clearArmed = false; }, 4000);
+        return;
+      }
+      BV2.clearArmed = false;
+      try {
+        var ok = await bv2SetAdminPin(BV2.masterPin, '');
+        if (!ok) {
+          bmSecretMsg('bmAdminMsg', '해제하지 못했어요. 마스터 비밀번호를 다시 확인해 주세요.', false);
+          return;
+        }
+        bmSecretMsg('bmAdminMsg', '공용 관리자 비밀번호를 해제했습니다. (관리자 로그인 불가)', true);
+      } catch (e) {
+        bmSecretMsg('bmAdminMsg', '해제하지 못했어요. 잠시 뒤 다시 시도해 주세요.', false);
+      }
+    };
+    window.bmChangeMasterPin = async function () {
+      var aEl = document.getElementById('bmNewPin1');
+      var bEl = document.getElementById('bmNewPin2');
+      var a = (aEl && aEl.value || '').trim();
+      var b = (bEl && bEl.value || '').trim();
+      if (!/^\d{4,8}$/.test(a)) {
+        bmSecretMsg('bmMasterMsg', '새 마스터 비밀번호는 숫자 4~8자리로 정해 주세요.', false);
+        return;
+      }
+      if (a !== b) {
+        bmSecretMsg('bmMasterMsg', '새 마스터 비밀번호를 두 번 똑같이 입력해 주세요.', false);
+        return;
+      }
+      try {
+        var ok = await bv2ChangeMasterPin(BV2.masterPin, a);
+        if (!ok) {
+          bmSecretMsg('bmMasterMsg', '바꾸지 못했어요. 마스터 비밀번호를 다시 확인해 주세요.', false);
+          return;
+        }
+        BV2.masterPin = a;
+        if (aEl) aEl.value = '';
+        if (bEl) bEl.value = '';
+        bmSecretMsg('bmMasterMsg', '마스터 비밀번호를 바꿨습니다. 다음부터 새 비번으로 열어 주세요.', true);
+      } catch (e) {
+        bmSecretMsg('bmMasterMsg', '바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.', false);
       }
     };
     window.unlockGuide = function () {
