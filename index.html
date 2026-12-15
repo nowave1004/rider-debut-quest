@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>배달 시작하기 · 실전 시뮬레이터</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0c0e13;
@@ -177,16 +180,6 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    /* 대문 상단 배지의 비밀 3연속 탭 제스처 — 겉모습은 일반 방문자에게 그대로 */
-    .gta-hud.title-tap { z-index: 13; pointer-events: none; }
-    .gta-hud.title-tap #hudStatePill {
-      pointer-events: auto;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
     }
     .dot {
       width: 8px; height: 8px;
@@ -866,11 +859,12 @@
       text-align: center;
       animation: btnPressGlow 1.5s infinite;
     }
+    /* [TEST ONLY] 첫 화면 테스트용 바로 보기 버튼 — 실제 배포 때 이 규칙과 버튼 한 줄을 지우면 됩니다 */
     .title-board-link {
       width: 100%;
       margin-top: 8px;
       padding: 11px;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 1.5px solid rgba(94, 234, 212, 0.55);
       background: rgba(10, 14, 23, 0.62);
       color: #5eead4;
@@ -881,24 +875,22 @@
       font-family: inherit;
       backdrop-filter: blur(6px);
     }
-    .p-hint {
-      font-size: 11px;
-      line-height: 1.5;
-      color: var(--muted);
+    .title-board-link:active { transform: translateY(1px); }
+    .title-test-btn {
+      width: 100%;
+      margin-top: 9px;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 217, 209, 0.75);
+      background: rgba(21, 24, 33, 0.72);
+      color: #ffd9d1;
+      font-size: 13px;
+      font-weight: 800;
       text-align: center;
-      margin-top: 6px;
-      word-break: keep-all;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
     }
-    .board-empty {
-      background: var(--surface-2);
-      border: 1px dashed var(--line);
-      border-radius: 13px;
-      padding: 16px 12px;
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
-      text-align: center;
-    }
+    .title-test-btn:active { transform: translateY(1px); }
     .board-section {
       display: none;
       margin-top: 16px;
@@ -1159,43 +1151,18 @@
     .p-btn.mint { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
     .p-btn.ok { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
     .p-btn:disabled { opacity: 0.6; cursor: default; border-color: transparent; }
-    /* 보조 버튼: 따뜻한 앰버/골드 포인트 — 메인 민트 다음으로 시선이 꽂히는 2순위 */
-    .p-btn.amber {
-      position: relative;
-      background: linear-gradient(135deg, rgba(255, 216, 138, 0.24) 0%, rgba(245, 158, 11, 0.13) 52%, rgba(251, 191, 36, 0.22) 100%);
-      border: 1.6px solid rgba(251, 191, 36, 0.82);
-      color: #ffeccb;
-      font-size: 14.5px;
-      padding: 12px;
-      letter-spacing: 0.2px;
-      text-shadow: 0 1px 6px rgba(120, 63, 4, 0.5);
-      box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.2), 0 6px 16px rgba(245, 158, 11, 0.16);
-      transition: transform 0.16s ease, background 0.22s ease, border-color 0.22s ease,
-                  box-shadow 0.22s ease, color 0.22s ease;
-      animation: amberBreathe 2.8s ease-in-out infinite;
+    /* 보조 버튼: 메인 민트 버튼과 구분되는 차분한 테두리형 */
+    .p-btn.ghost {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(203,213,225,0.42);
+      color: #dbe3ef;
+      font-size: 14px;
+      padding: 11px;
+      animation: none;
+      box-shadow: none;
     }
-    @keyframes amberBreathe {
-      0%, 100% {
-        box-shadow: inset 0 1px 0 rgba(255,235,190,0.18), 0 0 0 0 rgba(251,191,36,0.30),
-                    0 6px 16px rgba(245,158,11,0.14);
-      }
-      50% {
-        box-shadow: inset 0 1px 0 rgba(255,235,190,0.30), 0 0 0 5px rgba(251,191,36,0),
-                    0 8px 22px rgba(245,158,11,0.28);
-      }
-    }
-    .p-btn.amber:not(:disabled) { animation: amberBreathe 2.8s ease-in-out infinite; }
-    .p-btn.amber:hover {
-      background: linear-gradient(135deg, rgba(255, 226, 160, 0.34) 0%, rgba(245, 158, 11, 0.22) 52%, rgba(251, 191, 36, 0.30) 100%);
-      border-color: #fbbf24;
-      color: #fff8ea;
-      transform: translateY(-1px) scale(1.012);
-      box-shadow: inset 0 1px 0 rgba(255,245,215,0.34), 0 10px 26px rgba(245, 158, 11, 0.34);
-    }
-    .p-btn.amber:active { transform: scale(0.985); }
-    @media (prefers-reduced-motion: reduce) {
-      .p-btn.amber, .p-btn.amber:not(:disabled) { animation: none; }
-    }
+    .p-btn.ghost:not(:disabled) { animation: none; }
+    .p-btn.ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(203,213,225,0.7); }
     /* 배달 완료 축하 화면: 한 줄 제목 + 금액 칩 + 하단 여백 */
     .p-done { padding-bottom: 12px; }
     .p-done-head {
@@ -1232,109 +1199,7 @@
       font-size: 12.5px;
       color: #ffffff;
     }
-    .p-done .p-btn.amber { margin-top: 8px; }
-
-    /* ── 호야네 폰가게 광고 오버레이 (완료 → 재체험 전환) ── */
-    .ad-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      background: radial-gradient(circle at 50% 38%, rgba(12, 26, 52, 0.92), rgba(2, 5, 12, 0.97) 62%);
-      -webkit-backdrop-filter: blur(7px);
-      backdrop-filter: blur(7px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.28s ease, visibility 0.28s ease;
-    }
-    .ad-overlay.show { opacity: 1; visibility: visible; }
-    body.ad-open { overflow: hidden; }
-    .ad-shell {
-      position: relative;
-      width: min(92vw, 430px, 92vh * 9 / 16);
-      max-height: 92vh;
-      aspect-ratio: 9 / 16;
-      border-radius: 26px;
-      border: 3px solid #47516b;
-      background: #000;
-      overflow: hidden;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.07) inset;
-      transform: scale(0.96);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .ad-overlay.show .ad-shell { transform: scale(1); }
-    .ad-shell video {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      background: #000;
-    }
-    .ad-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: #dbe3ef;
-    }
-    .ad-skip {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 2;
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      background: rgba(6, 10, 20, 0.62);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      cursor: pointer;
-      opacity: 0.92;
-      transition: background 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
-    }
-    .ad-skip:hover { background: rgba(6, 10, 20, 0.85); opacity: 1; transform: scale(1.03); }
-    .ad-sound {
-      position: absolute;
-      bottom: 18px;
-      right: 12px;
-      z-index: 2;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.7);
-      background: rgba(6, 10, 20, 0.66);
-      color: #ffe6b5;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.18s ease, border-color 0.18s ease;
-    }
-    .ad-sound:hover { background: rgba(30, 20, 4, 0.85); border-color: #fbbf24; }
-    .ad-bar {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 3px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .ad-bar span {
-      display: block;
-      height: 100%;
-      width: 0;
-      background: linear-gradient(90deg, #fbbf24, #f59e0b);
-      transition: width 0.15s linear;
-    }
+    .p-done .p-btn.ghost { margin-top: 8px; }
 
     /* Gate & Guide */
     .gate-card {
@@ -1451,6 +1316,1266 @@
       font-size: 14px;
       font-weight: 800;
     }
+
+    /* ── V1 교육책자형: 4단계 로드맵 · 지금 할 일 ── */
+    .roadmap { display: flex; gap: 6px; margin-top: 9px; }
+    .rm {
+      flex: 1 1 0;
+      min-width: 0;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid #3a445c;
+      border-radius: 10px;
+      padding: 5px 3px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #93a0b5;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .rm b { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 1px; }
+    .rm.done { border-color: rgba(42,193,188,0.35); color: #6ee7b7; }
+    .rm.on { background: rgba(42,193,188,0.18); border-color: #2AC1BC; color: #5eead4; }
+    .rm.on b { color: #5eead4; }
+    .now-tip {
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+      margin-top: 8px;
+      background: rgba(251,191,36,0.12);
+      border: 1px solid rgba(251,191,36,0.36);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #fde68a;
+      word-break: keep-all;
+    }
+    .now-tip .emo { flex: 0 0 auto; }
+
+    /* ── 콜 조건 카드 ── */
+    .call-card {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid #38415b;
+      border-radius: 12px;
+      padding: 6px 9px;
+      margin: 2px 0 9px;
+    }
+    .cc-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+    .cc-row span { color: #9aa3b2; font-weight: 700; flex: 0 0 auto; }
+    .cc-row b { color: #f1f5f9; font-weight: 800; text-align: right; }
+
+    /* ── 픽업 교육 체크 ── */
+    .edu-check { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; }
+    .ec-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      background: rgba(42,193,188,0.1);
+      border: 1px solid rgba(42,193,188,0.32);
+      border-radius: 9px;
+      padding: 5px 8px;
+      color: #d7fbf5;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .ec-row .ec-n {
+      flex: 0 0 auto;
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: rgba(42,193,188,0.3);
+      color: #5eead4;
+      font-size: 10px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+    .ec-row.ticked { opacity: 0.78; }
+    .ec-row.ticked .ec-n { background: #2AC1BC; color: #04211f; }
+    .ec-row.ticked .ec-t { text-decoration: line-through; }
+
+    /* ── PC 촬영 각도 버튼 ── */
+    .cam-nudge {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      pointer-events: auto;
+    }
+    .cn-row { display: flex; gap: 5px; }
+    .cn-btn {
+      width: 38px; height: 34px;
+      border-radius: 10px;
+      background: rgba(12,16,24,0.86);
+      border: 1.5px solid rgba(94,234,212,0.55);
+      color: #5eead4;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    .cn-btn:active { background: rgba(42,193,188,0.35); }
+    .cn-hint { font-size: 9px; font-weight: 800; color: #94a3b8; letter-spacing: 0.2px; }
+
+    /* ── 90바이크 파트너 카드 ── */
+    .shop-card {
+      display: none;
+      margin: 16px 10px 0;
+      background: linear-gradient(160deg, #1b1d24 0%, #14161c 100%);
+      border: 2px solid #f25f4c;
+      border-radius: 20px;
+      padding: 16px 15px 15px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .shop-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 0%, rgba(242,95,76,0.26), transparent 58%);
+      pointer-events: none;
+    }
+    .sc-top { display: flex; align-items: center; gap: 11px; position: relative; }
+    .sc-logo {
+      width: 46px; height: 46px;
+      flex: 0 0 auto;
+      border-radius: 13px;
+      background: #f25f4c;
+      color: #1a1112;
+      display: grid;
+      place-items: center;
+      font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .sc-id { min-width: 0; flex: 1 1 auto; }
+    .sc-name {
+      font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      line-height: 1.05;
+    }
+    .sc-brand { font-size: 12.5px; font-weight: 800; color: #f6a99c; margin-top: 2px; }
+    .sc-badge {
+      flex: 0 0 auto;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffd9d1;
+      background: rgba(242,95,76,0.18);
+      border: 1px solid rgba(242,95,76,0.55);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .sc-line {
+      position: relative;
+      margin: 12px 0 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #e6e9f0;
+      word-break: keep-all;
+    }
+    .sc-line b { color: #ffb3a6; }
+    .sc-tags {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .sc-tags span {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffd2c9;
+      background: rgba(242,95,76,0.12);
+      border: 1px solid rgba(242,95,76,0.35);
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+    .sc-tel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      background: #f25f4c;
+      color: #23110f;
+      font-size: 16px;
+      font-weight: 900;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    }
+    .sc-addr {
+      position: relative;
+      margin-top: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #c9cfdb;
+      text-align: center;
+    }
+    .sc-note {
+      position: relative;
+      margin-top: 8px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #98a1b0;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    /* ── 게시판 상태 · 미리보기 버튼 ── */
+    .board-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .board-live.live { background: rgba(16,185,129,0.14); color: #34d399; }
+    .board-live.off { background: rgba(251,191,36,0.14); color: #fbbf24; }
+    .board-empty {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 13px;
+      padding: 18px 12px;
+    }
+    .shop-preview-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 11px;
+      background: rgba(242,95,76,0.14);
+      border: 1px solid rgba(242,95,76,0.5);
+      color: #ffb3a6;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sc-room {
+      position: relative;
+      display: block;
+      width: 100%;
+      margin: 0 0 9px;
+      padding: 13px 12px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(242,95,76,0.26) 0%, rgba(242,95,76,0.1) 100%);
+      border: 1.5px solid rgba(242,95,76,0.8);
+      color: #ffe3dd;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .sc-room:active { transform: translateY(1px); }
+
+    /* ── 90바이크 쇼룸 (모바일 한 손 · 3D 회전판) ── */
+    .room { position: fixed; inset: 0; z-index: 60; display: none; background: #0b0d12; }
+    .room.open { display: flex; flex-direction: column; }
+
+    /* 상단 고정: 헤더 + 전화 + 안내 + 필터 */
+    .rm-top {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 12;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 0;
+      background: linear-gradient(180deg, #1d222c 0%, #151923 58%, #10141b 100%);
+      border-bottom: 1px solid #2a3040;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.55);
+    }
+    .rm-hero-top { display: flex; align-items: center; gap: 7px; }
+    .rm-logo {
+      width: 36px; height: 36px;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: #f25f4c;
+      color: #1a1112;
+      display: grid;
+      place-items: center;
+      font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .rm-id { min-width: 0; flex: 1 1 auto; }
+    .rm-name {
+      font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fff;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rm-sub { font-size: 10.5px; font-weight: 800; color: #f6a99c; margin-top: 2px; white-space: nowrap; }
+    .rm-call {
+      margin-left: auto;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      background: #f25f4c;
+      color: #23110f;
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-decoration: none;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+      box-shadow: 0 6px 14px rgba(242,95,76,0.32);
+    }
+    .rm-x {
+      width: 30px; height: 30px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .rm-notice {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      margin-top: 9px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.09);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .rm-notice .ni { font-size: 11px; line-height: 1.3; }
+    .rm-filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 9px 0 10px;
+      scrollbar-width: none;
+    }
+    .rm-filters::-webkit-scrollbar { display: none; }
+    .rm-chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #171a23;
+      border: 1px solid #2e3446;
+      color: #c7cedb;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .rm-chip.on { background: #f25f4c; border-color: #f25f4c; color: #23110f; }
+    .rm-chip .cnt { font-size: 10px; opacity: 0.75; margin-left: 3px; }
+
+    .room-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: calc(26px + env(safe-area-inset-bottom));
+    }
+    .rm-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 16px 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #8d97a8;
+    }
+    .rm-status b { color: #34d399; }
+    .rm-status.off b { color: #fbbf24; }
+
+    /* ── 3D 회전판 ── */
+    .tt { padding: 4px 0 0; }
+    .tt-stage {
+      position: relative;
+      height: 356px;
+      perspective: 980px;
+      perspective-origin: 50% 44%;
+      touch-action: pan-y;
+      overflow: hidden;
+    }
+    .tt-glow {
+      position: absolute;
+      left: 50%; top: 46%;
+      width: 380px; height: 250px;
+      margin: -125px 0 0 -190px;
+      background: radial-gradient(ellipse at center, rgba(242,95,76,0.26), rgba(242,95,76,0) 68%);
+      pointer-events: none;
+    }
+    .tt-ring {
+      position: absolute;
+      left: 50%; top: 44%;
+      width: 0; height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .tt-card {
+      position: absolute;
+      width: 252px; height: 190px;
+      margin: -95px 0 0 -126px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #12151d;
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: 0 22px 40px rgba(0,0,0,0.6);
+      transition: opacity 0.35s ease, filter 0.35s ease, border-color 0.35s ease;
+      opacity: 0.42;
+      filter: brightness(0.62) saturate(0.7);
+      cursor: pointer;
+    }
+    .tt-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tt-card.front {
+      opacity: 1;
+      filter: none;
+      border-color: rgba(242,95,76,0.65);
+      box-shadow: 0 26px 46px rgba(0,0,0,0.66), 0 0 0 1px rgba(242,95,76,0.4), 0 0 34px rgba(242,95,76,0.28);
+    }
+    .tt-badges {
+      position: absolute; top: 8px; left: 8px; right: 8px;
+      display: flex; gap: 4px; flex-wrap: wrap;
+    }
+    .rm-badge {
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+    }
+    .rm-badge.st0 { background: rgba(16,185,129,0.94); color: #04231a; }
+    .rm-badge.st1 { background: rgba(251,191,36,0.94); color: #2b1d00; }
+    .rm-badge.st2 { background: rgba(120,132,152,0.94); color: #0d1016; }
+    .rm-badge.sale { background: rgba(9,11,16,0.7); color: #e8ecf3; border: 1px solid rgba(255,255,255,0.24); }
+    .rm-badge.sample { background: rgba(251,191,36,0.95); color: #2b1d00; border: 1px dashed rgba(43,29,0,0.45); margin-left: auto; }
+    .rm-badge.owner { background: rgba(12,14,20,0.82); color: #ffe3b0; border: 1px solid rgba(255,196,120,0.7); }
+    .tt-plate {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 16px 10px 7px;
+      background: linear-gradient(0deg, rgba(6,8,12,0.94) 22%, rgba(6,8,12,0));
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .tt-plate .nm { font-size: 13px; font-weight: 900; color: #fff; line-height: 1.2; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+    .tt-plate .pr { margin-left: auto; font-family: 'Barlow Condensed','Pretendard',sans-serif; font-size: 16px; font-weight: 800; color: #ffd9d1; white-space: nowrap; }
+    .tt-floor {
+      position: absolute;
+      left: 50%; bottom: 30px;
+      width: 330px; height: 66px;
+      margin-left: -165px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(242,95,76,0.34), rgba(242,95,76,0) 72%);
+      pointer-events: none;
+    }
+    .tt-ringline {
+      position: absolute;
+      left: 50%; bottom: 50px;
+      width: 292px; height: 54px;
+      margin-left: -146px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,122,92,0.6);
+      box-shadow: 0 0 20px rgba(255,110,80,0.5), inset 0 0 20px rgba(255,110,80,0.32);
+      pointer-events: none;
+      animation: ttPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes ttPulse {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .tt-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 2px;
+    }
+    .tt-arrow {
+      width: 44px; height: 40px;
+      border-radius: 12px;
+      background: #171b24;
+      border: 1px solid #2e3446;
+      color: #e7ebf3;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1;
+    }
+    .tt-arrow:active { background: #232a37; }
+    .tt-count {
+      font-family: 'JetBrains Mono','Pretendard',monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #9aa5b6;
+      min-width: 52px;
+      text-align: center;
+    }
+    .tt-count b { color: #fff; }
+    .tt-open {
+      display: block;
+      width: calc(100% - 32px);
+      margin: 12px 16px 0;
+      padding: 13px;
+      border-radius: 13px;
+      background: #f25f4c;
+      border: 0;
+      color: #23110f;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 10px 22px rgba(242,95,76,0.3);
+    }
+    .tt-open small { display: block; font-size: 10.5px; font-weight: 800; opacity: 0.78; margin-top: 2px; }
+    .tt-guide {
+      margin: 9px 16px 0;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #6f7a8c;
+      line-height: 1.5;
+    }
+    .rm-empty {
+      margin: 14px 16px 0;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #8d97a8;
+      border: 1px dashed #2e3446;
+      border-radius: 14px;
+      padding: 22px 14px;
+      line-height: 1.6;
+    }
+
+    /* ── 매물 상세 판매창 ── */
+    .dt { display: none; padding: 0 0 8px; }
+    .dt.on { display: block; }
+    .tt-off { display: none !important; }
+    .dt-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px 8px;
+    }
+    .dt-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: #171b24;
+      border: 1px solid #2e3446;
+      color: #e7ebf3;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .dt-crumb { font-size: 11px; font-weight: 800; color: #7f8a9c; margin-left: auto; }
+    .dt-gallery {
+      position: relative;
+      margin: 0 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #12151d;
+      border: 1px solid #262c3a;
+      box-shadow: 0 16px 30px rgba(0,0,0,0.45);
+    }
+    .dt-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      aspect-ratio: 16 / 10;
+    }
+    .dt-track::-webkit-scrollbar { display: none; }
+    .dt-track img {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      scroll-snap-align: center;
+      display: block;
+    }
+    .dt-slide {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(8,10,14,0.62);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+    }
+    .dt-slide.prev { left: 8px; }
+    .dt-slide.next { right: 8px; }
+    .dt-dots {
+      position: absolute;
+      left: 0; right: 0; bottom: 9px;
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .dt-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.42); transition: all 0.2s; }
+    .dt-dot.on { width: 16px; border-radius: 4px; background: #f25f4c; }
+    .dt-galbadges {
+      position: absolute;
+      top: 9px; left: 9px; right: 9px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .dt-body { padding: 13px 16px 0; }
+    .dt-brand {
+      font-family: 'Barlow Condensed','Pretendard',sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #f6a99c;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .dt-line { display: flex; align-items: flex-end; gap: 8px; margin-top: 2px; }
+    .dt-model { font-size: 21px; font-weight: 900; color: #fff; line-height: 1.15; }
+    .dt-price {
+      margin-left: auto;
+      font-family: 'Barlow Condensed','Pretendard',sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffd9d1;
+      white-space: nowrap;
+    }
+    .dt-owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 9px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(255,196,120,0.12);
+      border: 1px solid rgba(255,196,120,0.5);
+      color: #ffd9a6;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+    .dt-spec { margin-top: 11px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dt-spec div { background: #0f1219; border: 1px solid #242a37; border-radius: 10px; padding: 8px 10px; }
+    .dt-spec span { display: block; font-size: 9.5px; letter-spacing: 0.4px; color: #7d8798; font-weight: 800; }
+    .dt-spec b { font-size: 13px; color: #e7ebf3; font-weight: 800; font-family: 'JetBrains Mono','Pretendard',monospace; }
+    .dt-memo {
+      margin-top: 11px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #b3bdcb;
+      background: #101319;
+      border-left: 2px solid #f25f4c;
+      padding: 9px 11px;
+      border-radius: 0 9px 9px 0;
+    }
+    .dt-ask {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 13px;
+      background: #f25f4c;
+      border: 0;
+      color: #23110f;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 10px 22px rgba(242,95,76,0.3);
+    }
+
+    /* ── 매물별 Q&A ── */
+    .qa { margin: 18px 16px 0; }
+    .qa-head {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #e7ebf3;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #232936;
+    }
+    .qa-head span { margin-left: auto; font-size: 10px; font-weight: 800; color: #8d97a8; }
+    .qa-item {
+      margin-top: 9px;
+      background: #14171f;
+      border: 1px solid #232936;
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+    .qa-top { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #8e99aa; }
+    .qa-top .who { color: #cfd7e3; font-size: 11.5px; }
+    .qa-top .when { margin-left: auto; font-size: 10px; }
+    .qa-body { margin-top: 5px; font-size: 12.5px; color: #d7dde8; line-height: 1.55; word-break: keep-all; }
+    .qa-body.locked { color: #b6a06a; font-weight: 800; }
+    .qa-reply {
+      margin-top: 9px;
+      padding: 9px 10px 9px 11px;
+      border-radius: 10px;
+      background: rgba(242,95,76,0.1);
+      border: 1px solid rgba(242,95,76,0.38);
+      border-left: 3px solid #f25f4c;
+    }
+    .qa-reply .who { font-size: 10.5px; font-weight: 900; color: #ffb3a6; }
+    .qa-reply .txt { margin-top: 4px; font-size: 12.5px; line-height: 1.55; color: #ffe3dc; word-break: keep-all; }
+    .qa-reply .when { font-size: 9.5px; font-weight: 800; color: #b98d84; margin-left: 5px; }
+    .qa-write {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(242,95,76,0.13);
+      border: 1.5px solid rgba(242,95,76,0.55);
+      color: #ffb3a6;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .qa-empty {
+      margin-top: 9px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7f8a9c;
+      border: 1px dashed #2a3040;
+      border-radius: 12px;
+      padding: 16px 12px;
+      line-height: 1.55;
+    }
+
+    /* ── 최근 문의(전체) + 하단 ── */
+    .rm-inq { margin: 20px 16px 0; }
+    .rm-inq-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; font-weight: 900; color: #e7ebf3; }
+    .rm-inq-head span { font-size: 10.5px; font-weight: 800; color: #8d97a8; }
+    .rm-inq-item { margin-top: 8px; background: #14171f; border: 1px solid #232936; border-radius: 12px; padding: 10px 12px; }
+    .rm-inq-top { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #8e99aa; }
+    .rm-inq-top .bike { color: #c3ccda; }
+    .rm-inq-top .when { margin-left: auto; font-size: 10px; }
+    .rm-inq-body { margin-top: 5px; font-size: 12.5px; color: #d7dde8; line-height: 1.5; }
+    .rm-inq-reply { margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #ffb3a6; line-height: 1.45; }
+    .rm-lock { color: #fbbf24; }
+    .rm-foot { margin: 18px 16px 0; text-align: center; }
+    .rm-admin {
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      background: #171a23;
+      border: 1px solid #2e3446;
+      color: #9aa3b2;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .rm-foot-note { margin-top: 9px; font-size: 10.5px; color: #6b7688; line-height: 1.6; }
+    .rm-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px);
+      z-index: 99;
+      max-width: calc(100% - 40px);
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #04231a;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .rm-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .rm-toast.err { background: #f87171; color: #2b0808; }
+
+    /* ── 사진 여러 장 미리보기 (관리자) ── */
+    .f-photos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .f-thumb {
+      position: relative;
+      width: 66px; height: 52px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #0f1219;
+      border: 1px solid #333b4d;
+    }
+    .f-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .f-thumb .rmv {
+      position: absolute;
+      right: 2px; top: 2px;
+      width: 17px; height: 17px;
+      border-radius: 50%;
+      background: rgba(6,8,12,0.8);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+    .f-thumb.empty-ph {
+      display: grid;
+      place-items: center;
+      color: #5c6678;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-align: center;
+      border-style: dashed;
+    }
+    /* ── 사장님 답글 작성 (관리자) ── */
+    .ad-reply {
+      margin-top: 9px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #111620;
+      border: 1px solid rgba(242,95,76,0.35);
+    }
+    .ad-reply .lbl { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 900; color: #ffb3a6; }
+    .ad-reply .lbl .when { margin-left: auto; font-size: 9.5px; font-weight: 800; color: #9c7a74; }
+    .ad-reply .txt { margin-top: 4px; font-size: 12px; line-height: 1.5; color: #ffe3dc; white-space: pre-wrap; }
+    .ad-reply-area {
+      width: 100%;
+      margin-top: 7px;
+      min-height: 62px;
+      padding: 9px;
+      border-radius: 9px;
+      background: #0e1219;
+      border: 1px solid #2b3242;
+      color: #f2f5fa;
+      font-size: 12.5px;
+      font-family: inherit;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    /* ── 문의 작성 시트 ── */
+    .sheet { position: absolute; inset: 0; z-index: 20; display: none; background: rgba(4,6,10,0.62); }
+    .sheet.open { display: block; }
+    .sheet-panel {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      max-height: 92%;
+      overflow-y: auto;
+      background: #14171f;
+      border-radius: 20px 20px 0 0;
+      border-top: 1px solid #2b3242;
+      padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+      animation: sheetUp 0.2s ease-out;
+    }
+    @keyframes sheetUp { from { transform: translateY(28px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+    .sheet-grab { width: 40px; height: 4px; border-radius: 4px; background: #333b4d; margin: 0 auto 12px; }
+    .sheet-title { font-size: 16px; font-weight: 900; color: #fff; }
+    .sheet-bike { margin-top: 3px; font-size: 12px; font-weight: 800; color: #f6a99c; }
+    .sheet-x { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border-radius: 50%; background: #1d222d; border: 1px solid #2f3747; color: #c5cedd; font-size: 14px; cursor: pointer; font-family: inherit; }
+
+    /* ── 공통 폼 ── */
+    .f-field { margin-bottom: 11px; }
+    .f-label { display: block; font-size: 11.5px; font-weight: 800; color: #9aa3b2; margin-bottom: 5px; }
+    .f-input, .f-area, .f-select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      background: #0f1219;
+      border: 1px solid #2b3242;
+      color: #f2f5fa;
+      font-size: 14px;
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .f-area { min-height: 84px; resize: vertical; line-height: 1.5; }
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .f-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-chip {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #0f1219;
+      border: 1px solid #2b3242;
+      color: #c5cedd;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .f-chip.on { background: #f25f4c; border-color: #f25f4c; color: #23110f; }
+    .f-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .f-seg .f-chip { text-align: center; padding: 12px 8px; font-size: 13.5px; }
+    .f-save {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px;
+      border-radius: 13px;
+      background: #f25f4c;
+      border: 0;
+      color: #23110f;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .f-save[disabled] { opacity: 0.55; }
+    .f-hint { margin-top: 7px; font-size: 10.5px; color: #7d8798; line-height: 1.5; }
+    .f-err { display: none; margin-top: 8px; font-size: 11.5px; font-weight: 800; color: #f87171; line-height: 1.5; }
+    .f-err.on { display: block; }
+    .f-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .f-toggle button { padding: 11px 8px; border-radius: 11px; background: #0f1219; border: 1px solid #2b3242; color: #c5cedd; font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer; line-height: 1.35; }
+    .f-toggle button.on { background: rgba(251,191,36,0.16); border-color: rgba(251,191,36,0.7); color: #fbbf24; }
+    .f-photo { display: flex; gap: 10px; align-items: center; }
+    .f-shot { width: 92px; height: 68px; flex: 0 0 auto; border-radius: 10px; background: #0f1219; border: 1px dashed #333b4d; display: grid; place-items: center; color: #5c6678; font-size: 10px; overflow: hidden; text-align: center; }
+    .f-shot img { width: 100%; height: 100%; object-fit: cover; }
+    .f-file { flex: 1 1 auto; padding: 12px; border-radius: 11px; background: #1b1f2a; border: 1px solid #2c3342; color: #dbe2ee; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; text-align: center; }
+    .f-file-name { margin-top: 5px; font-size: 10.5px; color: #7d8798; }
+
+    /* ── 사장님 관리 ── */
+    .adm { position: absolute; inset: 0; z-index: 30; display: none; background: #0b0d12; }
+    .adm.open { display: block; }
+    .adm-head {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+      background: #111520;
+      border-bottom: 1px solid #232936;
+    }
+    .adm-title { font-size: 15px; font-weight: 900; color: #fff; }
+    .adm-title small { display: block; font-size: 10.5px; font-weight: 800; color: #8d97a8; margin-top: 2px; }
+    .adm-head .sp { margin-left: auto; }
+    .adm-icon-btn { padding: 8px 11px; border-radius: 10px; background: #1b2029; border: 1px solid #2c3342; color: #c5cedd; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .adm-body { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; padding: calc(64px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom)); }
+    .adm-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .adm-tab { padding: 10px 2px; border-radius: 10px; background: #14171f; border: 1px solid #262d3b; color: #97a2b3; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit; line-height: 1.3; }
+    .adm-tab.on { background: #f25f4c; border-color: #f25f4c; color: #23110f; }
+    .adm-panel { display: none; }
+    .adm-panel.on { display: block; }
+    .adm-card { background: #13161e; border: 1px solid #232936; border-radius: 14px; padding: 13px; margin-bottom: 12px; }
+    .adm-card h4 { margin: 0 0 10px; font-size: 13px; font-weight: 900; color: #e7ebf3; }
+    .ad-row { background: #14171f; border: 1px solid #232936; border-radius: 13px; padding: 11px; margin-bottom: 9px; }
+    .ad-row-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ad-row-name { font-size: 14px; font-weight: 900; color: #fff; }
+    .ad-pill { font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 6px; }
+    .ad-pill.st0 { background: rgba(16,185,129,0.18); color: #34d399; }
+    .ad-pill.st1 { background: rgba(251,191,36,0.18); color: #fbbf24; }
+    .ad-pill.st2 { background: rgba(120,132,152,0.2); color: #9aa6b8; }
+    .ad-pill.sample { background: rgba(251,191,36,0.16); color: #fbbf24; border: 1px dashed rgba(251,191,36,0.5); }
+    .ad-pill.secret { background: rgba(251,191,36,0.16); color: #fbbf24; }
+    .ad-row-meta { margin-top: 3px; font-size: 11px; color: #8b96a8; font-weight: 700; }
+    .ad-btns { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    .ad-btn { flex: 1 1 0; min-width: 66px; padding: 9px 6px; border-radius: 10px; background: #1b1f2a; border: 1px solid #2c3342; color: #c5cedd; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .ad-btn.on { background: #f25f4c; border-color: #f25f4c; color: #23110f; }
+    .ad-btn.danger { color: #f87171; border-color: rgba(248,113,113,0.42); }
+    .ad-btn.danger.on { background: #f87171; color: #2b0808; border-color: #f87171; }
+    .ad-btn.warn { color: #fbbf24; border-color: rgba(251,191,36,0.42); }
+    .ad-inq-body { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #d7dde8; }
+    .ad-inq-phone { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: #5eead4; text-decoration: none; font-family: 'JetBrains Mono', 'Pretendard', monospace; }
+    .adm-empty { text-align: center; font-size: 12px; font-weight: 700; color: #8d97a8; border: 1px dashed #2e3446; border-radius: 12px; padding: 18px 12px; line-height: 1.6; }
+
+    /* PIN 입력 */
+    .pin-wrap { max-width: 340px; margin: 22px auto 0; text-align: center; }
+    .pin-emoji { font-size: 34px; }
+    .pin-title { margin-top: 8px; font-size: 17px; font-weight: 900; color: #fff; }
+    .pin-desc { margin-top: 5px; font-size: 11.5px; color: #8d97a8; line-height: 1.5; }
+    .pin-dots { display: flex; gap: 11px; justify-content: center; margin: 18px 0 4px; min-height: 16px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; background: #232936; border: 1px solid #333b4d; }
+    .pin-dot.on { background: #f25f4c; border-color: #f25f4c; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 16px; }
+    .pin-key { padding: 15px 0; border-radius: 14px; background: #171a23; border: 1px solid #2b3242; color: #f2f5fa; font-size: 19px; font-weight: 800; cursor: pointer; font-family: 'JetBrains Mono', 'Pretendard', monospace; }
+    .pin-key:active { background: #222734; }
+    .pin-key.ok { background: #f25f4c; border-color: #f25f4c; color: #23110f; }
+    .pin-key.sub { font-size: 14px; color: #9aa3b2; }
+    .pin-help-btn { margin-top: 14px; width: 100%; padding: 11px; border-radius: 12px; background: rgba(251,191,36,0.1); border: 1px dashed rgba(251,191,36,0.5); color: #fbbf24; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .pin-help { display: none; margin-top: 10px; text-align: left; padding: 12px; border-radius: 12px; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.35); color: #ffe9b0; font-size: 12px; line-height: 1.6; }
+    .pin-help.open { display: block; }
+    .pin-help b { color: #fff; }
+    /* ── 90바이크 시네마 인트로 · 엔딩 ── */
+    .p-btn-confirm {
+      background: linear-gradient(135deg, #2AC1BC, #18A49F);
+      letter-spacing: 1.5px;
+      font-weight: 900;
+    }
+    .p-hint {
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+    }
+    .cinema {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: none;
+      background: #04060b;
+      overscroll-behavior: contain;
+    }
+    .cinema.on { display: block; }
+    .cinema-film {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cinema-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #04060b;
+    }
+    @media (min-aspect-ratio: 3/4) {
+      .cinema-video { object-fit: contain; }
+    }
+    .cinema-skip {
+      position: absolute;
+      top: calc(10px + env(safe-area-inset-top));
+      right: 12px;
+      z-index: 5;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(8, 10, 16, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      color: #e5e7eb;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cinema-skip.hidden { display: none; }
+
+    .cinema-end {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: #05070b;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .cinema-end.show { display: flex; }
+    .cinema-end.note-open .ce-signwrap {
+      flex: 0 0 auto;
+      max-height: 40vh;
+      min-height: 150px;
+    }
+    .ce-signwrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 210px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ce-signbg {
+      position: absolute;
+      inset: -24px;
+      background: url('90bike-sign.jpg') center 42% / cover no-repeat;
+      filter: blur(28px) brightness(0.4) saturate(0.8);
+      transform: scale(1.12);
+    }
+    .ce-signwrap::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 38%;
+      background: linear-gradient(180deg, rgba(5, 7, 11, 0) 0%, #05070b 88%);
+      pointer-events: none;
+    }
+    .ce-sign {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      animation: ceSignZoom 7s ease-out both;
+    }
+    @keyframes ceSignZoom {
+      from { transform: scale(1.06); }
+      to { transform: scale(1); }
+    }
+    .ce-body {
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 2px 18px calc(18px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+    .cinema-end.show .ce-kicker { animation: ceUp 0.45s ease both 0.05s; }
+    .cinema-end.show .ce-title { animation: ceUp 0.5s ease both 0.12s; }
+    .cinema-end.show .ce-metaline { animation: ceUp 0.5s ease both 0.2s; }
+    .cinema-end.show .ce-btn:nth-child(1) { animation: ceUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both 0.32s; }
+    .cinema-end.show .ce-btn:nth-child(2) { animation: ceUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both 0.42s; }
+    .cinema-end.show .ce-btn:nth-child(3) { animation: ceUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both 0.52s; }
+    @keyframes ceUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ce-kicker {
+      font-size: 10.5px;
+      letter-spacing: 2.6px;
+      font-weight: 800;
+      color: #ff9a80;
+    }
+    .ce-title {
+      margin: 3px 0 2px;
+      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-weight: 400;
+      font-size: 27px;
+      line-height: 1.12;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+    .ce-title small {
+      display: block;
+      margin-top: 4px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: #cbd5e1;
+    }
+    .ce-metaline {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #9aa3b2;
+      margin-bottom: 12px;
+    }
+    .ce-metaline a {
+      color: #5eead4;
+      font-weight: 800;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .ce-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ce-btn {
+      width: 100%;
+      padding: 14px 12px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #171b25;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .ce-btn:active { transform: translateY(1px); }
+    .ce-btn.again {
+      background: linear-gradient(135deg, #232936, #151a24);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .ce-btn.next {
+      background: linear-gradient(135deg, #12525a, #0d6b63);
+      border-color: rgba(42, 193, 188, 0.5);
+      color: #e6fffb;
+    }
+    .ce-btn.shop {
+      background: linear-gradient(135deg, #f2543f, #c9331f);
+      border-color: rgba(255, 196, 170, 0.45);
+      box-shadow: 0 10px 26px rgba(242, 84, 63, 0.28);
+    }
+    .ce-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 10.5px;
+      font-weight: 800;
+      vertical-align: 2px;
+    }
+    .ce-note {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(42, 193, 188, 0.1);
+      border: 1px solid rgba(42, 193, 188, 0.35);
+      text-align: left;
+      font-size: 12.3px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .ce-note.show { display: block; animation: ceUp 0.32s ease both; }
+    .ce-note strong { color: #5eead4; }
       /* ── 게시판 v2: 광고 안내 · 선택 비번 수정/삭제 · 접히는 리플 · 마스터 관리 창 ── */
     .board-warn {
       font-size: 11.5px;
@@ -1785,8 +2910,15 @@
 <body>
   <div class="wrap">
     <div class="intro-banner">
-      <div class="ib-title">🎮 무료 체험 · 내 손안의 첫 배달 시뮬레이터</div>
-      <div class="ib-sub">아래 스마트폰 화면을 순서대로 눌러보시면, 실제 배달 앱이 어떻게 진행되는지 가상으로 미리 연습해 볼 수 있어요! (※ 실제 수익·현금이 지급되진 않습니다)</div>
+      <div class="ib-title">🎮 무료 체험 · 내 손안의 첫 배달 (입문 가이드)</div>
+      <div class="ib-sub">순서대로만 누르면 됩니다. 막히는 함정 없이 핵심 4단계만 익혀 보세요! (※ 실제 수익·현금이 지급되진 않습니다)</div>
+      <div class="roadmap" id="roadmap">
+        <div class="rm" data-rm="1"><b>①</b>콜 확인</div>
+        <div class="rm" data-rm="2"><b>②</b>가게 픽업</div>
+        <div class="rm" data-rm="3"><b>③</b>문 앞 촬영</div>
+        <div class="rm" data-rm="4"><b>④</b>정산</div>
+      </div>
+      <div class="now-tip"><span class="emo">🎓</span><span id="nowTipText">화면을 눌러 체험을 시작하세요.</span></div>
     </div>
 
     <!-- GTA 1인칭 실사 시뮬레이터 -->
@@ -1795,8 +2927,8 @@
       <div class="stage-vignette"></div>
       <div class="flash" id="flashFx"></div>
 
-      <div class="gta-hud" id="gtaHud">
-        <span class="hud-pill" id="hudStatePill"><span class="dot" id="hudDot"></span><span id="hudState">오프라인 대기</span></span>
+      <div class="gta-hud">
+        <span class="hud-pill"><span class="dot" id="hudDot"></span><span id="hudState">오프라인 대기</span></span>
         <span class="hud-pill hud-money" id="hudMoney">₩ 0</span>
       </div>
 
@@ -1811,7 +2943,10 @@
         <h2 class="title-h1">누구나 할 수 있어요, 첫 배달!</h2>
         <p class="title-desc">청년·중장년 누구나 부담 없이 시작할 수 있도록 만든 1인칭 배달 모의 체험 시뮬레이터입니다. 콜 수락부터 문 앞 배달까지 미리 경험해 보세요!</p>
         <div class="title-cta">👆 화면을 터치해 체험 시작하기</div>
-        <button class="title-board-link" type="button" onclick="openBoardFromTitle(event)">💬 게시판 바로가기</button>
+        <button class="title-board-link" id="titleBoardBtn" type="button" onclick="event.stopPropagation(); openBoardFromTitle(event)">💬 게시판 바로가기</button>
+        <!-- [TEST ONLY] 인트로·90쇼룸 바로 보기 (테스트용) — 실제 배포 때 이 버튼 한 줄(+위 CSS)만 지우면 됩니다 -->
+        <button class="title-test-btn" id="titleTestBtn" type="button" onclick="event.stopPropagation(); startFromTitleTest()">🎬 인트로·90쇼룸 바로 보기 (테스트용)</button>
+        <!-- [TEST ONLY] 끝 -->
       </div>
 
       <div class="ride-overlay" id="rideOverlay"></div>
@@ -1879,6 +3014,15 @@
 
       <div class="cam-overlay" id="camOverlay">
         <div class="cam-guide" id="camGuide" style="position:absolute; bottom:82px; left:50%; transform:translateX(-50%); z-index:2;">↕️ 위아래로 움직여 1204호와 바닥 봉투를 맞추세요!</div>
+        <div class="cam-nudge" id="camNudge">
+          <button class="cn-btn" type="button" onclick="nudgeCam(0,-10)" aria-label="위로">↑</button>
+          <div class="cn-row">
+            <button class="cn-btn" type="button" onclick="nudgeCam(-10,0)" aria-label="왼쪽">←</button>
+            <button class="cn-btn" type="button" onclick="nudgeCam(10,0)" aria-label="오른쪽">→</button>
+          </div>
+          <button class="cn-btn" type="button" onclick="nudgeCam(0,10)" aria-label="아래로">↓</button>
+          <div class="cn-hint">PC 클릭용</div>
+        </div>
         <div class="cam-frame" id="camFrame">
           <span class="cam-corner tl"></span><span class="cam-corner tr"></span>
           <span class="cam-corner bl"></span><span class="cam-corner br"></span>
@@ -1894,19 +3038,313 @@
       </div>
     </section>
 
-    <!-- 호야네 폰가게 6.6초 광고 — 완료 화면 '다시 한 번 고?' 를 누르면 재생되고, 끝나거나 SKIP 이면 대문을 건너뛰고 첫 체험 화면(스마트폰 터치)으로 -->
-    <div class="ad-overlay" id="adOverlay" role="dialog" aria-modal="true" aria-label="호야네 폰가게 광고">
-      <div class="ad-shell">
-        <video id="adVideo" playsinline webkit-playsinline muted preload="none"
-               disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate">
-          <source src="assets/hoyane-ad.mp4" type="video/mp4" />
-        </video>
-        <span class="ad-badge">AD · 호야네 폰가게</span>
-        <button class="ad-skip" id="adSkip" type="button" onclick="closeAdAndStart()">SKIP ›</button>
-        <button class="ad-sound" id="adSound" type="button" onclick="toggleAdSound()">🔇 소리 켜기</button>
-        <div class="ad-bar"><span id="adBarFill"></span></div>
+    <section class="shop-card" id="shopCard">
+      <div class="sc-top">
+        <div class="sc-logo">90</div>
+        <div class="sc-id">
+          <div class="sc-name">90 BIKE MOTORS</div>
+          <div class="sc-brand">90바이크</div>
+        </div>
+        <div class="sc-badge">라이더 파트너</div>
       </div>
+      <p class="sc-line">배달 오토바이, <b>수리·경정비·매입/판매</b>까지 한 곳에서</p>
+      <div class="sc-tags">
+        <span>오토바이 수리</span>
+        <span>경정비</span>
+        <span>매입 및 판매</span>
+        <span>보험처리 가능</span>
+        <span>출장수리 가능</span>
+      </div>
+      <button class="sc-room" type="button" onclick="openShopRoom()">🏍️ 90바이크 매물 쇼룸 · 문의</button>
+      <a class="sc-tel" href="tel:01079077707">📞 010-7907-7707</a>
+      <div class="sc-addr">📍 경남 양산시 평산남1길 10</div>
+      <div class="sc-note">점검·수리·매입 상담은 전화 한 통이면 됩니다. 평산동에서 배달하는 라이더가 소개하는 카드예요.</div>
+    </section>
+
+    <!-- ── 90바이크 모바일 쇼룸 (3D 회전판 + 상세 판매창) ── -->
+    <div class="room" id="shopRoom" role="dialog" aria-label="90바이크 매물 쇼룸">
+
+      <!-- 상단 고정 영역: 스크롤해도 늘 붙어 있는 헤더·전화·안내·상태 필터 -->
+      <div class="rm-top" id="rmTop">
+        <div class="rm-hero-top">
+          <div class="rm-logo">90</div>
+          <div class="rm-id">
+            <div class="rm-name">90 BIKE MOTORS</div>
+            <div class="rm-sub">90바이크 · 양산 평산동</div>
+          </div>
+          <a class="rm-call" href="tel:01079077707">📞 010-7907-7707</a>
+          <button class="rm-x" type="button" onclick="closeShopRoom()" aria-label="쇼룸 닫기">✕</button>
+        </div>
+        <div class="rm-notice" id="rmNotice">
+          <span class="ni">ℹ️</span><span>안내: 본 매물은 매장·타 채널에 동시 게재되어 판매되었을 수 있으니 방문·계약 전 확인 부탁드립니다.</span>
+        </div>
+        <div class="rm-filters" id="rmFilters">
+          <button class="rm-chip on" type="button" data-f="전체" onclick="setShopFilter('전체')">전체</button>
+          <button class="rm-chip" type="button" data-f="판매중" onclick="setShopFilter('판매중')">판매중</button>
+          <button class="rm-chip" type="button" data-f="예약중" onclick="setShopFilter('예약중')">예약중</button>
+          <button class="rm-chip" type="button" data-f="판매완료" onclick="setShopFilter('판매완료')">판매완료</button>
+        </div>
+      </div>
+
+      <div class="room-scroll" id="roomScroll">
+        <div class="rm-status" id="rmStatus"><span>·</span><span>쇼룸을 불러오는 중…</span></div>
+
+        <!-- 3D 회전판 -->
+        <section class="tt" id="ttWrap">
+          <div class="tt-stage" id="ttStage">
+            <div class="tt-glow"></div>
+            <div class="tt-ring" id="ttRing"></div>
+            <div class="tt-floor"></div>
+            <div class="tt-ringline"></div>
+          </div>
+          <div class="tt-nav">
+            <button class="tt-arrow" type="button" onclick="ttStep(-1)" aria-label="이전 모델">‹</button>
+            <div class="tt-count" id="ttCount"><b>1</b> / 4</div>
+            <button class="tt-arrow" type="button" onclick="ttStep(1)" aria-label="다음 모델">›</button>
+          </div>
+          <button class="tt-open" type="button" onclick="openDetail()" id="ttOpen">가운데 모델 자세히 보기 →<small id="ttOpenSub">사진 여러 장 · 스펙 · Q&amp;A</small></button>
+          <div class="tt-guide">좌우로 넘기거나 ‹ › 를 눌러 모델을 돌려 보세요 · 가운데 모델을 누르면 상세창이 열립니다</div>
+        </section>
+
+        <!-- 개별 상세 판매창 -->
+        <section class="dt" id="dtPanel">
+          <div class="dt-bar">
+            <button class="dt-back" type="button" onclick="closeDetail()">← 뒤로</button>
+            <span class="dt-crumb" id="dtCrumb">매물 상세</span>
+          </div>
+          <div class="dt-gallery">
+            <div class="dt-track" id="dtTrack"></div>
+            <button class="dt-slide prev" type="button" onclick="dtSlide(-1)" aria-label="이전 사진">‹</button>
+            <button class="dt-slide next" type="button" onclick="dtSlide(1)" aria-label="다음 사진">›</button>
+            <div class="dt-galbadges" id="dtBadges"></div>
+            <div class="dt-dots" id="dtDots"></div>
+          </div>
+          <div class="dt-body">
+            <div class="dt-brand" id="dtBrand"></div>
+            <div class="dt-line">
+              <div class="dt-model" id="dtModel"></div>
+              <div class="dt-price" id="dtPrice"></div>
+            </div>
+            <div id="dtOwner"></div>
+            <div class="dt-spec" id="dtSpec"></div>
+            <div class="dt-memo" id="dtMemo"></div>
+            <button class="dt-ask" type="button" id="dtAsk" onclick="openInquiryForDetail()">💬 이 매물 구매·시승 문의</button>
+          </div>
+
+          <section class="qa">
+            <div class="qa-head">💬 이 매물 Q&amp;A<span>비밀글은 사장님만 확인</span></div>
+            <div id="qaList"></div>
+            <button class="qa-write" type="button" onclick="openInquiryForDetail()">✍️ 이 매물에 문의 남기기</button>
+          </section>
+        </section>
+
+        <section class="rm-inq">
+          <div class="rm-inq-head">📝 최근 문의 <span>사장님 답글이 달린 문의는 여기 바로 보여요</span></div>
+          <div id="rmInqList"></div>
+        </section>
+
+        <footer class="rm-foot">
+          <button class="rm-admin" type="button" onclick="openAdminPin()">⚙️ 사장님 관리</button>
+          <div class="rm-foot-note">90바이크 · 경남 양산시 평산남1길 10 · 010-7907-7707<br/>문 닫힌 뒤에도 쇼룸은 24시간 열려 있어요 · 쇼룸 관리 담당: 이정석</div>
+        </footer>
+      </div>
+
+      <!-- 문의 작성 시트 -->
+      <div class="sheet" id="inqSheet">
+        <div class="sheet-panel">
+          <div class="sheet-grab"></div>
+          <button class="sheet-x" type="button" onclick="closeInquiry()" aria-label="닫기">✕</button>
+          <div class="sheet-title">💬 구매·시승 문의</div>
+          <div class="sheet-bike" id="inqBikeLabel">90바이크</div>
+
+          <div class="f-field" style="margin-top:14px;">
+            <label class="f-label" for="inqBike">관심 매물</label>
+            <select class="f-select" id="inqBike" onchange="updateInqLabel()"></select>
+          </div>
+          <div class="f-row">
+            <div class="f-field">
+              <label class="f-label" for="inqName">이름 / 닉네임</label>
+              <input class="f-input" id="inqName" type="text" maxlength="20" placeholder="홍길동" />
+            </div>
+            <div class="f-field">
+              <label class="f-label" for="inqPhone">연락처</label>
+              <input class="f-input" id="inqPhone" type="tel" inputmode="tel" maxlength="13" placeholder="010-1234-5678" />
+            </div>
+          </div>
+          <div class="f-field">
+            <label class="f-label" for="inqBody">문의 내용</label>
+            <textarea class="f-area" id="inqBody" maxlength="500" placeholder="예) 이번 주말에 시승 가능할까요? 오후 3시쯤 방문하려고 합니다."></textarea>
+          </div>
+          <div class="f-field">
+            <span class="f-label">공개 설정</span>
+            <div class="f-toggle" id="inqSecretToggle">
+              <button class="on" type="button" data-secret="1" onclick="setInquirySecret(true)">🔒 비밀글<br/><span style="font-size:10px; font-weight:700; opacity:.8;">사장님만 확인</span></button>
+              <button type="button" data-secret="0" onclick="setInquirySecret(false)">🌐 공개글<br/><span style="font-size:10px; font-weight:700; opacity:.8;">전체 공개</span></button>
+            </div>
+            <div class="f-hint">비밀글이면 내용·연락처·답글이 다른 방문자에게 보이지 않습니다. 공개글도 연락처는 가려서 보여 드려요.</div>
+          </div>
+          <div class="f-err" id="inqErr"></div>
+          <button class="f-save" id="inqSave" type="button" onclick="submitInquiry()">문의 남기기</button>
+        </div>
+      </div>
+
+      <!-- 사장님 관리 -->
+      <div class="adm" id="adminLayer">
+        <div class="adm-head">
+          <div class="adm-title">⚙️ 사장님 관리<small id="admSub">90바이크 쇼룸</small></div>
+          <span class="sp"></span>
+          <button class="adm-icon-btn" type="button" id="admLogout" style="display:none;" onclick="adminLogout()">로그아웃</button>
+          <button class="adm-icon-btn" type="button" onclick="closeAdmin()">닫기</button>
+        </div>
+        <div class="adm-body" id="admBody">
+          <div class="pin-wrap" id="pinWrap">
+            <div class="pin-emoji">🔐</div>
+            <div class="pin-title">사장님 전용</div>
+            <div class="pin-desc">매물 올리기·문의 확인은 PIN을 넣어야 열립니다.</div>
+            <div class="pin-dots" id="pinDots"></div>
+            <div class="f-err on" id="pinErr" style="text-align:center;"></div>
+            <div class="pin-pad" id="pinPad"></div>
+            <button class="pin-help-btn" type="button" onclick="togglePinHelp()">🔑 비밀번호 초기화 안내</button>
+            <div class="pin-help" id="pinHelp">
+              <b>비밀번호를 잊으셨나요?</b><br/>관리 담당자(이정석 님)에게 초기화를 요청하시면 기본 PIN(9090)으로 재설정해 드립니다.
+            </div>
+          </div>
+
+          <div id="admMain" style="display:none;">
+            <div class="adm-tabs">
+              <button class="adm-tab on" type="button" data-tab="new" onclick="adminTab('new')">매물 등록</button>
+              <button class="adm-tab" type="button" data-tab="manage" onclick="adminTab('manage')">매물 관리</button>
+              <button class="adm-tab" type="button" data-tab="inq" onclick="adminTab('inq')">문의 관리</button>
+              <button class="adm-tab" type="button" data-tab="set" onclick="adminTab('set')">설정</button>
+            </div>
+
+            <div class="adm-panel on" id="panelNew">
+              <div class="adm-card">
+                <h4>🏍️ 매물 올리기</h4>
+                <div class="f-field">
+                  <span class="f-label">매물 구분</span>
+                  <div class="f-seg" id="fSaleType">
+                    <button class="f-chip" type="button" data-v="신차" onclick="pickSaleType('신차')">신차</button>
+                    <button class="f-chip on" type="button" data-v="중고" onclick="pickSaleType('중고')">중고</button>
+                  </div>
+                </div>
+                <div class="f-field">
+                  <span class="f-label">브랜드</span>
+                  <div class="f-chips" id="fBrand">
+                    <button class="f-chip" type="button" data-v="혼다" onclick="pickBrand('혼다')">혼다</button>
+                    <button class="f-chip" type="button" data-v="야마하" onclick="pickBrand('야마하')">야마하</button>
+                    <button class="f-chip" type="button" data-v="SYM" onclick="pickBrand('SYM')">SYM</button>
+                    <button class="f-chip" type="button" data-v="스즈키" onclick="pickBrand('스즈키')">스즈키</button>
+                    <button class="f-chip" type="button" data-v="대림" onclick="pickBrand('대림')">대림</button>
+                    <button class="f-chip" type="button" data-v="기타" onclick="pickBrand('기타')">기타</button>
+                  </div>
+                </div>
+                <div class="f-field">
+                  <label class="f-label" for="fModel">모델명</label>
+                  <input class="f-input" id="fModel" type="text" maxlength="40" placeholder="예) PCX 125" />
+                </div>
+                <div class="f-row">
+                  <div class="f-field">
+                    <label class="f-label" for="fYear">연식</label>
+                    <input class="f-input" id="fYear" type="number" inputmode="numeric" min="1980" max="2035" placeholder="2023" />
+                  </div>
+                  <div class="f-field">
+                    <label class="f-label" for="fCc">배기량(cc)</label>
+                    <input class="f-input" id="fCc" type="number" inputmode="numeric" min="1" max="2000" placeholder="125" />
+                  </div>
+                </div>
+                <div class="f-row">
+                  <div class="f-field">
+                    <label class="f-label" for="fMileage">주행거리(km)</label>
+                    <input class="f-input" id="fMileage" type="number" inputmode="numeric" min="0" max="999999" placeholder="12400" />
+                  </div>
+                  <div class="f-field">
+                    <label class="f-label" for="fPrice">판매가격(만원)</label>
+                    <input class="f-input" id="fPrice" type="number" inputmode="numeric" min="1" max="99999" placeholder="285" />
+                  </div>
+                </div>
+                <div class="f-field">
+                  <span class="f-label">서류 상태</span>
+                  <div class="f-chips" id="fDoc">
+                    <button class="f-chip on" type="button" data-v="폐지완료" onclick="pickDoc('폐지완료')">폐지완료</button>
+                    <button class="f-chip" type="button" data-v="등록중" onclick="pickDoc('등록중')">등록중</button>
+                    <button class="f-chip" type="button" data-v="신차" onclick="pickDoc('신차')">신차</button>
+                  </div>
+                </div>
+                <div class="f-field">
+                  <span class="f-label">사진 (폰 사진첩 · 최대 4장)</span>
+                  <div class="f-photo">
+                    <div class="f-photos" id="fPhotos">
+                      <div class="f-thumb empty-ph">사진<br/>없음</div>
+                    </div>
+                    <div style="flex:0 0 auto;">
+                      <label class="f-file" for="fPhoto">📷 사진 선택</label>
+                      <input id="fPhoto" type="file" accept="image/*" multiple style="display:none;" onchange="onPhotoPick(event)" />
+                    </div>
+                  </div>
+                  <div class="f-file-name" id="fFileName">여러 장 고르면 장마다 자동으로 줄여서 저장합니다 (최대 4장)</div>
+                </div>
+                <div class="f-field">
+                  <label class="f-label" for="fMemo">정비 / 튜닝 메모</label>
+                  <textarea class="f-area" id="fMemo" maxlength="300" placeholder="예) 엔진오일·브레이크패드 신품 교체, 시승 언제든 가능"></textarea>
+                </div>
+                <div class="f-field">
+                  <span class="f-label">처음 상태</span>
+                  <div class="f-chips" id="fStatus">
+                    <button class="f-chip on" type="button" data-v="판매중" onclick="pickNewStatus('판매중')">판매중</button>
+                    <button class="f-chip" type="button" data-v="예약중" onclick="pickNewStatus('예약중')">예약중</button>
+                    <button class="f-chip" type="button" data-v="판매완료" onclick="pickNewStatus('판매완료')">판매완료</button>
+                  </div>
+                </div>
+                <div class="f-err" id="fErr"></div>
+                <button class="f-save" id="fSave" type="button" onclick="adminSaveBike()">매물 올리기</button>
+                <div class="f-hint">샘플 매물과 같은 칸이라 라이트바겐에 올리던 내용 그대로 옮기시면 됩니다.</div>
+              </div>
+            </div>
+
+            <div class="adm-panel" id="panelManage"><div id="admBikeList"></div></div>
+
+            <div class="adm-panel" id="panelInq"><div id="admInqList"></div></div>
+
+            <div class="adm-panel" id="panelSet">
+              <div class="adm-card">
+                <h4>🔑 비밀번호 변경</h4>
+                <div class="f-row">
+                  <div class="f-field">
+                    <label class="f-label" for="pinNew">새 PIN (4~8자리)</label>
+                    <input class="f-input" id="pinNew" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+                  </div>
+                  <div class="f-field">
+                    <label class="f-label" for="pinNew2">새 PIN 확인</label>
+                    <input class="f-input" id="pinNew2" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+                  </div>
+                </div>
+                <div class="f-err" id="pinChangeErr"></div>
+                <button class="f-save" type="button" onclick="adminChangePin()">비밀번호 바꾸기</button>
+                <div class="f-hint">숫자만 쓸 수 있습니다. 바꾼 뒤에는 새 PIN으로 들어오세요.</div>
+              </div>
+              <div class="adm-card">
+                <h4>🔑 비밀번호 초기화 안내</h4>
+                <div class="pin-help open" style="margin-top:0;">
+                  <b>비밀번호를 잊으셨나요?</b><br/>관리 담당자(이정석 님)에게 초기화를 요청하시면 기본 PIN(9090)으로 재설정해 드립니다.
+                </div>
+              </div>
+              <div class="adm-card">
+                <h4>ℹ️ 쇼룸 정보</h4>
+                <div class="ad-row-meta" style="font-size:11.5px; line-height:1.7;">
+                  90바이크 · 경남 양산시 평산남1길 10<br/>
+                  대표 전화 010-7907-7707<br/>
+                  PIN 변경 <span id="pinChangedAt">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rm-toast" id="rmToast"></div>
     </div>
+
 
     <section class="board-section" id="boardSection">
       <div class="board-head">
@@ -1916,7 +3354,7 @@
           <button class="board-master-btn" id="boardMasterBtn" type="button" onclick="openMasterPanel()">⚙️ 관리</button>
         </div>
       </div>
-      <p class="board-sub">체험해 보신 소감이나 개선 피드백을 한 줄로 남겨 주세요. 남기신 글은 서버에 저장되어 새로고침해도 그대로 남습니다.</p>
+      <p class="board-sub">체험해 보신 소감이나 궁금한 점, 개선 피드백을 편하게 남겨 주세요!</p>
       <p class="board-warn">📢 광고·도배·부적절한 글은 안내 없이 삭제될 수 있습니다.</p>
       <div class="board-live off" id="boardLive">· 연결 확인 중</div>
 
@@ -2089,6 +3527,38 @@
     </div>
   </div>
 
+    <!-- ── 90바이크 시네마 인트로 · 엔딩 (모의 정산 [확인] → 영상 → 3가지 선택지) ── -->
+    <div class="cinema" id="cinema" aria-hidden="true">
+      <div class="cinema-film" id="cinemaFilm">
+        <video class="cinema-video" id="cinemaVideo" poster="90bike-sign.jpg" playsinline webkit-playsinline preload="auto"></video>
+        <button class="cinema-skip" id="cinemaSkip" type="button" onclick="skipIntroFilm()">건너뛰기 ›</button>
+      </div>
+
+      <div class="cinema-end" id="cinemaEnd">
+        <div class="ce-signwrap">
+          <div class="ce-signbg"></div>
+          <img class="ce-sign" src="90bike-sign.jpg" alt="90 BIKE MOTORS 매장 간판" />
+        </div>
+        <div class="ce-body">
+          <div class="ce-kicker">배달의 끝에서 만나는 곳</div>
+          <h2 class="ce-title">90 BIKE MOTORS<small>90바이크 · 양산 평산동</small></h2>
+          <div class="ce-metaline">수리 · 경정비 · 매입/판매 · 보험처리<br/>
+            📞 <a href="tel:01079077707">010-7907-7707</a> · 경남 양산시 평산남1길 10
+          </div>
+          <div class="ce-btns">
+            <button class="ce-btn again" type="button" onclick="cinemaRestart()">🔄 배달 시뮬레이터 다시 하기</button>
+            <button class="ce-btn next" type="button" onclick="cinemaExpansion()">🚀 확장판 바로가기<span class="ce-pill">준비 중</span></button>
+            <button class="ce-btn shop" type="button" onclick="cinemaShowroom()">🏍️ 90바이크 쇼룸 둘러보기</button>
+          </div>
+          <div class="ce-note" id="ceNote">
+            <strong>🚀 V2 실전 시뮬레이터 — 준비 중</strong><br/>
+            다중 배차·3만 원 퀘스트(2건 동시 배차, 할증 콜)를 얹은 확장판을 만드는 중입니다. 완성되면 이 자리에서 바로 열립니다.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <script src="intro-90bike.data.js"></script>
   <script>
     // step: 'cover' -> 'home' -> 'ready' -> 'search_ride' -> 'incoming' -> 'to_store_ride' -> 'store' -> 'to_door_ride' -> 'apt_gate' -> 'door' -> 'done'
     let step = 'title';
@@ -2115,7 +3585,13 @@
     const stageEl = document.querySelector('.stage');
     let camOffX = 0, camOffY = 0;
     let riderGender = 'male';
-    window.isReSearch = false;
+    let boardTimer = null;
+    window.shopPreview = false;
+    window.shopForced = false;
+    try {
+      const shopParam = new URLSearchParams(location.search).get('shop');
+      window.shopForced = String(shopParam || '').toLowerCase() === '90bike';
+    } catch (e) { window.shopForced = false; }
     window.callAttempt = 0;
 
     const sfxPool = {};
@@ -2275,58 +3751,19 @@
     const sparkleLayer = document.getElementById('sparkleLayer');
     const titleOverlay = document.getElementById('titleOverlay');
     const phoneScreen = document.getElementById('phoneScreen');
-    const gtaHud = document.getElementById('gtaHud');
-    const hudStatePill = document.getElementById('hudStatePill');
 
-    // ── 대문 상단 '배달 입문 시뮬레이터' 배지 비밀 제스처 ──
-    // 1.2초 안에 3번 연속 탭하면 완료(모의 정산) 화면으로 바로 이동한다.
-    // 1~2번만 탭하면 아무 일도 일어나지 않고 타이머가 끝나면 초기화된다.
-    const TITLE_TAP_WINDOW_MS = 1200;
-    let titleTapCount = 0;
-    let titleTapFirstAt = 0;
-    let titleTapTimer = null;
-
-    function resetTitleTaps() {
-      titleTapCount = 0;
-      titleTapFirstAt = 0;
-      if (titleTapTimer) { clearTimeout(titleTapTimer); titleTapTimer = null; }
+    // 폰 화면에서 배너 + 무대가 한 화면에 들어오도록 무대 높이를 맞춘다
+    function fitStage() {
+      if (!stageEl) return;
+      const banner = document.querySelector('.intro-banner');
+      const isPhone = window.matchMedia('(max-width: 640px)').matches;
+      if (!isPhone) { stageEl.style.height = ''; return; }
+      const bannerH = banner ? banner.offsetHeight : 0;
+      const avail = window.innerHeight - bannerH - 18;
+      stageEl.style.height = Math.max(430, Math.min(800, avail)) + 'px';
     }
-
-    function jumpToDoneFromTitle() {
-      if (step !== 'title') return;
-      getAC();
-      goStep('done'); // 완료 화면(🎉 모의 배달 체험 완료 / 가상 정산) 직행
-    }
-
-    function onTitleBadgeTap(ev) {
-      if (step !== 'title') { resetTitleTaps(); return; }
-      if (ev) {
-        if (ev.cancelable) ev.preventDefault();
-        if (ev.stopPropagation) ev.stopPropagation();
-      }
-      titleTapCount += 1;
-      if (titleTapCount === 1) titleTapFirstAt = Date.now();
-      else if (Date.now() - titleTapFirstAt > TITLE_TAP_WINDOW_MS) {
-        // 1.2초 창을 벗어나면 이번 탭을 새 시작으로 본다
-        titleTapFirstAt = Date.now();
-        titleTapCount = 1;
-      }
-      if (titleTapCount >= 3) {
-        resetTitleTaps();
-        jumpToDoneFromTitle();
-        return;
-      }
-      if (titleTapTimer) clearTimeout(titleTapTimer);
-      titleTapTimer = setTimeout(resetTitleTaps, TITLE_TAP_WINDOW_MS);
-    }
-
-    if (hudStatePill) {
-      if (window.PointerEvent) {
-        hudStatePill.addEventListener('pointerdown', onTitleBadgeTap);
-      } else {
-        hudStatePill.addEventListener('click', onTitleBadgeTap);
-      }
-    }
+    window.addEventListener('resize', fitStage);
+    window.addEventListener('orientationchange', () => setTimeout(fitStage, 250));
 
     (function preloadScenes() {
       const imgs = [
@@ -2430,12 +3867,12 @@
       const down = (cx, cy) => { dragging = true; sx = cx; sy = cy; bx = camOffX; by = camOffY; };
       const move = (cx, cy) => {
         if (!dragging) return;
-        camOffX = Math.max(-75, Math.min(75, bx + (cx - sx)));
-        camOffY = Math.max(-55, Math.min(55, by + (cy - sy)));
+        camOffX = Math.max(-110, Math.min(110, bx + (cx - sx)));
+        camOffY = Math.max(-85, Math.min(85, by + (cy - sy)));
         camFrame.style.transform = `translate(${camOffX}px, ${camOffY}px)`;
         updateCamJudge();
       };
-      const up = () => { dragging = false; };
+      const up = () => { dragging = false; setTimeout(updateCamJudge, 60); };
       camOverlay.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button')) return;
         down(e.clientX, e.clientY);
@@ -2445,6 +3882,26 @@
       camOverlay.addEventListener('pointerup', up);
       camOverlay.addEventListener('pointercancel', up);
     })();
+
+    // PC·데스크톱용 각도 조절: 마우스 클릭 + 방향키
+    window.nudgeCam = function (dx, dy) {
+      if (step !== 'door_cam') return;
+      camOffX = Math.max(-110, Math.min(110, camOffX + dx));
+      camOffY = Math.max(-85, Math.min(85, camOffY + dy));
+      camFrame.style.transform = `translate(${camOffX}px, ${camOffY}px)`;
+      playTone(dy ? 520 : 560, null);
+      updateCamJudge();
+      // 프레임 이동 애니메이션(0.04s)이 끝난 뒤 한 번 더 판정한다
+      setTimeout(updateCamJudge, 60);
+    };
+    document.addEventListener('keydown', (e) => {
+      if (step !== 'door_cam') return;
+      const map = { ArrowUp: [0, -10], ArrowDown: [0, 10], ArrowLeft: [-10, 0], ArrowRight: [10, 0] };
+      const d = map[e.key];
+      if (!d) return;
+      e.preventDefault();
+      window.nudgeCam(d[0], d[1]);
+    });
 
     function playTone(f1, f2) {
       try {
@@ -2495,11 +3952,59 @@
       } catch (e) {}
     }
 
+    // ── V1 교육책자형: 단계별 한 줄 핵심 팁 + 4단계 로드맵 ──
+    const STEP_TIPS = {
+      title: '①②③④ 네 단계만 익히면 첫 배달 끝! 화면을 눌러 시작하세요.',
+      cover: '① 준비: 스마트폰을 켜고 배달 앱을 엽니다.',
+      home: '① 홈 화면에서 반짝이는 배달 앱을 누르세요.',
+      app_splash: '잠시만요, 앱을 여는 중입니다.',
+      ready: '① 앱에서 운행 시작(ON)을 누르면 콜을 받습니다.',
+      search_ride: '① 상권으로 이동하며 콜을 기다립니다.',
+      incoming_wait: '① 콜이 옵니다. 확인 버튼을 누르세요!',
+      incoming: '① 단가·거리·픽업지·배달지 확인 → 수락 (체험은 시간 제한 없음)',
+      to_store_ride: '② 내비를 따라 픽업지로 이동합니다.',
+      store_door: '② 가게 도착을 먼저 누르고 들어갑니다.',
+      store_gender: '② (재미) 라이더 모습을 골라 보세요.',
+      store_door_open: '② 문을 열고 들어가 주문번호를 받으세요.',
+      store_wait: '② 조리 중엔 기다리거나 바로 받기.',
+      store: '② 봉투 주문번호 B7MK 대조 · 포장·국물 흔들림 확인',
+      store_pickup: '② 주문번호 대조 → 포장·국물 흔들림 확인 후 픽업',
+      store_address: '② 도착지·비번·벨 X 메모를 다시 읽고 출발!',
+      to_door_ride: '③ 배달지로 이동 — 메모(벨 X)를 미리 확인',
+      apt_buildings: '③ 동·호수부터 확인: 101동 1204호',
+      apt_gate: '③ 공동현관 비밀번호 #1234* 입력',
+      apt_gate_pad: '③ 메모에 적힌 #1234* 를 그대로 입력',
+      elevator: '③ 12층 버튼을 누르세요.',
+      elev_open: '③ 12층 도착 — 문 앞으로!',
+      door: '③ 물건을 내려놓고 인증샷 — 벨은 누리지 않습니다.',
+      door_cam: '③ 1204호 + 바닥 봉투를 한 화면에. PC는 ↑↓↔ 버튼·방향키',
+      door_finish: '③ 벨 X! 이제 배달 완료만 누르세요.',
+      done: '④ 정산 확인 — 이 4단계면 첫 배달 끝!'
+    };
+    const STEP_GROUP = {
+      title: 0,
+      cover: 1, home: 1, app_splash: 1, ready: 1, search_ride: 1, incoming_wait: 1, incoming: 1,
+      to_store_ride: 2, store_door: 2, store_gender: 2, store_door_open: 2, store_wait: 2, store: 2, store_pickup: 2, store_address: 2,
+      to_door_ride: 3, apt_buildings: 3, apt_gate: 3, apt_gate_pad: 3, elevator: 3, elev_open: 3, door: 3, door_cam: 3, door_finish: 3,
+      done: 4
+    };
+    function syncGuide(s) {
+      const tipEl = document.getElementById('nowTipText');
+      if (tipEl && STEP_TIPS[s]) tipEl.textContent = STEP_TIPS[s];
+      const g = STEP_GROUP[s] || 0;
+      document.querySelectorAll('#roadmap .rm').forEach(el => {
+        const n = Number(el.dataset.rm);
+        el.classList.toggle('on', n === g);
+        el.classList.toggle('done', n < g);
+      });
+    }
+
     function renderPhone() {
       if (timerId) { clearInterval(timerId); timerId = null; }
       if (rideTimer) { clearTimeout(rideTimer); rideTimer = null; }
       if (popTimer) { clearTimeout(popTimer); popTimer = null; }
       if (popTimer2) { clearTimeout(popTimer2); popTimer2 = null; }
+      if (boardTimer) { clearInterval(boardTimer); boardTimer = null; }
       stopAllSfx();
       phoneFrame.classList.remove('buzz', 'riding-compact', 'mini-notify', 'slow-rise');
       sceneImg.classList.remove('buzz-bg', 'blur-in', 'doom-in', 'door-focus', 'contain-fit');
@@ -2522,11 +4027,12 @@
       camOverlay.style.display = 'none';
       topBackRow.style.display = 'none';
       if (titleOverlay) titleOverlay.style.display = 'none';
-      if (gtaHud) gtaHud.classList.remove('title-tap');
-      resetTitleTaps();
       if (sparkleLayer) { sparkleLayer.style.display = 'none'; sparkleLayer.innerHTML = ''; }
       const bs = document.getElementById('boardSection');
       if (bs) bs.style.display = 'none';
+      const shopEl = document.getElementById('shopCard');
+      if (shopEl) shopEl.style.display = 'none';
+      syncGuide(step);
 
       if (step === 'title') {
         sceneImg.src = 'scene-title.png';
@@ -2538,7 +4044,6 @@
         phoneFrame.classList.add('hidden');
         phoneFrame.classList.remove('on-hand');
         if (titleOverlay) titleOverlay.style.display = 'flex';
-        if (gtaHud) gtaHud.classList.add('title-tap'); // 배지만 3연속 탭을 받는다
       } else if (step === 'cover') {
         sceneImg.style.objectPosition = '';
         sceneImg.src = 'scene-hand.png';
@@ -2597,8 +4102,7 @@
         `;
       } else if (step === 'search_ride') {
         phoneFrame.classList.remove('on-hand');
-        const searchMs = window.isReSearch ? 3200 : 7500;
-        window.isReSearch = false;
+        const searchMs = 6000;
         playSfx('moto', 0.10);
         runRide({
           img: 'scene-ride-search.png',
@@ -2639,17 +4143,20 @@
         phoneFrame.classList.add('buzz');
         hudState.textContent = '운행 중 · 주문 도착!';
         window.callAttempt++;
-        const limit = (window.callAttempt === 1) ? 2 : 14;
+        const limit = 20;
         let left = limit;
-        const guideTxt = (limit === 2)
-          ? '👆 실전은 순식간! 2초 안에 바로 누르세요!'
-          : '👆 이번엔 14초! 여유 있게 수락해 보세요!';
+        const guideTxt = '👆 실전은 20초! 여기선 시간 제한 없이 조건을 읽어 보세요';
         phoneScreen.innerHTML = `
           <span class="guide-pill" style="color:#5eead4; background:rgba(42,193,188,0.16); border-color:rgba(42,193,188,0.4);">${guideTxt}</span>
           <div class="p-title"><span style="color:#2AC1BC;">🔔 새 배달 요청!</span><span style="color:#5eead4; font-family:'JetBrains Mono',monospace;">+4,200원 (가상)</span></div>
-          <div class="p-sub">대박치킨 → 메가히트 아파트<br/>101동 1204호 (1.1km)</div>
+          <div class="call-card">
+            <div class="cc-row"><span>예시 단가</span><b>4,200원 (가상)</b></div>
+            <div class="cc-row"><span>거리</span><b>1.1km</b></div>
+            <div class="cc-row"><span>픽업</span><b>🍗 대박치킨</b></div>
+            <div class="cc-row"><span>배달</span><b>🏢 메가히트 101동 1204호</b></div>
+          </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <button class="p-btn" type="button" onclick="acceptCall()">👆 배달 수락하기 (<span id="tSec">${limit}</span>초)</button>
+          <button class="p-btn" type="button" onclick="acceptCall()">👆 배달 수락하기 <span id="tSec" style="font-size:12px; opacity:0.9;">(20초)</span></button>
         `;
         timerId = setInterval(() => {
           left--;
@@ -2660,17 +4167,10 @@
           if (left <= 0) {
             clearInterval(timerId);
             timerId = null;
-            playAlert();
-            phoneFrame.classList.add('hidden');
-            warnToast.innerHTML = (window.callAttempt === 1)
-              ? '💨 <strong>다른 기사님에게 콜이 넘어갔어요!</strong><br/>실전에서는 고민하면 바로 뺏깁니다.<br/>다음 콜은 뜨자마자 바로 잡으세요!'
-              : '💨 <strong>다른 기사님에게 콜이 넘어갔어요!</strong><br/>다시 주변을 돌며 새 콜을 찾습니다.';
-            warnToast.style.display = 'block';
-            window.isReSearch = true;
-            popTimer = setTimeout(() => {
-              step = 'search_ride';
-              renderPhone();
-            }, 2200);
+            const secEl2 = document.getElementById('tSec');
+            if (secEl2) secEl2.textContent = '(체험은 계속)';
+            const tipPill = document.querySelector('#phoneScreen .guide-pill');
+            if (tipPill) tipPill.textContent = '⏳ 실전이라면 콜이 사라졌어요. 체험은 계속되니 천천히 수락하세요';
           }
         }, 1000);
       } else if (step === 'to_store_ride') {
@@ -2744,61 +4244,31 @@
         }, 3200);
       } else if (step === 'store') {
         phoneFrame.classList.remove('on-hand');
-        if (riderGender === 'secret') {
-          phoneFrame.classList.remove('hidden');
-          phoneFrame.classList.add('riding-compact');
-          sceneImg.src = 'scene-store-cook.png';
-          sceneImg.classList.add('doom-in');
-          if (navigator.vibrate) try { navigator.vibrate([90, 40, 140, 40, 180]); } catch (e) {}
-          playSfx('suspense', 0.65);
-          hudState.textContent = '🚨 조리 지연 위기!';
-          speechBubble.style.top = '18%';
-          speechBubble.style.left = '56%';
-          speechBubble.innerHTML = '안녕하세요 기사님...<br/>죄송합니다!! 주문이 밀려서<br/>10분만 더 기다려 주세요 💦';
-          popTimer = setTimeout(() => { speechBubble.style.display = 'block'; }, 550);
-          phoneScreen.innerHTML = `
-            <div class="p-title" style="font-size:14px;"><span>💦 조리가 밀렸대요! 어떻게 할까요?</span></div>
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              <button class="p-btn" style="flex:1; padding:9px; font-size:12px;" type="button" onclick="waitCookMore()">⏳ 10분 기다린다</button>
-              <button class="p-btn" style="flex:1; padding:9px; font-size:12px; background:#dc2626; animation:none;" type="button" onclick="cancelCookWarn()">❌ 콜 취소한다</button>
-            </div>
-          `;
-        } else {
-          phoneFrame.classList.add('hidden');
-          sceneImg.src = (riderGender === 'female') ? 'scene-store-male.png' : 'scene-store.png';
-          sceneImg.classList.add('blur-in');
-          playSfx(riderGender === 'female' ? 'male' : 'female', 0.65);
-          spawnSparkles();
-          hudState.textContent = '치킨 준비 완료!';
-          speechBubble.style.top = (riderGender === 'female') ? '15%' : '18%';
-          speechBubble.style.left = (riderGender === 'female') ? '48%' : '42%';
-          speechBubble.innerHTML = (riderGender === 'female')
-            ? '안녕하세요 기사님!<br/>B7MK번 치킨 나왔습니다!<br/>안전운전하세요! ✨'
-            : '안녕하세요 기사님~<br/>B7MK번 치킨 나왔어요!<br/>조심히 다녀오세요! ✨';
-          popTimer = setTimeout(() => {
-            speechBubble.style.display = 'block';
-            bagHotspot.style.left = (riderGender === 'female') ? '60%' : '72%';
-            bagHotspot.style.top = (riderGender === 'female') ? '66%' : '64%';
-            bagHotspot.style.display = 'flex';
-            topBackRow.style.display = 'block';
-          }, 950);
-        }
-      } else if (step === 'store_cook_done') {
-        phoneFrame.classList.remove('on-hand');
         phoneFrame.classList.add('hidden');
-        sceneImg.src = 'scene-store-cook-pickup.png';
+        const isSecret = (riderGender === 'secret');
+        const isFemaleRider = (riderGender === 'female');
+        sceneImg.classList.remove('doom-in', 'riding');
+        sceneImg.src = isSecret
+          ? 'scene-store-cook-pickup.png'
+          : (isFemaleRider ? 'scene-store-male.png' : 'scene-store.png');
         sceneImg.classList.add('blur-in');
+        playSfx(isFemaleRider ? 'male' : 'female', 0.65);
+        spawnSparkles();
         hudState.textContent = '치킨 준비 완료!';
-        speechBubble.style.top = '18%';
-        speechBubble.style.left = '54%';
-        speechBubble.innerHTML = '안녕하세요 기사님!<br/>오래 기다리셨죠?<br/>B7MK번 치킨 나왔습니다!';
+        speechBubble.style.top = isFemaleRider ? '15%' : '18%';
+        speechBubble.style.left = isSecret ? '54%' : (isFemaleRider ? '48%' : '42%');
+        speechBubble.innerHTML = isFemaleRider
+          ? '안녕하세요 기사님!<br/>B7MK번 치킨 나왔습니다!<br/>포장 새는 곳 없는지 보고 가세요 ✨'
+          : (isSecret
+            ? '안녕하세요 기사님!<br/>B7MK번 치킨 나왔습니다!<br/>포장·국물 흔들림만 확인하세요!'
+            : '안녕하세요 기사님~<br/>B7MK번 치킨 나왔어요!<br/>조심히 다녀오세요! ✨');
         popTimer = setTimeout(() => {
           speechBubble.style.display = 'block';
-          bagHotspot.style.left = '46%';
-          bagHotspot.style.top = '68%';
+          bagHotspot.style.left = isSecret ? '46%' : (isFemaleRider ? '60%' : '72%');
+          bagHotspot.style.top = isSecret ? '68%' : (isFemaleRider ? '66%' : '64%');
           bagHotspot.style.display = 'flex';
           topBackRow.style.display = 'block';
-        }, 650);
+        }, 900);
       } else if (step === 'store_pickup') {
         phoneFrame.classList.remove('on-hand', 'hidden');
         sceneImg.src = getStoreImg();
@@ -2807,8 +4277,12 @@
         hudState.textContent = '픽업 번호 입력';
         window.pickupVal = '';
         phoneScreen.innerHTML = `
-          <div class="p-title"><span>🍗 픽업 번호 입력</span><span style="font-size:12px; color:#5eead4;">봉투 번호: B7MK</span></div>
-          <div class="p-sub" style="margin-bottom:6px;">봉투에 적힌 <strong>B7MK</strong>를 누르고 확인하세요!</div>
+          <div class="p-title"><span>🍗 픽업 번호 대조</span><span style="font-size:12px; color:#5eead4;">봉투 번호: B7MK</span></div>
+          <div class="edu-check">
+            <button class="ec-row" type="button" onclick="eduTick(this)"><span class="ec-n">1</span><span class="ec-t">봉투에 적힌 주문번호 <b>B7MK</b> 대조</span></button>
+            <button class="ec-row" type="button" onclick="eduTick(this)"><span class="ec-n">2</span><span class="ec-t">포장 테이프 · 국물 새는 곳 확인</span></button>
+          </div>
+          <div class="p-sub" style="margin:0 0 6px; font-size:11.5px;">이 두 가지가 실전에서 미수령·국물 분쟁을 막아 줍니다. (눌러서 체크)</div>
           <div class="pin-disp" id="pickupDisp">_</div>
           <div class="keypad">
             ${['B','M','K','A','P','4','7','8','9','←','0','✓'].map(k => {
@@ -2956,6 +4430,7 @@
         topBackRow.style.display = 'block';
       } else if (step === 'done') {
         phoneFrame.classList.remove('hidden');
+        phoneFrame.classList.add('on-hand');
         playSfx('win', 0.65);
         hudMoney.textContent = '가상 ₩ 4,200';
         hudState.textContent = '모의 배달 1건 완료!';
@@ -2963,26 +4438,35 @@
           <div class="p-done">
             <div class="p-done-head"><span class="p-done-title">🎉 모의 배달 체험 완료!</span><span class="p-done-amount">가상 정산 <b>+4,200원</b></span></div>
             <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</span></div>
-            <button class="p-btn" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
+            <button class="p-btn p-btn-confirm" style="padding:12px; font-size:16px; margin-top:2px;" type="button" onclick="startIntroFilm()">확인</button>
+            <div class="p-hint">확인을 누르면 90바이크 시네마 인트로가 재생됩니다</div>
+            <button class="p-btn ghost" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
             <div class="p-hint">위 내용을 다 읽으신 뒤 누르시면 게시판으로 내려갑니다.</div>
-            <button class="p-btn amber" type="button" onclick="playHoyaneAd()">다시 한 번 고? 🚀</button>
           </div>
         `;
-        // '다시 한 번 고?' → 광고가 끊김 없이 바로 뜨도록 미리 받아 둔다
-        const adV = document.getElementById('adVideo');
-        if (adV) {
-          adV.preload = 'auto';
-          try { adV.load(); } catch (e) {}
-        }
-        // 예전에는 0.65초 뒤 자동으로 게시판까지 내려가 축하 문구를 읽을 틈이 없었다.
-        // 이제는 사용자가 버튼을 눌렀을 때만 이동한다.
+        showShopCardIfNeeded();
         const bs = document.getElementById('boardSection');
         if (bs) {
           bs.style.display = 'block';
+          renderBoardPosts(
+            (window.initialData && window.initialData.posts) || [],
+            window.initialData ? window.initialData.live : undefined,
+            window.initialData ? window.initialData.notice : ''
+          );
           refreshBoard();
+          if (boardTimer) clearInterval(boardTimer);
+          boardTimer = setInterval(refreshBoard, 25000);
+          // 예전에는 0.65초 뒤 자동으로 게시판(또는 쇼룸 카드)까지 내려가 축하 문구를 읽을 틈이 없었다.
+          // 이제는 사용자가 버튼을 눌렀을 때만 이동한다.
         }
       }
     }
+
+    window.eduTick = function (el) {
+      if (!el) return;
+      el.classList.toggle('ticked');
+      playTone(760, null);
+    };
 
     window.tapPickup = function (k) {
       playTone(720, null);
@@ -3106,29 +4590,6 @@
       renderPhone();
     };
 
-    window.waitCookMore = function () {
-      playTone(523, 659);
-      speechBubble.style.display = 'none';
-      phoneScreen.innerHTML = `
-        <div class="p-title" style="font-size:14px;"><span>⏳ 포장 마무리 중...</span></div>
-        <div class="p-sub" style="margin-bottom:6px;">조금 기다리니 드디어 치킨이 나왔어요!</div>
-      `;
-      popTimer = setTimeout(() => {
-        step = 'store_cook_done';
-        renderPhone();
-      }, 1800);
-    };
-
-    window.cancelCookWarn = function () {
-      playAlert();
-      warnToast.innerHTML = '💡 실전에선 배차 취소 시 패널티가 생길 수 있어요!<br/>첫 배달이니 1초만 기다려서 +4,200원 챙겨봅시다!';
-      warnToast.style.display = 'block';
-      popTimer = setTimeout(() => {
-        warnToast.style.display = 'none';
-        waitCookMore();
-      }, 2400);
-    };
-
     window.pickBuilding = function (num) {
       if (num === 101) {
         playTone(659, 987);
@@ -3234,7 +4695,7 @@
       store_door_open: 'store_gender',
       store_wait: 'store_door_open',
       store: 'store_wait',
-      store_cook_done: 'store',
+      store_pickup: 'store',
       store_address: 'store_pickup',
       to_door_ride: 'store_address',
       apt_buildings: 'to_door_ride',
@@ -3252,9 +4713,7 @@
       if (popTimer) { clearTimeout(popTimer); popTimer = null; }
       if (popTimer2) { clearTimeout(popTimer2); popTimer2 = null; }
       stopAllSfx();
-      const prev = (step === 'store_pickup')
-        ? (riderGender === 'secret' ? 'store_cook_done' : 'store')
-        : (prevMap[step] || 'cover');
+      const prev = prevMap[step] || 'cover';
       if (step === 'done') hudMoney.textContent = '₩ 0';
       step = prev;
       playTone(440, 392);
@@ -3274,101 +4733,21 @@
       renderPhone();
     };
 
-    // 판 상태를 통째로 비운다(정산 금액·콜 횟수·픽업/비번 입력·성별 연출·카메라 오프셋).
-    //  nextStep 을 주면 그 화면으로 바로 들어간다. (기본값 'title' = 대문)
-    window.resetGame = function (nextStep) {
+    // [TEST ONLY] 첫 화면 테스트 버튼 — 게임 진행 없이 인트로 영상 → 엔딩 3가지 선택지 → 쇼룸
+    // 실제 배포 때는 HTML 의 #titleTestBtn 과 이 함수를 함께 지우면 됩니다.
+    window.startFromTitleTest = function () {
+      getAC();
+      window.shopPreview = true;
+      try { showShopCardIfNeeded(); } catch (e) {}
+      try { startIntroFilm(); } catch (e) {}
+    };
+
+    window.resetGame = function () {
       hudMoney.textContent = '₩ 0';
       window.callAttempt = 0;
-      window.isReSearch = false;
-      window.pickupVal = '';
-      window.pinVal = '';
-      riderGender = 'male';
-      camOffX = 0;
-      camOffY = 0;
-      step = nextStep || 'title';
+      step = 'title';
       renderPhone();
     };
-
-    // 광고가 끝난 뒤: 대문을 건너뛰고 곧바로 첫 체험 화면(스마트폰을 눌러 켜는 화면)으로.
-    //  resetGame('cover') 가 이전 판의 사진·진행 상태를 모두 지운 뒤 새 판으로 시작한다.
-    function beginFreshRun() {
-      getAC();
-      playTone(523, 659);
-      resetGame('cover');
-    }
-
-    // ══════════════════════════════════════════════════════════════
-    //  완료 화면 '다시 한 번 고?' → 호야네 폰가게 6.6초 광고 → 첫 체험 화면
-    //  · 무한 루프 없음(1회 재생), playsInline 으로 모바일 인라인 재생
-    //  · 자동재생 정책 대응: 음소거로 시작 + '소리 켜기' 토글
-    // ══════════════════════════════════════════════════════════════
-    var adOpen = false;
-    var adClosed = false;
-    function adEls() {
-      return {
-        ov: document.getElementById('adOverlay'),
-        v: document.getElementById('adVideo'),
-        snd: document.getElementById('adSound'),
-        bar: document.getElementById('adBarFill')
-      };
-    }
-    function adUi() {
-      var e = adEls();
-      if (e.snd && e.v) e.snd.textContent = e.v.muted ? '🔇 소리 켜기' : '🔊 소리 끄기';
-    }
-    window.toggleAdSound = function () {
-      var e = adEls();
-      if (!e.v) return;
-      e.v.muted = !e.v.muted;
-      if (!e.v.muted) {
-        var p = e.v.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-      adUi();
-    };
-    window.playHoyaneAd = function () {
-      var e = adEls();
-      if (!e.ov || !e.v) { beginFreshRun(); return; }
-      stopAllSfx();
-      adOpen = true;
-      adClosed = false;
-      e.v.muted = true;            // 자동재생 정책: 음소거 시작
-      e.v.loop = false;            // 무한 루프 금지
-      try { e.v.currentTime = 0; } catch (err) {}
-      if (e.bar) e.bar.style.width = '0%';
-      e.ov.classList.add('show');
-      document.body.classList.add('ad-open');
-      adUi();
-      var p = e.v.play();
-      if (p && p.catch) p.catch(function () {});
-    };
-    window.closeAdAndStart = function () {
-      var e = adEls();
-      if (!adOpen || adClosed) return;   // ended + SKIP 중복 실행 방지
-      adClosed = true;
-      adOpen = false;
-      if (e.v) {
-        try { e.v.pause(); } catch (err) {}
-        try { e.v.currentTime = 0; } catch (err) {}
-      }
-      if (e.ov) e.ov.classList.remove('show');
-      document.body.classList.remove('ad-open');
-      beginFreshRun();                   // → 대문 건너뛰고 step = 'cover'(스마트폰 터치 화면)
-    };
-    (function bindAd() {
-      var e = adEls();
-      if (!e.v) return;
-      e.v.addEventListener('ended', function () { closeAdAndStart(); });
-      e.v.addEventListener('error', function () { closeAdAndStart(); }); // 코덱·로드 실패해도 막히지 않게
-      e.v.addEventListener('timeupdate', function () {
-        if (!e.bar || !e.v.duration) return;
-        e.bar.style.width = Math.min(100, (e.v.currentTime / e.v.duration) * 100) + '%';
-      });
-      document.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape' && adOpen) closeAdAndStart();
-      });
-      adUi();
-    })();
 
     let boardTag = '응원';
     window.pickBoardTag = function (t, btn) {
@@ -3377,7 +4756,12 @@
       if (btn) btn.classList.add('active');
     };
     function escHtml(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
     // ══════════════════════════════════════════════════════════════
     //  게시판 v2 — 선택 비밀번호 개인 수정·삭제 / 눌러서 펼치는 리플 / 마스터 관리 창
@@ -4260,6 +5644,25 @@
         bmSecretMsg('bmMasterMsg', '바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.', false);
       }
     };
+    // ── 90바이크 파트너 카드 (?shop=90bike 또는 엔딩 화면 미리보기) ──
+    function showShopCardIfNeeded() {
+      const card = document.getElementById('shopCard');
+      if (!card) return;
+      card.style.display = (window.shopForced || window.shopPreview) ? 'block' : 'none';
+    }
+    window.toggleShopCard = function () {
+      window.shopPreview = !window.shopPreview;
+      const card = document.getElementById('shopCard');
+      if (!card) return;
+      showShopCardIfNeeded();
+      if (window.shopPreview) {
+        playTone(659, 987);
+        setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      } else {
+        playTone(440, 392);
+      }
+    };
+
     window.unlockGuide = function () {
       if (!document.getElementById('refAgreeChk').checked) {
         document.getElementById('agreeWarn').style.display = 'block';
@@ -4300,13 +5703,1153 @@
       });
     });
     renderV();
+    fitStage();
     renderPhone();
-    refreshBoard();
     logVisitOnce();
+
+    // ══════════════════════════════════════════════════════════════
+    //  90바이크 쇼룸 · 3D 회전판 · 상세 판매창 · Q&A
+    // ══════════════════════════════════════════════════════════════
+    // 시연용 예시 샘플 4대의 연출 정보 (사진 3장 · 주인 명찰)
+    const SAMPLE_META = {
+      '혼다|포르자 750 (흰색)': { photos: ['bike-forza-1.jpg', 'bike-forza-2.jpg', 'bike-forza-3.jpg'], owner: '이정권' },
+      '야마하|X맥스 300': { photos: ['bike-xmax-1.jpg', 'bike-xmax-2.jpg', 'bike-xmax-3.jpg'], owner: '' },
+      '혼다|PCX 125': { photos: ['bike-pcx-1.jpg', 'bike-pcx-2.jpg', 'bike-pcx-3.jpg'], owner: '' },
+      '야마하|엔맥스 125': { photos: ['bike-nmax-1.jpg', 'bike-nmax-2.jpg', 'bike-nmax-3.jpg'], owner: '' }
+    };
+
+    const SHOP_SAMPLES = [
+      { id: 's1', sale_type: '중고', brand: '혼다', model: '포르자 750 (흰색)', year: 2021, cc: 745, mileage: 18400, price: 10000, price_text: '1억원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: '이정권 사장님 애마라 비쌈 😎 · 펄 화이트 풀옵션' },
+      { id: 's2', sale_type: '중고', brand: '야마하', model: 'X맥스 300', year: 2023, cc: 292, mileage: 8700, price: 560, price_text: '560만원', doc_status: '폐지완료', status: '예약중', is_sample: true, memo: '무광 그레이 · 원주인 1인, 순정 상태. 고속 주행 안정감 좋은 맥시 스쿠터입니다.' },
+      { id: 's3', sale_type: '중고', brand: '혼다', model: 'PCX 125', year: 2023, cc: 125, mileage: 12400, price: 285, price_text: '285만원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: '연료 1리터로 45km · 엔진 오일·브레이크 패드 신품 교체 완료. 배달용으로 바로 투입 가능.' },
+      { id: 's4', sale_type: '중고', brand: '야마하', model: '엔맥스 125', year: 2022, cc: 125, mileage: 18500, price: 265, price_text: '265만원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: 'ABS 모델 · 타이어 앞뒤 80% 이상. 좁은 골목 많은 평산동 배달에 편한 차체입니다.' }
+    ];
+
+    const SHOP = {
+      bikes: [], inquiries: [], live: null, filter: '전체',
+      pin: '', admin: null, confirm: {}, adminOpen: {},
+      form: { sale_type: '중고', brand: '', doc_status: '폐지완료', status: '판매중', photos: [] },
+      idx: 0, drag: null, detail: null, detailIdx: 0, slide: 0,
+      inqBikeId: null, inqSecret: true
+    };
+    let pinInput = '';
+    let toastTimer = null;
+
+    function won(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '만원'; }
+
+    function priceText(b) {
+      if (b && b.price_text) return b.price_text;
+      const n = Number(b && b.price);
+      if (!isFinite(n) || n <= 0) return '-';
+      if (n >= 10000) {
+        const eok = Math.floor(n / 10000), rest = n % 10000;
+        return rest ? eok.toLocaleString() + '억 ' + rest.toLocaleString() + '만원' : eok.toLocaleString() + '억원';
+      }
+      return won(n);
+    }
+
+    function shopToast(msg, isErr) {
+      const el = document.getElementById('rmToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'rm-toast on' + (isErr ? ' err' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'rm-toast' + (isErr ? ' err' : ''); }, 2800);
+    }
+
+    function sampleMeta(b) { return SAMPLE_META[b.brand + '|' + b.model] || null; }
+
+    function bikePhotos(b) {
+      if (b.is_sample) {
+        if (Array.isArray(b.photo_files) && b.photo_files.length) return b.photo_files.slice();
+        const meta = sampleMeta(b);
+        return meta ? meta.photos.slice() : [];
+      }
+      const n = Math.max(1, Number(b.photo_count || 1));
+      const out = [];
+      for (let i = 0; i < n; i++) out.push('api/shop/photo/' + b.id + '/' + i);
+      return out;
+    }
+
+    function bikeOwner(b) {
+      if (b.is_sample) {
+        const meta = sampleMeta(b);
+        if (meta && meta.owner) return meta.owner;
+      }
+      return '';
+    }
+
+    function statusCls(st) { return st === '판매중' ? 'st0' : (st === '예약중' ? 'st1' : 'st2'); }
+
+    function applyShopState(shop) {
+      if (shop && Array.isArray(shop.bikes)) {
+        SHOP.bikes = shop.bikes;
+        SHOP.inquiries = Array.isArray(shop.inquiries) ? shop.inquiries : [];
+        SHOP.live = !!shop.live;
+      } else {
+        SHOP.bikes = SHOP_SAMPLES.map(b => Object.assign({}, b));
+        SHOP.inquiries = [];
+        SHOP.live = false;
+      }
+      if (!SHOP.bikes.length) SHOP.bikes = SHOP_SAMPLES.map(b => Object.assign({}, b));
+      if (SHOP.detail) {
+        const fresh = SHOP.bikes.filter(b => String(b.id) === String(SHOP.detail.id))[0];
+        if (fresh) { SHOP.detail = fresh; renderDetail(fresh); }
+        else closeDetail();
+      }
+      renderShop();
+    }
+
+    function renderShopStatus() {
+      const el = document.getElementById('rmStatus');
+      if (!el) return;
+      if (SHOP.live) {
+        el.className = 'rm-status';
+        el.innerHTML = '<span>🟢</span><b>' + SHOP.bikes.length + '대 매물 · 지금 상태 그대로 보여 드립니다</b>';
+      } else {
+        el.className = 'rm-status off';
+        el.innerHTML = '<span>🟡</span><b>쇼룸 서버 연결 대기 중 — 예시 샘플로 보여 드립니다</b>';
+      }
+    }
+
+    // ── 필터 칩 (건수 표시) ──
+    function renderChips() {
+      const box = document.getElementById('rmFilters');
+      if (!box) return;
+      const names = ['전체', '판매중', '예약중', '판매완료'];
+      box.innerHTML = names.map(n => {
+        const cnt = n === '전체' ? SHOP.bikes.length : SHOP.bikes.filter(b => b.status === n).length;
+        return '<button class="rm-chip' + (SHOP.filter === n ? ' on' : '') + '" type="button" data-f="' + n +
+          '" onclick="setShopFilter(\'' + n + '\')">' + n + '<span class="cnt">' + cnt + '</span></button>';
+      }).join('');
+    }
+
+    function shopRows() {
+      return SHOP.filter === '전체' ? SHOP.bikes : SHOP.bikes.filter(b => b.status === SHOP.filter);
+    }
+
+    // ── 3D 회전판 ──
+    function ttCard(b) {
+      const shots = bikePhotos(b);
+      const owner = bikeOwner(b);
+      const img = shots.length
+        ? '<img src="' + escHtml(shots[0]) + '" alt="' + escHtml(b.brand + ' ' + b.model) + '" onerror="this.style.opacity=\'0\'" />'
+        : '<div style="display:grid;place-items:center;height:100%;font-size:34px;color:#3a4356;">🏍️</div>';
+      return '<article class="tt-card" data-id="' + escHtml(String(b.id)) + '" onclick="ttPick(this)">' + img +
+        '<div class="tt-badges">' +
+          '<span class="rm-badge ' + statusCls(b.status) + '">' + escHtml(b.status) + '</span>' +
+          '<span class="rm-badge sale">' + escHtml(b.sale_type) + '</span>' +
+          (owner ? '<span class="rm-badge owner">🏷️ 주인: ' + escHtml(owner) + '</span>' : '') +
+          (b.is_sample ? '<span class="rm-badge sample">예시 샘플</span>' : '') +
+        '</div>' +
+        '<div class="tt-plate"><span class="nm">' + escHtml(b.model) + '</span><span class="pr">' + escHtml(priceText(b)) + '</span></div>' +
+        '</article>';
+    }
+
+    function buildTurntable() {
+      const ring = document.getElementById('ttRing');
+      if (!ring) return;
+      const rows = shopRows();
+      if (!rows.length) {
+        ring.innerHTML = '';
+        document.getElementById('ttCount').innerHTML = '<b>0</b> / 0';
+        const open = document.getElementById('ttOpen');
+        open.innerHTML = '지금은 볼 수 있는 매물이 없습니다<small>전체를 눌러 다른 매물을 보세요</small>';
+        open.onclick = null;
+        return;
+      }
+      if (SHOP.idx >= rows.length) SHOP.idx = 0;
+      const step = 360 / rows.length;
+      const radius = rows.length === 1 ? 0 : Math.max(150, Math.min(196, 106 / Math.tan(Math.PI / rows.length)));
+      ring.innerHTML = rows.map(ttCard).join('');
+      const cards = ring.querySelectorAll('.tt-card');
+      cards.forEach((el, i) => {
+        el.style.transform = 'rotateY(' + (i * step) + 'deg) translateZ(' + radius + 'px)';
+      });
+      ring.dataset.step = String(step);
+      ring.dataset.n = String(rows.length);
+      updateTurntable(0);
+      document.getElementById('ttOpen').onclick = function () { openDetail(); };
+      document.getElementById('ttOpen').innerHTML = '가운데 모델 자세히 보기 →<small id="ttOpenSub">' + escHtml(rows[SHOP.idx].brand + ' ' + rows[SHOP.idx].model) + ' · 사진 ' + bikePhotos(rows[SHOP.idx]).length + '장</small>';
+    }
+
+    function updateTurntable(dragDx) {
+      const ring = document.getElementById('ttRing');
+      if (!ring) return;
+      const n = Number(ring.dataset.n || 1), step = Number(ring.dataset.step || 90);
+      const rot = -SHOP.idx * step + (dragDx || 0);
+      ring.style.transition = dragDx ? 'none' : 'transform .42s cubic-bezier(.2,.85,.25,1)';
+      ring.style.transform = 'rotateY(' + rot + 'deg)';
+      const cards = ring.querySelectorAll('.tt-card');
+      cards.forEach((el, i) => {
+        let d = Math.abs(i - SHOP.idx);
+        d = Math.min(d, n - d);
+        el.classList.toggle('front', d === 0);
+        el.style.zIndex = d === 0 ? '5' : String(4 - Math.min(3, d));
+      });
+      const cnt = document.getElementById('ttCount');
+      if (cnt) cnt.innerHTML = '<b>' + (SHOP.idx + 1) + '</b> / ' + n;
+      const open = document.getElementById('ttOpen');
+      const rows = shopRows();
+      if (open && rows[SHOP.idx]) {
+        open.innerHTML = '가운데 모델 자세히 보기 →<small>' + escHtml(rows[SHOP.idx].brand + ' ' + rows[SHOP.idx].model) + ' · 사진 ' + bikePhotos(rows[SHOP.idx]).length + '장</small>';
+      }
+    }
+
+    window.ttStep = function (d) {
+      const rows = shopRows();
+      if (!rows.length) return;
+      SHOP.idx = (SHOP.idx + d + rows.length) % rows.length;
+      try { playTone(d > 0 ? 660 : 590, d > 0 ? 880 : 780); } catch (e) {}
+      updateTurntable(0);
+    };
+
+    window.ttPick = function (el) {
+      const ring = document.getElementById('ttRing');
+      const cards = Array.prototype.slice.call(ring.querySelectorAll('.tt-card'));
+      const i = cards.indexOf(el);
+      if (i < 0) return;
+      if (i === SHOP.idx) { openDetail(); return; }
+      SHOP.idx = i;
+      try { playTone(660, 880); } catch (e) {}
+      updateTurntable(0);
+    };
+
+    // 좌우 스와이프 + 끌어 돌리기
+    (function bindTurntableDrag() {
+      const stage = document.getElementById('ttStage');
+      if (!stage) return;
+      let startX = 0, dx = 0, active = false, moved = false;
+      stage.addEventListener('pointerdown', function (e) {
+        if (document.getElementById('ttWrap').classList.contains('tt-off')) return;
+        active = true; moved = false; startX = e.clientX; dx = 0;
+      });
+      stage.addEventListener('pointermove', function (e) {
+        if (!active) return;
+        dx = e.clientX - startX;
+        if (Math.abs(dx) > 6) moved = true;
+        if (moved) updateTurntable(dx * 0.38);
+      });
+      const finish = function () {
+        if (!active) return;
+        active = false;
+        const rows = shopRows();
+        if (!rows.length) return;
+        if (Math.abs(dx) > 42) {
+          if (dx < 0) SHOP.idx = (SHOP.idx + 1) % rows.length;
+          else SHOP.idx = (SHOP.idx - 1 + rows.length) % rows.length;
+          try { playTone(dx < 0 ? 660 : 590, 820); } catch (e) {}
+        }
+        updateTurntable(0);
+        setTimeout(function () { moved = false; }, 60);
+      };
+      stage.addEventListener('pointerup', finish);
+      stage.addEventListener('pointercancel', finish);
+      stage.addEventListener('pointerleave', finish);
+      stage.addEventListener('click', function (e) {
+        if (moved) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
+    })();
+
+    // ── 상세 판매창 ──
+    window.openDetail = function () {
+      const rows = shopRows();
+      const b = rows[SHOP.idx];
+      if (!b) return;
+      SHOP.detail = b;
+      SHOP.slide = 0;
+      renderDetail(b);
+      document.getElementById('ttWrap').classList.add('tt-off');
+      document.getElementById('dtPanel').classList.add('on');
+      document.getElementById('roomScroll').scrollTop = 0;
+      try { playTone(720, 980); } catch (e) {}
+    };
+
+    window.closeDetail = function () {
+      SHOP.detail = null;
+      document.getElementById('dtPanel').classList.remove('on');
+      document.getElementById('ttWrap').classList.remove('tt-off');
+      document.getElementById('roomScroll').scrollTop = 0;
+      try { playTone(540, 660); } catch (e) {}
+    };
+
+    function renderDetail(b) {
+      const shots = bikePhotos(b);
+      const owner = bikeOwner(b);
+      document.getElementById('dtCrumb').textContent = b.brand + ' ' + b.model;
+
+      const track = document.getElementById('dtTrack');
+      if (shots.length) {
+        track.innerHTML = shots.map((src, i) =>
+          '<img src="' + escHtml(src) + '" alt="' + escHtml(b.model + ' 사진 ' + (i + 1)) + '" onerror="this.style.opacity=\'0.15\'" />'
+        ).join('');
+      } else {
+        track.innerHTML = '<div style="flex:0 0 100%;display:grid;place-items:center;color:#57617a;font-size:12px;font-weight:800;">🏍️ 사진 준비 중</div>';
+      }
+      const dots = document.getElementById('dtDots');
+      dots.innerHTML = shots.length > 1 ? shots.map((s, i) =>
+        '<span class="dt-dot' + (i === 0 ? ' on' : '') + '"></span>').join('') : '';
+      dots.style.display = shots.length > 1 ? 'flex' : 'none';
+
+      document.getElementById('dtBadges').innerHTML =
+        '<span class="rm-badge ' + statusCls(b.status) + '">' + escHtml(b.status) + '</span>' +
+        '<span class="rm-badge sale">' + escHtml(b.sale_type) + '</span>' +
+        (b.is_sample ? '<span class="rm-badge sample">예시 샘플</span>' : '');
+
+      document.getElementById('dtBrand').textContent = b.brand;
+      document.getElementById('dtModel').textContent = b.model;
+      document.getElementById('dtPrice').textContent = priceText(b);
+      document.getElementById('dtOwner').innerHTML = owner
+        ? '<div class="dt-owner">🏷️ 주인: ' + escHtml(owner) + '</div>' : '';
+      document.getElementById('dtSpec').innerHTML =
+        '<div><span>연식</span><b>' + escHtml(b.year) + '년</b></div>' +
+        '<div><span>배기량</span><b>' + escHtml(b.cc) + 'cc</b></div>' +
+        '<div><span>주행거리</span><b>' + Number(b.mileage || 0).toLocaleString() + 'km</b></div>' +
+        '<div><span>서류</span><b>' + escHtml(b.doc_status) + '</b></div>';
+      document.getElementById('dtMemo').innerHTML = b.memo ? '🛠 ' + escHtml(b.memo) : '🛠 정비 메모가 아직 없습니다.';
+
+      renderQA(b);
+      const tr = document.getElementById('dtTrack');
+      tr.scrollLeft = 0;
+      tr.onscroll = function () {
+        const w = tr.clientWidth || 1;
+        const i = Math.round(tr.scrollLeft / w);
+        SHOP.slide = i;
+        const ds = document.querySelectorAll('#dtDots .dt-dot');
+        ds.forEach((d, k) => d.classList.toggle('on', k === i));
+      };
+    }
+
+    window.dtSlide = function (d) {
+      const tr = document.getElementById('dtTrack');
+      if (!tr) return;
+      const w = tr.clientWidth || 1;
+      const max = tr.children.length - 1;
+      let i = Math.round(tr.scrollLeft / w) + d;
+      i = Math.max(0, Math.min(max, i));
+      tr.scrollTo({ left: i * w, behavior: 'smooth' });
+    };
+
+    function bikeInquiries(b) {
+      const title = b.brand + ' ' + b.model;
+      return SHOP.inquiries.filter(q => {
+        if (q.bike_id && b.id && String(q.bike_id) === String(b.id)) return true;
+        return !q.bike_id && q.bike_title === title;
+      });
+    }
+
+    function qaItem(q) {
+      const locked = !!q.is_secret;
+      const reply = (!locked && q.reply_text)
+        ? '<div class="qa-reply"><span class="who">🏍️ 사장님 답변</span><span class="when">' + escHtml(q.replied_at || '') + '</span>' +
+          '<div class="txt">' + escHtml(q.reply_text) + '</div></div>'
+        : '';
+      return '<div class="qa-item">' +
+        '<div class="qa-top">' + (locked ? '<span class="rm-lock">🔒</span>' : '<span>🌐</span>') +
+        '<span class="who">' + escHtml(q.writer || '방문자') + '</span>' +
+        '<span class="when">' + escHtml(q.created_at || '') + '</span></div>' +
+        '<div class="qa-body' + (locked ? ' locked' : '') + '">' + escHtml(q.content || '') + '</div>' +
+        reply + '</div>';
+    }
+
+    function renderQA(b) {
+      const box = document.getElementById('qaList');
+      if (!box) return;
+      const list = bikeInquiries(b);
+      if (!list.length) {
+        box.innerHTML = '<div class="qa-empty">아직 이 매물에 문의가 없습니다.<br/>첫 문의를 남기면 사장님이 직접 답글을 답니다.</div>';
+        return;
+      }
+      box.innerHTML = list.map(qaItem).join('');
+    }
+
+    // ── 최근 문의 ──
+    function renderShopInquiries() {
+      const box = document.getElementById('rmInqList');
+      if (!box) return;
+      if (!SHOP.inquiries.length) {
+        box.innerHTML = '<div class="rm-empty" style="margin:0;">아직 문의가 없습니다.<br/>매물을 보고 첫 문의를 남겨 보세요.</div>';
+        return;
+      }
+      box.innerHTML = SHOP.inquiries.slice(0, 6).map(q => {
+        const reply = (!q.is_secret && q.reply_text)
+          ? '<div class="rm-inq-reply">🏍️ ' + escHtml(q.reply_text) + '</div>' : '';
+        return '<div class="rm-inq-item">' +
+          '<div class="rm-inq-top">' + (q.is_secret ? '<span class="rm-lock">🔒</span>' : '<span>🌐</span>') +
+          '<span class="bike">' + escHtml(q.bike_title || '매물 전체 문의') + '</span>' +
+          '<span class="when">' + escHtml(q.created_at || '') + '</span></div>' +
+          '<div class="rm-inq-body">' + escHtml(q.content || '') + '</div>' + reply + '</div>';
+      }).join('');
+    }
+
+    function renderShop() {
+      renderShopStatus();
+      renderChips();
+      buildTurntable();
+      renderShopInquiries();
+    }
+
+    window.setShopFilter = function (value) {
+      SHOP.filter = value;
+      SHOP.idx = 0;
+      renderChips();
+      buildTurntable();
+      document.getElementById('roomScroll').scrollTop = 0;
+    };
+
+    window.openShopRoom = function () {
+      const room = document.getElementById('shopRoom');
+      if (!room) return;
+      room.classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      renderShop();
+      const sc = document.getElementById('roomScroll');
+      if (sc) sc.scrollTop = 0;
+      refreshShop();
+    };
+
+    window.closeShopRoom = function () {
+      const room = document.getElementById('shopRoom');
+      if (!room) return;
+      closeInquiry();
+      closeAdmin();
+      room.classList.remove('open');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+
+    async function refreshShop() {
+      try {
+        const res = await fetch('api/shop/load');
+        if (!res.ok) throw new Error('http ' + res.status);
+        const data = await res.json();
+        if (data && data.shop && Array.isArray(data.shop.bikes)) applyShopState(data.shop);
+        else applyShopState(null);
+      } catch (e) {
+        if (!SHOP.bikes.length) applyShopState(null);
+        else { SHOP.live = false; renderShopStatus(); }
+      }
+    }
+
+    // ── 문의 작성 ──
+    window.openInquiry = function (index) {
+      const bike = (index !== null && index !== undefined && SHOP.bikes[index]) || null;
+      SHOP.inqBikeId = bike ? index : null;
+      const sel = document.getElementById('inqBike');
+      const opts = ['<option value="">매물 전체 문의</option>'];
+      SHOP.bikes.forEach((b, i) => {
+        opts.push('<option value="' + i + '">' + escHtml(b.brand + ' ' + b.model) + ' · ' + escHtml(b.status) + '</option>');
+      });
+      sel.innerHTML = opts.join('');
+      sel.value = bike ? String(index) : '';
+      updateInqLabel();
+      document.getElementById('inqErr').className = 'f-err';
+      document.getElementById('inqSheet').classList.add('open');
+      try { playTone(587, 784); } catch (e) {}
+    };
+
+    window.openInquiryForDetail = function () {
+      const b = SHOP.detail;
+      if (!b) return;
+      const i = SHOP.bikes.indexOf(b);
+      openInquiry(i >= 0 ? i : null);
+    };
+
+    window.updateInqLabel = function () {
+      const sel = document.getElementById('inqBike');
+      const label = document.getElementById('inqBikeLabel');
+      if (!sel || !label) return;
+      const text = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '90바이크';
+      label.textContent = text;
+    };
+
+    window.closeInquiry = function () {
+      const sheet = document.getElementById('inqSheet');
+      if (sheet) sheet.classList.remove('open');
+    };
+
+    window.setInquirySecret = function (secret) {
+      SHOP.inqSecret = !!secret;
+      document.querySelectorAll('#inqSecretToggle button').forEach(btn => {
+        btn.classList.toggle('on', (btn.dataset.secret === '1') === SHOP.inqSecret);
+      });
+    };
+
+    window.submitInquiry = async function () {
+      const errEl = document.getElementById('inqErr');
+      const btn = document.getElementById('inqSave');
+      const sel = document.getElementById('inqBike');
+      const name = (document.getElementById('inqName').value || '').trim();
+      const phone = (document.getElementById('inqPhone').value || '').trim();
+      const body = (document.getElementById('inqBody').value || '').trim();
+      const digits = phone.replace(/\D/g, '');
+      const fail = msg => { errEl.textContent = msg; errEl.className = 'f-err on'; };
+      errEl.className = 'f-err';
+      if (body.length < 2) return fail('문의 내용을 두 글자 이상 적어 주세요.');
+      if (digits.length < 9 || digits.length > 11) return fail('연락처를 정확히 남겨 주세요 (예: 010-1234-5678).');
+
+      const bike = sel && sel.value !== '' ? SHOP.bikes[Number(sel.value)] : null;
+      const payload = {
+        bike_id: bike && bike.id ? bike.id : null,
+        bike_title: bike ? (bike.brand + ' ' + bike.model) : '매물 전체 문의',
+        writer: name || '방문자',
+        phone: digits,
+        content: body,
+        is_secret: SHOP.inqSecret
+      };
+      btn.disabled = true;
+      btn.textContent = '보내는 중…';
+      try {
+        const res = await fetch('api/shop/inquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || '문의를 보내지 못했어요.');
+        document.getElementById('inqBody').value = '';
+        closeInquiry();
+        shopToast(payload.is_secret ? '🔒 비밀 문의로 접수됐어요. 사장님만 확인합니다.' : '🌐 문의가 접수됐어요. 사장님이 확인 후 답글을 답니다.');
+        await refreshShop();
+      } catch (e) {
+        fail(e.message || '문의를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '문의 남기기';
+      }
+    };
+
+    // ── 사장님 관리: PIN ──
+    function renderPinDots() {
+      const box = document.getElementById('pinDots');
+      if (!box) return;
+      let html = '';
+      for (let i = 0; i < Math.max(4, pinInput.length); i++) {
+        html += '<span class="pin-dot' + (i < pinInput.length ? ' on' : '') + '"></span>';
+      }
+      box.innerHTML = html;
+    }
+
+    function renderPinPad() {
+      const pad = document.getElementById('pinPad');
+      if (!pad || pad.dataset.ready) return;
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+      pad.innerHTML = keys.map(k => {
+        if (k === 'del') return '<button class="pin-key sub" type="button" onclick="pinKey(\'del\')">⌫</button>';
+        if (k === 'ok') return '<button class="pin-key ok" type="button" onclick="pinKey(\'ok\')">확인</button>';
+        return '<button class="pin-key" type="button" onclick="pinKey(\'' + k + '\')">' + k + '</button>';
+      }).join('');
+      pad.dataset.ready = '1';
+    }
+
+    window.openAdminPin = function () {
+      const layer = document.getElementById('adminLayer');
+      if (!layer) return;
+      layer.classList.add('open');
+      document.getElementById('admBody').scrollTop = 0;
+      if (SHOP.pin) adminEnter();
+      else showPinScreen();
+    };
+
+    function showPinScreen() {
+      document.getElementById('pinWrap').style.display = 'block';
+      document.getElementById('admMain').style.display = 'none';
+      document.getElementById('admLogout').style.display = 'none';
+      document.getElementById('admSub').textContent = '90바이크 쇼룸';
+      pinInput = '';
+      renderPinPad();
+      renderPinDots();
+      const err = document.getElementById('pinErr');
+      err.className = 'f-err';
+      err.textContent = '';
+    }
+
+    window.togglePinHelp = function () {
+      const box = document.getElementById('pinHelp');
+      if (box) box.classList.toggle('open');
+    };
+
+    window.pinKey = function (key) {
+      if (key === 'del') {
+        pinInput = pinInput.slice(0, -1);
+        renderPinDots();
+        return;
+      }
+      if (key === 'ok') return pinSubmit();
+      if (pinInput.length >= 8) return;
+      pinInput += key;
+      renderPinDots();
+    };
+
+    async function pinSubmit() {
+      const err = document.getElementById('pinErr');
+      const fail = msg => { err.textContent = msg; err.className = 'f-err on'; };
+      if (pinInput.length < 4) return fail('PIN 4자리 이상을 입력해 주세요.');
+      err.className = 'f-err';
+      try {
+        const res = await fetch('api/shop/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Shop-Pin': pinInput },
+          body: JSON.stringify({ pin: pinInput })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          pinInput = '';
+          renderPinDots();
+          throw new Error(data.error || 'PIN이 맞지 않습니다.');
+        }
+        SHOP.pin = pinInput;
+        pinInput = '';
+        try { sessionStorage.setItem('shopAdminPin', SHOP.pin); } catch (e) {}
+        adminEnter();
+      } catch (e) {
+        fail(e.message || 'PIN을 확인하지 못했어요.');
+      }
+    }
+
+    window.closeAdmin = function () {
+      const layer = document.getElementById('adminLayer');
+      if (layer) layer.classList.remove('open');
+    };
+
+    window.adminLogout = function () {
+      SHOP.pin = '';
+      SHOP.admin = null;
+      try { sessionStorage.removeItem('shopAdminPin'); } catch (e) {}
+      showPinScreen();
+    };
+
+    function adminEnter() {
+      document.getElementById('pinWrap').style.display = 'none';
+      document.getElementById('admMain').style.display = 'block';
+      document.getElementById('admLogout').style.display = 'inline-block';
+      document.getElementById('admSub').textContent = '90바이크 쇼룸 · 로그인됨';
+      adminLoad();
+    }
+
+    async function adminLoad() {
+      try {
+        const res = await fetch('api/shop/admin/state', { headers: { 'X-Shop-Pin': SHOP.pin } });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          SHOP.pin = '';
+          try { sessionStorage.removeItem('shopAdminPin'); } catch (e) {}
+          showPinScreen();
+          const err = document.getElementById('pinErr');
+          err.textContent = data.error || '다시 PIN을 넣어 주세요.';
+          err.className = 'f-err on';
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || '관리 화면을 불러오지 못했어요.');
+        SHOP.admin = data;
+        if (Array.isArray(data.bikes)) {
+          SHOP.bikes = data.bikes;
+          renderChips();
+          buildTurntable();
+          renderShopStatus();
+        }
+        renderAdminBikes();
+        renderAdminInquiries();
+        document.getElementById('pinChangedAt').textContent = data.pin_changed_at || '-';
+      } catch (e) {
+        shopToast(e.message || '관리 화면을 불러오지 못했어요.', true);
+      }
+    }
+
+    window.adminTab = function (name) {
+      document.querySelectorAll('.adm-tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+      document.getElementById('panelNew').classList.toggle('on', name === 'new');
+      document.getElementById('panelManage').classList.toggle('on', name === 'manage');
+      document.getElementById('panelInq').classList.toggle('on', name === 'inq');
+      document.getElementById('panelSet').classList.toggle('on', name === 'set');
+      document.getElementById('admBody').scrollTop = 0;
+    };
+
+    function confirmTap(key) {
+      const now = Date.now();
+      if (SHOP.confirm[key] && now - SHOP.confirm[key] < 3200) {
+        delete SHOP.confirm[key];
+        return true;
+      }
+      SHOP.confirm[key] = now;
+      setTimeout(() => { if (SHOP.confirm[key] === now) { delete SHOP.confirm[key]; renderAdminBikes(); renderAdminInquiries(); } }, 3300);
+      return false;
+    }
+
+    function renderAdminBikes() {
+      const box = document.getElementById('admBikeList');
+      if (!box) return;
+      const bikes = (SHOP.admin && SHOP.admin.bikes) || SHOP.bikes || [];
+      if (!bikes.length) {
+        box.innerHTML = '<div class="adm-empty">올라온 매물이 없습니다.<br/>「매물 등록」에서 첫 매물을 올려 보세요.</div>';
+        return;
+      }
+      box.innerHTML = bikes.map(b => {
+        const stCls = statusCls(b.status);
+        const delKey = 'bike:' + b.id;
+        const delLabel = SHOP.confirm[delKey] ? '정말 삭제?' : '🗑 삭제';
+        const shots = Number(b.photo_count || 0);
+        return `
+        <div class="ad-row">
+          <div class="ad-row-top">
+            <span class="ad-row-name">${escHtml(b.brand)} ${escHtml(b.model)}</span>
+            <span class="ad-pill ${stCls}">${escHtml(b.status)}</span>
+            ${b.is_sample ? '<span class="ad-pill sample">예시 샘플</span>' : ''}
+          </div>
+          <div class="ad-row-meta">${escHtml(b.sale_type)} · ${escHtml(b.year)}년 · ${escHtml(b.cc)}cc · ${Number(b.mileage || 0).toLocaleString()}km · ${escHtml(priceText(b))}${shots ? ' · 사진 ' + shots + '장' : ''}</div>
+          <div class="ad-btns">
+            ${['판매중', '예약중', '판매완료'].map(s => '<button class="ad-btn' + (b.status === s ? ' on' : '') + '" type="button" onclick="adminSetStatus(' + b.id + ',\'' + s + '\')">' + s + '</button>').join('')}
+          </div>
+          <div class="ad-btns">
+            <button class="ad-btn warn" type="button" onclick="adminBump(${b.id})">⬆️ 끌어올리기</button>
+            <button class="ad-btn danger${SHOP.confirm[delKey] ? ' on' : ''}" type="button" onclick="adminDeleteBike(${b.id})">${delLabel}</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderAdminInquiries() {
+      const box = document.getElementById('admInqList');
+      if (!box) return;
+      const list = (SHOP.admin && SHOP.admin.inquiries) || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="adm-empty">아직 문의가 없습니다.<br/>손님이 쇼룸에서 문의를 남기면 여기에 바로 뜹니다.</div>';
+        return;
+      }
+      box.innerHTML = list.map(q => {
+        const delKey = 'inq:' + q.id;
+        const delLabel = SHOP.confirm[delKey] ? '정말 삭제?' : '🗑 삭제';
+        const tel = (q.phone || '').replace(/\D/g, '');
+        const open = !!SHOP.adminOpen[q.id];
+        const hasReply = !!(q.reply_text || '').trim();
+        const replyBlock = hasReply
+          ? '<div class="ad-reply"><div class="lbl">🏍️ 사장님 답글' + (q.replied_at ? '<span class="when">' + escHtml(q.replied_at) + '</span>' : '') + '</div><div class="txt">' + escHtml(q.reply_text) + '</div></div>'
+          : '';
+        const editor = open
+          ? '<textarea class="ad-reply-area" id="adReplyInput' + q.id + '" maxlength="400" placeholder="예) 내일 오후 2시 시승 예약 잡아 드렸습니다!">' + escHtml(q.reply_text || '') + '</textarea>' +
+            '<div class="ad-btns"><button class="ad-btn on" type="button" onclick="adminSaveReply(' + q.id + ')">답글 저장</button>' +
+            '<button class="ad-btn" type="button" onclick="adminToggleReply(' + q.id + ')">닫기</button></div>'
+          : '';
+        return `
+        <div class="ad-row">
+          <div class="ad-row-top">
+            <span class="ad-row-name">${escHtml(q.writer || '방문자')}</span>
+            ${q.is_secret ? '<span class="ad-pill secret">🔒 비밀글</span>' : '<span class="ad-pill st0">🌐 공개글</span>'}
+            <span class="ad-row-meta" style="margin:0 0 0 auto;">${escHtml(q.created_at || '')}</span>
+          </div>
+          <div class="ad-row-meta">${escHtml(q.bike_title || '매물 전체 문의')}</div>
+          <div class="ad-inq-body">${escHtml(q.content || '')}</div>
+          ${tel ? '<a class="ad-inq-phone" href="tel:' + tel + '">📞 ' + escHtml(q.phone) + '</a>' : ''}
+          ${replyBlock}
+          ${editor}
+          <div class="ad-btns">
+            <button class="ad-btn on" type="button" onclick="adminToggleReply(${q.id})">${hasReply ? '✍️ 답글 수정' : '✍️ 사장님 답글'}</button>
+            <button class="ad-btn danger${SHOP.confirm[delKey] ? ' on' : ''}" type="button" onclick="adminDeleteInquiry(${q.id})">${delLabel}</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.adminToggleReply = function (id) {
+      SHOP.adminOpen[id] = !SHOP.adminOpen[id];
+      renderAdminInquiries();
+      if (SHOP.adminOpen[id]) {
+        const el = document.getElementById('adReplyInput' + id);
+        if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+      }
+    };
+
+    window.adminSaveReply = async function (id) {
+      const el = document.getElementById('adReplyInput' + id);
+      const text = el ? el.value.trim() : '';
+      if (text.length < 2) { shopToast('답글을 두 글자 이상 적어 주세요.', true); return; }
+      try {
+        await adminPost('api/shop/admin/inquiries/' + id + '/reply', 'POST', { reply_text: text });
+        shopToast('🏍️ 사장님 답글을 저장했습니다.');
+        SHOP.adminOpen[id] = false;
+        await adminLoad();
+        await refreshShop();
+      } catch (e) { shopToast(e.message, true); }
+    };
+
+    async function adminPost(path, method, body) {
+      const res = await fetch(path, {
+        method: method || 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Shop-Pin': SHOP.pin },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) { adminLogout(); throw new Error(data.error || '다시 PIN을 넣어 주세요.'); }
+      if (!res.ok) throw new Error(data.error || '처리하지 못했어요.');
+      return data;
+    }
+
+    window.adminSetStatus = async function (id, status) {
+      try {
+        await adminPost('api/shop/admin/bikes/' + id + '/status', 'POST', { status: status });
+        shopToast('상태를 「' + status + '」로 바꿨습니다.');
+        await adminLoad();
+        await refreshShop();
+      } catch (e) { shopToast(e.message, true); }
+    };
+
+    window.adminBump = async function (id) {
+      try {
+        await adminPost('api/shop/admin/bikes/' + id + '/bump', 'POST', {});
+        shopToast('⬆️ 맨 위로 끌어올렸습니다.');
+        await adminLoad();
+        await refreshShop();
+      } catch (e) { shopToast(e.message, true); }
+    };
+
+    window.adminDeleteBike = async function (id) {
+      if (!confirmTap('bike:' + id)) { renderAdminBikes(); return; }
+      try {
+        await adminPost('api/shop/admin/bikes/' + id, 'DELETE');
+        shopToast('매물을 삭제했습니다.');
+        await adminLoad();
+        await refreshShop();
+      } catch (e) { shopToast(e.message, true); }
+    };
+
+    window.adminDeleteInquiry = async function (id) {
+      if (!confirmTap('inq:' + id)) { renderAdminInquiries(); return; }
+      try {
+        await adminPost('api/shop/admin/inquiries/' + id, 'DELETE');
+        shopToast('문의를 삭제했습니다.');
+        await adminLoad();
+        await refreshShop();
+      } catch (e) { shopToast(e.message, true); }
+    };
+
+    // ── 매물 등록 ──
+    function selectChip(containerId, value) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.querySelectorAll('.f-chip').forEach(c => c.classList.toggle('on', c.dataset.v === value));
+    }
+
+    window.pickSaleType = function (v) { SHOP.form.sale_type = v; selectChip('fSaleType', v); };
+    window.pickBrand = function (v) { SHOP.form.brand = v; selectChip('fBrand', v); };
+    window.pickDoc = function (v) { SHOP.form.doc_status = v; selectChip('fDoc', v); };
+    window.pickNewStatus = function (v) { SHOP.form.status = v; selectChip('fStatus', v); };
+
+    // 사진 한 장을 목표 크기(약 40KB) 아래로 줄인다
+    function compressPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let best = '';
+            [640, 560, 480, 400].forEach(max => {
+              const scale = Math.min(1, max / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+              const w = Math.max(1, Math.round((img.naturalWidth || max) * scale));
+              const h = Math.max(1, Math.round((img.naturalHeight || max) * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              let q = 0.80;
+              let data = canvas.toDataURL('image/jpeg', q);
+              while (data.length > 42000 && q > 0.42) {
+                q -= 0.08;
+                data = canvas.toDataURL('image/jpeg', q);
+              }
+              if (!best || data.length < best.length) best = data;
+              if (best.length <= 42000) return;
+            });
+            URL.revokeObjectURL(url);
+            resolve(best);
+          } catch (e) {
+            URL.revokeObjectURL(url);
+            reject(e);
+          }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했어요.')); };
+        img.src = url;
+      });
+    }
+
+    function renderFormPhotos() {
+      const box = document.getElementById('fPhotos');
+      if (!box) return;
+      const shots = SHOP.form.photos;
+      if (!shots.length) {
+        box.innerHTML = '<div class="f-thumb empty-ph">사진<br/>없음</div>';
+        return;
+      }
+      box.innerHTML = shots.map((d, i) =>
+        '<div class="f-thumb"><img src="' + d + '" alt="사진 ' + (i + 1) + '" />' +
+        '<button class="rmv" type="button" onclick="removeFormPhoto(' + i + ')" aria-label="사진 빼기">✕</button></div>'
+      ).join('') + (shots.length < 4 ? '<div class="f-thumb empty-ph">+ ' + (4 - shots.length) + '<br/>장</div>' : '');
+    }
+
+    window.removeFormPhoto = function (i) {
+      SHOP.form.photos.splice(i, 1);
+      renderFormPhotos();
+      const nameEl = document.getElementById('fFileName');
+      if (nameEl) nameEl.textContent = SHOP.form.photos.length ? SHOP.form.photos.length + '장 선택됨 (최대 4장)' : '여러 장 고르면 장마다 자동으로 줄여서 저장합니다 (최대 4장)';
+    };
+
+    window.onPhotoPick = async function (ev) {
+      const files = Array.prototype.slice.call(ev.target.files || []);
+      if (!files.length) return;
+      const nameEl = document.getElementById('fFileName');
+      let room = 4 - SHOP.form.photos.length;
+      if (room <= 0) {
+        nameEl.textContent = '사진은 최대 4장까지 올릴 수 있어요. 한 장을 빼고 다시 골라 주세요.';
+        ev.target.value = '';
+        return;
+      }
+      const picked = files.slice(0, room);
+      nameEl.textContent = picked.length + '장 줄이는 중…';
+      for (let i = 0; i < picked.length; i++) {
+        try {
+          const data = await compressPhoto(picked[i]);
+          SHOP.form.photos.push(data);
+        } catch (e) {}
+      }
+      ev.target.value = '';
+      renderFormPhotos();
+      const total = SHOP.form.photos.reduce((s, d) => s + Math.round(d.length * 0.75 / 1024), 0);
+      nameEl.textContent = SHOP.form.photos.length + '장 선택됨 · 합계 약 ' + total + 'KB (자동 압축 완료)';
+    };
+
+    window.adminSaveBike = async function () {
+      const errEl = document.getElementById('fErr');
+      const btn = document.getElementById('fSave');
+      const fail = msg => { errEl.textContent = msg; errEl.className = 'f-err on'; };
+      errEl.className = 'f-err';
+      const model = (document.getElementById('fModel').value || '').trim();
+      const year = Number(document.getElementById('fYear').value || 0);
+      const cc = Number(document.getElementById('fCc').value || 0);
+      const mileage = document.getElementById('fMileage').value === '' ? NaN : Number(document.getElementById('fMileage').value);
+      const price = Number(document.getElementById('fPrice').value || 0);
+      const memo = (document.getElementById('fMemo').value || '').trim();
+      if (!SHOP.form.brand) return fail('브랜드를 골라 주세요.');
+      if (!model) return fail('모델명을 적어 주세요.');
+      if (!(year >= 1980 && year <= 2035)) return fail('연식을 4자리로 적어 주세요 (예: 2023).');
+      if (!(cc >= 1)) return fail('배기량(cc)을 적어 주세요.');
+      if (isNaN(mileage) || mileage < 0) return fail('주행거리(km)를 적어 주세요.');
+      if (!(price >= 1)) return fail('판매가격을 만원 단위로 적어 주세요.');
+
+      const photos = SHOP.form.photos;
+      const photoField = photos.length > 1 ? JSON.stringify(photos) : (photos[0] || '');
+
+      btn.disabled = true;
+      btn.textContent = '올리는 중…';
+      try {
+        await adminPost('api/shop/admin/bikes', 'POST', {
+          sale_type: SHOP.form.sale_type,
+          brand: SHOP.form.brand,
+          model: model,
+          year: year,
+          cc: cc,
+          mileage: mileage,
+          price: price,
+          doc_status: SHOP.form.doc_status,
+          status: SHOP.form.status,
+          photo_data: photoField,
+          memo: memo
+        });
+        shopToast('🏍️ 매물을 올렸습니다. 쇼룸에 바로 보입니다.');
+        document.getElementById('fModel').value = '';
+        document.getElementById('fYear').value = '';
+        document.getElementById('fCc').value = '';
+        document.getElementById('fMileage').value = '';
+        document.getElementById('fPrice').value = '';
+        document.getElementById('fMemo').value = '';
+        document.getElementById('fPhoto').value = '';
+        SHOP.form.photos = [];
+        renderFormPhotos();
+        document.getElementById('fFileName').textContent = '여러 장 고르면 장마다 자동으로 줄여서 저장합니다 (최대 4장)';
+        await adminLoad();
+        await refreshShop();
+        adminTab('manage');
+      } catch (e) {
+        fail(e.message || '매물을 올리지 못했어요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '매물 올리기';
+      }
+    };
+
+    window.adminChangePin = async function () {
+      const errEl = document.getElementById('pinChangeErr');
+      const a = (document.getElementById('pinNew').value || '').trim();
+      const b = (document.getElementById('pinNew2').value || '').trim();
+      const fail = msg => { errEl.textContent = msg; errEl.className = 'f-err on'; };
+      errEl.className = 'f-err';
+      if (!/^\d{4,8}$/.test(a)) return fail('새 PIN은 숫자 4~8자리로 정해 주세요.');
+      if (a !== b) return fail('새 PIN을 두 번 똑같이 넣어 주세요.');
+      try {
+        await adminPost('api/shop/admin/pin', 'POST', { new_pin: a });
+        SHOP.pin = a;
+        try { sessionStorage.setItem('shopAdminPin', a); } catch (e) {}
+        document.getElementById('pinNew').value = '';
+        document.getElementById('pinNew2').value = '';
+        shopToast('비밀번호를 바꿨습니다. 다음부터 새 PIN으로 들어오세요.');
+        await adminLoad();
+      } catch (e) { fail(e.message || '비밀번호를 바꾸지 못했어요.'); }
+    };
+
+    function shopBoot() {
+      const d = window.initialData;
+      applyShopState(d && d.shop && Array.isArray(d.shop.bikes) ? d.shop : null);
+      renderFormPhotos();
+      try {
+        const saved = sessionStorage.getItem('shopAdminPin');
+        if (saved) SHOP.pin = saved;
+      } catch (e) {}
+    }
+    shopBoot();
 
     window.toggleG = function (n) {
       document.getElementById('g' + n).classList.toggle('open');
     };
+
+    // ══════════════════════════════════════════════════════════════
+    //  90바이크 시네마 인트로 · 엔딩
+    //  모의 정산 [확인] → 인트로 영상 → 간판 엔딩 컷 + 3가지 선택지
+    // ══════════════════════════════════════════════════════════════
+    const cinemaEl = document.getElementById('cinema');
+    const cinemaVideo = document.getElementById('cinemaVideo');
+    const cinemaSkip = document.getElementById('cinemaSkip');
+    const cinemaEnd = document.getElementById('cinemaEnd');
+    const ceNote = document.getElementById('ceNote');
+    let cinemaDone = false;
+    let cinemaFallback = null;
+
+    // 인트로 영상은 번들 파일 제약(.mp4 미허용) 때문에 data URL로 실려 온다 → intro-90bike.data.js
+    let cinemaBlobTried = false;
+    function cinemaFallbackToBlob() {
+      const data = window.INTRO_90BIKE_VIDEO || '';
+      const i = data.indexOf('base64,');
+      if (i < 0) return false;
+      try {
+        const bin = atob(data.slice(i + 7));
+        const bytes = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+        cinemaVideo.src = url;
+        cinemaVideo.load();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    if (cinemaVideo && window.INTRO_90BIKE_VIDEO) {
+      cinemaVideo.src = window.INTRO_90BIKE_VIDEO;
+      try { cinemaVideo.load(); } catch (e) {}
+    }
+
+    window.startIntroFilm = function () {
+      if (!cinemaEl || !cinemaVideo) return;
+      cinemaDone = false;
+      try { stopAllSfx(); } catch (e) {}
+      cinemaEnd.classList.remove('show');
+      cinemaEnd.classList.remove('note-open');
+      if (ceNote) ceNote.classList.remove('show');
+      cinemaSkip.classList.remove('hidden');
+      cinemaEl.classList.add('on');
+      cinemaEl.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      try { cinemaVideo.currentTime = 0; } catch (e) {}
+      let started = false;
+      try {
+        const p = cinemaVideo.play();
+        if (p && p.then) {
+          p.then(() => { started = true; }).catch(() => { cinemaFinish(); });
+        } else {
+          started = true;
+        }
+      } catch (e) {
+        cinemaFinish();
+      }
+      if (cinemaFallback) clearTimeout(cinemaFallback);
+      // 재생이 시작되지 않는 기기에서도 엔딩 화면으로는 넘어가게
+      cinemaFallback = setTimeout(() => {
+        cinemaFallback = null;
+        if (!started && !(cinemaVideo.currentTime > 0)) cinemaFinish();
+      }, 2500);
+    };
+
+    function cinemaFinish() {
+      if (!cinemaEl || !cinemaEl.classList.contains('on')) return;
+      if (cinemaDone) return;
+      cinemaDone = true;
+      if (cinemaFallback) { clearTimeout(cinemaFallback); cinemaFallback = null; }
+      try { cinemaVideo.pause(); } catch (e) {}
+      cinemaSkip.classList.add('hidden');
+      cinemaEnd.classList.add('show');
+      window.shopPreview = true;
+      try { showShopCardIfNeeded(); } catch (e) {}
+    }
+
+    window.skipIntroFilm = function () {
+      if (!cinemaEl || !cinemaEl.classList.contains('on')) return;
+      cinemaFinish();
+    };
+
+    window.closeCinema = function () {
+      if (!cinemaEl) return;
+      cinemaEl.classList.remove('on');
+      cinemaEl.setAttribute('aria-hidden', 'true');
+      cinemaEnd.classList.remove('show');
+      cinemaEnd.classList.remove('note-open');
+      if (ceNote) ceNote.classList.remove('show');
+      try { cinemaVideo.pause(); cinemaVideo.currentTime = 0; } catch (e) {}
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      cinemaDone = false;
+    };
+
+    window.cinemaRestart = function () {
+      closeCinema();
+      window.shopPreview = false;
+      try { showShopCardIfNeeded(); } catch (e) {}
+      resetGame();
+      try {
+        const st = document.querySelector('.stage');
+        if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {}
+    };
+
+    window.cinemaExpansion = function () {
+      if (!ceNote) return;
+      const on = !ceNote.classList.contains('show');
+      ceNote.classList.toggle('show', on);
+      if (cinemaEnd) cinemaEnd.classList.toggle('note-open', on);
+      if (on) {
+        setTimeout(() => {
+          try { cinemaEnd.scrollTo({ top: cinemaEnd.scrollHeight, behavior: 'smooth' }); } catch (e) {}
+        }, 70);
+      } else {
+        try { cinemaEnd.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+      }
+      try { playTone(587, 784); } catch (e) {}
+    };
+
+    window.cinemaShowroom = function () {
+      closeCinema();
+      try { playTone(659, 987); } catch (e) {}
+      setTimeout(() => { try { openShopRoom(); } catch (e) {} }, 90);
+    };
+
+    if (cinemaVideo) {
+      cinemaVideo.addEventListener('ended', cinemaFinish);
+      cinemaVideo.addEventListener('error', function () {
+        // data URL을 막는 기기에서는 blob URL로 한 번 더 시도한다
+        if (!cinemaBlobTried && cinemaFallbackToBlob()) {
+          cinemaBlobTried = true;
+          return;
+        }
+        cinemaFinish();
+      });
+    }
   </script>
 </body>
 </html>
