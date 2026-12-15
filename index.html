@@ -4874,13 +4874,12 @@
         phoneScreen.innerHTML = `
           <div class="p-done">
             <div class="p-done-head"><span class="p-done-title">🎉 모의 배달 체험 완료!</span><span class="p-done-amount">가상 정산 <b>+4,200원</b></span></div>
-            <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</span></div>
+            <div class="p-sub" style="color:#f8fafc; font-weight:700;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</div>
             <button class="p-btn p-btn-confirm" style="padding:12px; font-size:16px; margin-top:2px;" type="button" onclick="startIntroFilm()">확인</button>
             <div class="p-hint">확인을 누르면 90바이크 시네마 인트로가 재생됩니다</div>
-            <button class="p-btn ghost" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
-            <div class="p-hint">위 내용을 다 읽으신 뒤 누르시면 게시판으로 내려갑니다.</div>
             <button class="p-btn amber" type="button" onclick="beginFreshRun()">다시 한 번 고? 🚀</button>
-            <div class="p-hint">누르면 첫 체험 화면(스마트폰)부터 바로 다시 시작합니다.</div>
+            <button class="p-btn ghost" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
+            <div class="p-hint">누르면 게시판으로 내려갑니다.</div>
           </div>
         `;
         showShopCardIfNeeded();
