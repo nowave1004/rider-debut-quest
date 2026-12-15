@@ -1159,18 +1159,43 @@
     .p-btn.mint { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
     .p-btn.ok { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
     .p-btn:disabled { opacity: 0.6; cursor: default; border-color: transparent; }
-    /* 보조 버튼: 메인 민트 버튼과 구분되는 차분한 테두리형 */
-    .p-btn.ghost {
-      background: rgba(255,255,255,0.05);
-      border: 1.5px solid rgba(203,213,225,0.42);
-      color: #dbe3ef;
-      font-size: 14px;
-      padding: 11px;
-      animation: none;
-      box-shadow: none;
+    /* 보조 버튼: 따뜻한 앰버/골드 포인트 — 메인 민트 다음으로 시선이 꽂히는 2순위 */
+    .p-btn.amber {
+      position: relative;
+      background: linear-gradient(135deg, rgba(255, 216, 138, 0.24) 0%, rgba(245, 158, 11, 0.13) 52%, rgba(251, 191, 36, 0.22) 100%);
+      border: 1.6px solid rgba(251, 191, 36, 0.82);
+      color: #ffeccb;
+      font-size: 14.5px;
+      padding: 12px;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 6px rgba(120, 63, 4, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.2), 0 6px 16px rgba(245, 158, 11, 0.16);
+      transition: transform 0.16s ease, background 0.22s ease, border-color 0.22s ease,
+                  box-shadow 0.22s ease, color 0.22s ease;
+      animation: amberBreathe 2.8s ease-in-out infinite;
     }
-    .p-btn.ghost:not(:disabled) { animation: none; }
-    .p-btn.ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(203,213,225,0.7); }
+    @keyframes amberBreathe {
+      0%, 100% {
+        box-shadow: inset 0 1px 0 rgba(255,235,190,0.18), 0 0 0 0 rgba(251,191,36,0.30),
+                    0 6px 16px rgba(245,158,11,0.14);
+      }
+      50% {
+        box-shadow: inset 0 1px 0 rgba(255,235,190,0.30), 0 0 0 5px rgba(251,191,36,0),
+                    0 8px 22px rgba(245,158,11,0.28);
+      }
+    }
+    .p-btn.amber:not(:disabled) { animation: amberBreathe 2.8s ease-in-out infinite; }
+    .p-btn.amber:hover {
+      background: linear-gradient(135deg, rgba(255, 226, 160, 0.34) 0%, rgba(245, 158, 11, 0.22) 52%, rgba(251, 191, 36, 0.30) 100%);
+      border-color: #fbbf24;
+      color: #fff8ea;
+      transform: translateY(-1px) scale(1.012);
+      box-shadow: inset 0 1px 0 rgba(255,245,215,0.34), 0 10px 26px rgba(245, 158, 11, 0.34);
+    }
+    .p-btn.amber:active { transform: scale(0.985); }
+    @media (prefers-reduced-motion: reduce) {
+      .p-btn.amber, .p-btn.amber:not(:disabled) { animation: none; }
+    }
     /* 배달 완료 축하 화면: 한 줄 제목 + 금액 칩 + 하단 여백 */
     .p-done { padding-bottom: 12px; }
     .p-done-head {
@@ -1207,7 +1232,109 @@
       font-size: 12.5px;
       color: #ffffff;
     }
-    .p-done .p-btn.ghost { margin-top: 8px; }
+    .p-done .p-btn.amber { margin-top: 8px; }
+
+    /* ── 호야네 폰가게 광고 오버레이 (완료 → 재체험 전환) ── */
+    .ad-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at 50% 38%, rgba(12, 26, 52, 0.92), rgba(2, 5, 12, 0.97) 62%);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    .ad-overlay.show { opacity: 1; visibility: visible; }
+    body.ad-open { overflow: hidden; }
+    .ad-shell {
+      position: relative;
+      width: min(92vw, 430px, 92vh * 9 / 16);
+      max-height: 92vh;
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      border: 3px solid #47516b;
+      background: #000;
+      overflow: hidden;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.07) inset;
+      transform: scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ad-overlay.show .ad-shell { transform: scale(1); }
+    .ad-shell video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .ad-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #dbe3ef;
+    }
+    .ad-skip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(6, 10, 20, 0.62);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      opacity: 0.92;
+      transition: background 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
+    }
+    .ad-skip:hover { background: rgba(6, 10, 20, 0.85); opacity: 1; transform: scale(1.03); }
+    .ad-sound {
+      position: absolute;
+      bottom: 18px;
+      right: 12px;
+      z-index: 2;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      background: rgba(6, 10, 20, 0.66);
+      color: #ffe6b5;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .ad-sound:hover { background: rgba(30, 20, 4, 0.85); border-color: #fbbf24; }
+    .ad-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .ad-bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      transition: width 0.15s linear;
+    }
 
     /* Gate & Guide */
     .gate-card {
@@ -1766,6 +1893,20 @@
         <div class="phone-homebar"></div>
       </div>
     </section>
+
+    <!-- 호야네 폰가게 6.6초 광고 — 완료 화면 '다시 한 번 고?' 를 누르면 재생되고, 끝나거나 SKIP 이면 타이틀로 -->
+    <div class="ad-overlay" id="adOverlay" role="dialog" aria-modal="true" aria-label="호야네 폰가게 광고">
+      <div class="ad-shell">
+        <video id="adVideo" playsinline webkit-playsinline muted preload="none"
+               disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate">
+          <source src="assets/hoyane-ad.mp4" type="video/mp4" />
+        </video>
+        <span class="ad-badge">AD · 호야네 폰가게</span>
+        <button class="ad-skip" id="adSkip" type="button" onclick="closeAdToTitle(true)">SKIP ›</button>
+        <button class="ad-sound" id="adSound" type="button" onclick="toggleAdSound()">🔇 소리 켜기</button>
+        <div class="ad-bar"><span id="adBarFill"></span></div>
+      </div>
+    </div>
 
     <section class="board-section" id="boardSection">
       <div class="board-head">
@@ -2824,9 +2965,15 @@
             <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</span></div>
             <button class="p-btn" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
             <div class="p-hint">위 내용을 다 읽으신 뒤 누르시면 게시판으로 내려갑니다.</div>
-            <button class="p-btn ghost" type="button" onclick="resetGame()">다시 한 번 체험하기</button>
+            <button class="p-btn amber" type="button" onclick="playHoyaneAd()">다시 한 번 고? 🚀</button>
           </div>
         `;
+        // '다시 한 번 고?' → 광고가 끊김 없이 바로 뜨도록 미리 받아 둔다
+        const adV = document.getElementById('adVideo');
+        if (adV) {
+          adV.preload = 'auto';
+          try { adV.load(); } catch (e) {}
+        }
         // 예전에는 0.65초 뒤 자동으로 게시판까지 내려가 축하 문구를 읽을 틈이 없었다.
         // 이제는 사용자가 버튼을 눌렀을 때만 이동한다.
         const bs = document.getElementById('boardSection');
@@ -3133,6 +3280,79 @@
       step = 'title';
       renderPhone();
     };
+
+    // ══════════════════════════════════════════════════════════════
+    //  완료 화면 '다시 한 번 고?' → 호야네 폰가게 6.6초 광고 → 타이틀
+    //  · 무한 루프 없음(1회 재생), playsInline 으로 모바일 인라인 재생
+    //  · 자동재생 정책 대응: 음소거로 시작 + '소리 켜기' 토글
+    // ══════════════════════════════════════════════════════════════
+    var adOpen = false;
+    var adClosed = false;
+    function adEls() {
+      return {
+        ov: document.getElementById('adOverlay'),
+        v: document.getElementById('adVideo'),
+        snd: document.getElementById('adSound'),
+        bar: document.getElementById('adBarFill')
+      };
+    }
+    function adUi() {
+      var e = adEls();
+      if (e.snd && e.v) e.snd.textContent = e.v.muted ? '🔇 소리 켜기' : '🔊 소리 끄기';
+    }
+    window.toggleAdSound = function () {
+      var e = adEls();
+      if (!e.v) return;
+      e.v.muted = !e.v.muted;
+      if (!e.v.muted) {
+        var p = e.v.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      adUi();
+    };
+    window.playHoyaneAd = function () {
+      var e = adEls();
+      if (!e.ov || !e.v) { resetGame(); return; }
+      stopAllSfx();
+      adOpen = true;
+      adClosed = false;
+      e.v.muted = true;            // 자동재생 정책: 음소거 시작
+      e.v.loop = false;            // 무한 루프 금지
+      try { e.v.currentTime = 0; } catch (err) {}
+      if (e.bar) e.bar.style.width = '0%';
+      e.ov.classList.add('show');
+      document.body.classList.add('ad-open');
+      adUi();
+      var p = e.v.play();
+      if (p && p.catch) p.catch(function () {});
+    };
+    window.closeAdToTitle = function () {
+      var e = adEls();
+      if (!adOpen || adClosed) return;   // ended + SKIP 중복 실행 방지
+      adClosed = true;
+      adOpen = false;
+      if (e.v) {
+        try { e.v.pause(); } catch (err) {}
+        try { e.v.currentTime = 0; } catch (err) {}
+      }
+      if (e.ov) e.ov.classList.remove('show');
+      document.body.classList.remove('ad-open');
+      resetGame();                       // → step = 'title'
+    };
+    (function bindAd() {
+      var e = adEls();
+      if (!e.v) return;
+      e.v.addEventListener('ended', function () { closeAdToTitle(); });
+      e.v.addEventListener('error', function () { closeAdToTitle(); }); // 코덱·로드 실패해도 막히지 않게
+      e.v.addEventListener('timeupdate', function () {
+        if (!e.bar || !e.v.duration) return;
+        e.bar.style.width = Math.min(100, (e.v.currentTime / e.v.duration) * 100) + '%';
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && adOpen) closeAdToTitle();
+      });
+      adUi();
+    })();
 
     let boardTag = '응원';
     window.pickBoardTag = function (t, btn) {
