@@ -1149,6 +1149,52 @@
     .p-btn.mint { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
     .p-btn.ok { background: linear-gradient(135deg, #2AC1BC, #18A49F); }
     .p-btn:disabled { opacity: 0.6; cursor: default; border-color: transparent; }
+    /* 보조 버튼: 메인 민트 버튼과 구분되는 차분한 테두리형 */
+    .p-btn.ghost {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(203,213,225,0.42);
+      color: #dbe3ef;
+      font-size: 14px;
+      padding: 11px;
+      animation: none;
+      box-shadow: none;
+    }
+    .p-btn.ghost:not(:disabled) { animation: none; }
+    .p-btn.ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(203,213,225,0.7); }
+    /* 배달 완료 축하 화면: 한 줄 제목 + 금액 칩 + 하단 여백 */
+    .p-done { padding-bottom: 12px; }
+    .p-done-title {
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1.4;
+      margin-bottom: 6px;
+      color: #5eead4;
+      white-space: nowrap;
+    }
+    .p-done-amount {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 9px;
+    }
+    .p-done-amount > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(94,234,212,0.42);
+      background: rgba(42,193,188,0.14);
+      font-size: 12px;
+      font-weight: 800;
+      color: #5eead4;
+    }
+    .p-done-amount b {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #ffffff;
+    }
+    .p-done .p-btn.ghost { margin-top: 8px; }
 
     /* Gate & Guide */
     .gate-card {
@@ -2705,11 +2751,14 @@
         hudMoney.textContent = '가상 ₩ 4,200';
         hudState.textContent = '모의 배달 1건 완료!';
         phoneScreen.innerHTML = `
-          <div class="p-title"><span style="color:#5eead4;">🎉 축하합니다! (모의 배달 완료)</span><span style="color:#5eead4;">가상 +4,200원</span></div>
-          <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</span></div>
-          <button class="p-btn" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
-          <div class="p-hint">위 내용을 다 읽으신 뒤 누르시면 게시판으로 내려갑니다.</div>
-          <button class="p-btn" style="margin-top:6px;" type="button" onclick="resetGame()">다시 한 번 체험하기</button>
+          <div class="p-done">
+            <div class="p-title p-done-title"><span>🎉 모의 배달 체험 완료!</span></div>
+            <div class="p-done-amount"><span>가상 정산 <b>+4,200원</b></span></div>
+            <div class="p-sub" style="color:#f8fafc; font-weight:700;">첫 배달 모의 체험(+4,200원 가상 금액) 완료!<br/><span style="color:var(--muted); font-weight:400;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</span></div>
+            <button class="p-btn" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
+            <div class="p-hint">위 내용을 다 읽으신 뒤 누르시면 게시판으로 내려갑니다.</div>
+            <button class="p-btn ghost" type="button" onclick="resetGame()">다시 한 번 체험하기</button>
+          </div>
         `;
         // 예전에는 0.65초 뒤 자동으로 게시판까지 내려가 축하 문구를 읽을 틈이 없었다.
         // 이제는 사용자가 버튼을 눌렀을 때만 이동한다.
