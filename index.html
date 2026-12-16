@@ -866,7 +866,7 @@
       color: #64748b;
       white-space: nowrap;
     }
-    /* 둥근 사진 카드 — 남는 높이를 다 채운다 */
+    /* 둥근 사진 카드 — 남는 높이를 다 채운다. 안쪽에 4장이 가로로 이어진 트랙이 들어 있다. */
     .tn-photo {
       position: relative;
       flex: 1 1 auto;
@@ -876,8 +876,35 @@
       background: #eef2f6;
       isolation: isolate;
       touch-action: pan-y;
+      cursor: grab;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
     }
-    .tn-photo img {
+    /* 은은한 내부 하이라이트 테두리 — 사진 위에 얹히는 유리 테 */
+    .tn-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 20px;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    /* 4장이 1:1로 물려 움직이는 가로 트랙 */
+    .tn-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+    .tn-slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .tn-slide img {
       position: absolute;
       inset: 0;
       display: block;
@@ -889,9 +916,48 @@
       -webkit-user-drag: none;
       user-drag: none;
       pointer-events: none;
+      transform: scale(1);
+      transform-origin: center center;
     }
-    .tn-photo.swap img { animation: tnPhotoIn 0.34s ease both; }
-    @keyframes tnPhotoIn { from { opacity: 0.3; } to { opacity: 1; } }
+    /* 지금 보이는 사진만 아주 천천히 숨쉬듯 줌인(Ken Burns) */
+    .tn-slide.on img { animation: tnKenBurns 7s ease-in-out infinite alternate; }
+    @keyframes tnKenBurns {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+    /* 좌·우 사진 넘김 버튼 — 카드 가장자리 세로 중앙 */
+    .tn-arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 4;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(15, 23, 42, 0.26);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.8;
+      transform: translateY(-50%);
+      transition: opacity 0.18s ease, background 0.18s ease, transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .tn-arrow.prev { left: 8px; }
+    .tn-arrow.next { right: 8px; }
+    .tn-arrow:hover { opacity: 1; background: rgba(15, 23, 42, 0.42); }
+    .tn-arrow:active { opacity: 1; transform: translateY(-50%) scale(0.94); }
+    @media (pointer: coarse) { .tn-arrow { opacity: 0.72; } }
     /* 제목 + 설명 */
     .tn-copy { flex: 0 0 auto; margin: 14px 0 0; }
     .title-h1 {
@@ -3415,7 +3481,7 @@
 
       <!-- 스마트폰 터치(cover) 화면에서 4종 랜덤 대문으로 -->
       <div class="cover-back-row" id="coverBackRow">
-        <button class="cover-back-btn" type="button" onclick="backToTitle()">← 대문으로</button>
+        <button class="cover-back-btn" type="button" onclick="backToTitle()">← 처음으로</button>
       </div>
 
       <div class="speech-bubble" id="speechBubble"></div>
@@ -3430,7 +3496,9 @@
         </div>
         <!-- 둥근 사진 카드 — 좌우로 밀면 4장이 순환 전환 -->
         <div class="tn-photo" id="tnPhoto">
-          <img id="titlePhoto" src="title-1-day-team-bright.jpg" alt="배달 입문 시뮬레이터 대문 사진" draggable="false" />
+          <div class="tn-track" id="tnTrack"></div>
+          <button class="tn-arrow prev" id="tnArrowPrev" type="button" aria-label="이전 사진" onclick="onTitleArrow(event, -1)">&lt;</button>
+          <button class="tn-arrow next" id="tnArrowNext" type="button" aria-label="다음 사진" onclick="onTitleArrow(event, 1)">&gt;</button>
         </div>
         <div class="tn-copy">
           <h2 class="title-h1" id="titleH1">혼자가 아니에요, 첫 콜 타볼까요?</h2>
@@ -4495,28 +4563,34 @@
       {
         img: 'title-1-day-team.jpg',
         // 1번 단체 사진은 사진 자체 하단(약 40%)에 검정 그라데이션이 구워져 있어서, 그대로 카드에 넣으면
-        // 아래가 검게 깔린다. 그래서 밝은 인물 영역만 잘라낸 -bright 파일을 대문 카드에 쓴다.
-        photo: 'title-1-day-team-bright.jpg',
-        // 모바일처럼 세로로 긴 카드에서는 좌우가 잘리므로, 인물 두 명이 중앙에 오도록 가로 위치를 잡고
-        // PC의 납작한 카드에서는 세로로 잘리므로 얼굴이 다 보이게 위쪽에 맞춘다.
-        pos: '36% 22%',
+        // 아래가 검게 깔린다. 그래서 밝은 인물 영역만 잘라낸 뒤 화창한 톤으로 상하를 채운 -sunny 파일을 쓴다.
+        // (네 명 전원이 머리부터 상반신까지 잘리지 않게 세로 카드 비율 0.64로 맞춰 두었다)
+        photo: 'title-1-day-team-sunny.jpg',
+        // PC처럼 납작한 카드에서는 세로가 잘리므로, 네 명 얼굴이 다 보이게 위쪽에 맞춘다.
+        pos: 'center 12%',
         head: '혼자가 아니에요, 첫 콜 타볼까요?',
         desc: '낯선 첫 배달도 혼자 하는 일이 아니에요. 콜 수락부터 문 앞 전달까지 1분이면 감이 잡힙니다.'
       },
       {
         img: 'title-2-pickup-day.jpg',
-        head: '픽업 확인부터 국물 체크까지 1분 체험',
-        desc: '주문서 확인 → 배달통에 넣기 → 국물이 안 쏟히게 잡는 요령까지, 손으로 직접 해 보세요.'
+        photo: 'title-2-pickup-day.jpg',
+        pos: 'center 42%',
+        head: '주문 확인부터 첫 수입 정산까지 1분 체험',
+        desc: '가게 픽업 확인부터 전달 완료 후 첫 정산금이 쌓이는 과정까지 직접 체험해 보세요.'
       },
       {
-        img: 'title-3-dusk-call.jpg',
+        img: 'title-3-day-call.jpg',
+        photo: 'title-3-day-call.jpg',
+        pos: 'center 45%',
         head: '첫 배달 콜, 지금 받아보시겠어요?',
-        desc: '해 질 무렵 거리에서 울리는 첫 콜. 20초 안에 수락하고 어디로 달릴지 직접 골라 봅니다.'
+        desc: '맑은 낮 거리에서 울리는 첫 콜. 20초 안에 수락하고 어디로 달릴지 직접 골라 봅니다.'
       },
       {
-        img: 'title-4-rain-dual.jpg',
+        img: 'title-4-day-dual.jpg',
+        photo: 'title-4-day-dual.jpg',
+        pos: 'center 45%',
         head: '체험판 다음은? 2배차·돌발 미션 실전판',
-        desc: '비 오는 밤, 두 건을 동시에 받아 경로를 짜는 실전판을 만들고 있어요. 지금은 1건 체험으로 기본기부터.'
+        desc: '화창한 낮 대로를 달리며 두 건을 동시에 받아 경로를 짜는 실전판을 만들고 있어요. 지금은 1건 체험으로 기본기부터.'
       }
     ];
 
@@ -4533,6 +4607,7 @@
     let titleVariantIdx = TITLE_VARIANTS.indexOf(TITLE_VARIANT);
     if (titleVariantIdx < 0) titleVariantIdx = 0;
     let titleDotsBuilt = false;
+    let titleTrackBuilt = false;
 
     // 네 장 모두 미리 받아 두어 넘길 때 사진이 비지 않게 한다
     (function preloadTitleVariants() {
@@ -4563,30 +4638,81 @@
       });
     }
 
+    // ── 사진 카드 안쪽 트랙(4장) 만들기 ──
+    // 카드 폭만큼의 슬라이드 4장을 가로로 나란히 붙여 두고, 트랙 전체를 좌우로 민다.
+    function buildTitleTrack() {
+      const track = document.getElementById('tnTrack');
+      if (!track || titleTrackBuilt) return;
+      track.innerHTML = '';
+      TITLE_VARIANTS.forEach((v, i) => {
+        const slide = document.createElement('div');
+        slide.className = 'tn-slide';
+        slide.dataset.idx = String(i);
+        const img = document.createElement('img');
+        img.src = v.photo || v.img;
+        img.alt = v.head;
+        img.draggable = false;
+        img.style.objectPosition = v.pos || 'center 45%';
+        slide.appendChild(img);
+        track.appendChild(slide);
+      });
+      titleTrackBuilt = true;
+    }
+
+    // 카드 한 칸 폭 — 대문이 숨겨져 있을 때는 0이라 보일 때 다시 맞춘다
+    function titleSlideWidth() {
+      const card = document.getElementById('tnPhoto');
+      return (card && card.clientWidth) || 0;
+    }
+
+    function setTitleTrackX(px, animate) {
+      const track = document.getElementById('tnTrack');
+      if (!track) return;
+      track.style.transition = animate ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      track.style.transform = 'translate3d(' + (-px) + 'px, 0, 0)';
+    }
+
+    // i번 슬라이드 위치로 트랙을 옮기고, 그 장에만 Ken Burns 모션을 켠다
+    function titleTrackGo(i, animate) {
+      buildTitleTrack();
+      const track = document.getElementById('tnTrack');
+      setTitleTrackX(titleSlideWidth() * i, animate);
+      if (track) Array.prototype.forEach.call(track.children, (s, k) => s.classList.toggle('on', k === i));
+    }
+
+    function syncTitleTrack(animate) {
+      titleTrackGo(titleVariantIdx, !!animate);
+      // 카드가 막 자리를 잡은 프레임에는 폭이 0일 수 있어 한 번 더 맞춘다
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => titleTrackGo(titleVariantIdx, !!animate));
+      }
+    }
+    window.addEventListener('resize', () => { if (step === 'title') syncTitleTrack(false); });
+
     function applyTitleVariant(moved) {
       const v = TITLE_VARIANTS[titleVariantIdx] || TITLE_VARIANTS[0];
       const h1 = document.getElementById('titleH1');
       const desc = document.getElementById('titleDesc');
-      const card = document.getElementById('tnPhoto');
-      const photo = document.getElementById('titlePhoto');
-      const src = v.photo || v.img;
+      const track = document.getElementById('tnTrack');
       if (h1) h1.textContent = v.head;
       if (desc) desc.textContent = v.desc;
-      if (photo) {
-        if (photo.getAttribute('src') !== src) photo.setAttribute('src', src);
-        photo.alt = v.head;
-        photo.style.objectPosition = v.pos || 'center 45%';
+      titleTrackGo(titleVariantIdx, !!moved);
+      if (track) {
+        Array.prototype.forEach.call(track.children, (s, i) => {
+          const im = s.firstElementChild;
+          const sv = TITLE_VARIANTS[i];
+          if (!im || !sv) return;
+          im.alt = sv.head;
+          im.style.objectPosition = sv.pos || 'center 45%';
+        });
       }
-      if (sceneImg.getAttribute('src') !== v.img) sceneImg.src = v.img;
-      sceneImg.style.objectPosition = 'center 46%';
+      if (sceneImg && v.img) {
+        if (sceneImg.getAttribute('src') !== v.img) sceneImg.src = v.img;
+        sceneImg.style.objectPosition = 'center 46%';
+      }
       buildTitleDots();
       syncTitleDots();
       if (moved) {
-        if (card) {
-          card.classList.remove('swap');
-          void card.offsetWidth;
-          card.classList.add('swap');
-        }
         [h1, desc].forEach(el => {
           if (!el) return;
           el.classList.remove('tn-swap');
@@ -4611,40 +4737,87 @@
       selectTitleVariant(titleVariantIdx + (dir < 0 ? -1 : 1));
     };
 
-    // ── 대문 좌우 스와이프 — 사진 카드(대문 전체)를 좌우로 밀면 4장이 순환 전환 ──
-    // 단순 탭(체험 시작)과 구분하려고 일정 거리(42px) 이상 가로로 밀었을 때만 넘기고,
-    // 넘긴 직후에 따라오는 클릭은 잠시 무시한다. 버튼에서 시작한 포인터는 건드리지 않는다.
+    // ── 사진 카드 1:1 물림 스와이프 (네이버 스타일) ──
+    // 손가락이 움직인 거리(dx)만큼 트랙 전체가 그대로 따라 움직여, 지금 사진이 밀리고
+    // 다음·이전 사진이 같이 물려서 들어온다. 양 끝에서는 고무줄처럼 저항을 준다.
+    // 45px 이상 밀거나 빠르게 튕기면(플릭) 다음·이전 슬라이드로 스냅하고,
+    // 단순 탭(체험 시작)과 구분하려고 민 직후의 클릭은 잠깐 무시한다. 버튼은 건드리지 않는다.
     let titleClickSuppressUntil = 0;
-    (function bindTitleSwipe() {
-      const surface = document.getElementById('titleOverlay');
-      if (!surface) return;
-      const MIN_DX = 42;
-      const MAX_MS = 1200;
-      let tracking = false, sx = 0, sy = 0, st = 0, pid = null;
-      const stop = () => { tracking = false; pid = null; };
-      surface.addEventListener('pointerdown', ev => {
-        if (ev.target && ev.target.closest && ev.target.closest('button')) { stop(); return; }
-        if (ev.pointerType === 'mouse' && ev.button !== 0) { stop(); return; }
-        tracking = true;
+    (function bindTitleDrag() {
+      const card = document.getElementById('tnPhoto');
+      if (!card) return;
+      const MIN_DX = 45;
+      const FLICK_MIN = 16;
+      const FLICK_V = 0.42; // px/ms
+      let active = false, pid = null, sx = 0, sy = 0, dx = 0;
+      let lastX = 0, lastT = 0, vel = 0, axis = null;
+
+      function beginDrag(ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('button')) return;
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        buildTitleTrack();
+        active = true;
         pid = ev.pointerId;
-        sx = ev.clientX;
-        sy = ev.clientY;
-        st = Date.now();
-      }, { passive: true });
-      surface.addEventListener('pointerup', ev => {
-        if (!tracking || ev.pointerId !== pid) { stop(); return; }
-        const dx = ev.clientX - sx;
-        const dy = ev.clientY - sy;
-        const dt = Date.now() - st;
-        stop();
-        if (dt > MAX_MS) return;
-        if (Math.abs(dx) < MIN_DX) return;
-        if (Math.abs(dx) < Math.abs(dy) * 1.2) return;
-        titleClickSuppressUntil = Date.now() + 500;
-        window.cycleTitleVariant(dx < 0 ? 1 : -1); // 왼쪽으로 밀면 다음 사진
-      });
-      surface.addEventListener('pointercancel', stop);
+        sx = ev.clientX; sy = ev.clientY; dx = 0; axis = null;
+        lastX = ev.clientX; lastT = Date.now(); vel = 0;
+        try { card.setPointerCapture(ev.pointerId); } catch (e) {}
+        setTitleTrackX(titleSlideWidth() * titleVariantIdx, false);
+      }
+
+      function moveDrag(ev) {
+        if (!active || ev.pointerId !== pid) return;
+        const mdx = ev.clientX - sx;
+        const mdy = ev.clientY - sy;
+        if (!axis) {
+          if (Math.abs(mdx) < 5 && Math.abs(mdy) < 5) return;
+          axis = Math.abs(mdx) > Math.abs(mdy) ? 'x' : 'y';
+        }
+        if (axis === 'y') return; // 세로로 문지르는 건 화면 스크롤에 맡긴다
+        const now = Date.now();
+        if (now > lastT) vel = (ev.clientX - lastX) / (now - lastT);
+        lastX = ev.clientX; lastT = now;
+        dx = mdx;
+        // 양 끝에서는 고무줄 저항
+        let d = dx;
+        if ((titleVariantIdx === 0 && d > 0) || (titleVariantIdx === TITLE_VARIANTS.length - 1 && d < 0)) d *= 0.34;
+        setTitleTrackX(titleSlideWidth() * titleVariantIdx - d, false);
+        if (ev.cancelable) ev.preventDefault();
+      }
+
+      function endDrag(ev) {
+        if (!active) return;
+        if (ev && ev.pointerId !== pid) return;
+        active = false;
+        // 세로 스크롤로 취소된 경우에는 넘기지 않고 제자리로
+        if (ev && ev.type === 'pointercancel') {
+          setTitleTrackX(titleSlideWidth() * titleVariantIdx, true);
+          return;
+        }
+        const flick = Math.abs(vel) > FLICK_V && Math.abs(dx) > FLICK_MIN;
+        let dir = 0;
+        if (Math.abs(dx) >= MIN_DX || flick) dir = dx < 0 ? 1 : -1;
+        // 민 직후에 따라오는 탭이 체험 시작으로 번지지 않게 잠시 막는다
+        if (Math.abs(dx) > 5) titleClickSuppressUntil = Date.now() + 520;
+        if (!dir) { setTitleTrackX(titleSlideWidth() * titleVariantIdx, true); return; }
+        window.cycleTitleVariant(dir); // 왼쪽으로 밀면 다음 사진
+      }
+
+      card.addEventListener('pointerdown', beginDrag);
+      card.addEventListener('pointermove', moveDrag);
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+      card.addEventListener('lostpointercapture', endDrag);
     })();
+
+    // 카드 좌·우 화살표 — 체험 시작 탭과 겹치지 않게 stopPropagation
+    window.onTitleArrow = function (ev, dir) {
+      if (ev) {
+        if (ev.stopPropagation) ev.stopPropagation();
+        if (ev.preventDefault) ev.preventDefault();
+      }
+      titleClickSuppressUntil = Date.now() + 320;
+      window.cycleTitleVariant(dir);
+    };
 
     // 대문 빈 곳을 탭하면 체험 시작(스와이프 직후의 탭은 무시)
     window.onTitleOverlayClick = function (ev) {
@@ -4931,6 +5104,7 @@
         phoneFrame.classList.add('hidden');
         phoneFrame.classList.remove('on-hand');
         if (titleOverlay) titleOverlay.style.display = 'flex';
+        syncTitleTrack(false); // 카드가 보인 뒤에 폭을 재서 제자리에 맞춘다
         if (gtaHud) gtaHud.classList.add('title-tap'); // 대문 배지만 3연속 탭을 받는다
       } else if (step === 'cover') {
         sceneImg.style.objectPosition = '';
