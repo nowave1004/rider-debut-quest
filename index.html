@@ -3495,21 +3495,335 @@
     .bm-inline .board-input { flex: 1 1 130px; margin-bottom: 0; }
     .bm-field .bv2-btn { margin-top: 6px; }
     .bm-hint { font-size: 11px; color: var(--muted); margin: 0 0 6px; word-break: keep-all; }
+    /* ══════════════════════════════════════════════════════════════
+       2026-12-16 B안 + 연한 네이비 상단 프레임 리모델링
+       - 대문: 연민트 그라데이션(#F5FFFC → #D7F5EE) + 딥 네이비/화이트 버튼
+       - 본문·게시판 바닥: 웜 스톤 #F7F6F2
+       - 상단 프레임: 연한 네이비 그라데이션(#E3E8F2 → #EDF0F6) + 하단 1px #D1D9E6
+       - STEP·정산 요약 카드: 연민트 그라데이션 + #CFECE5 테두리, 강조 #0F766E
+       - 포인트: 딥 네이비 #1F2A44 / 테라 코랄 #D94E41
+       ══════════════════════════════════════════════════════════════ */
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-2: #FBF9F4;
+      --ink: #1F2A44;
+      --muted: #5A6478;
+      --line: #E5E0D5;
+      --accent: #D94E41;
+      --accent-soft: #FCF1EE;
+      --ok: #0F766E;
+      --ok-soft: #E1F8F1;
+      --shadow: 0 12px 30px rgba(31, 42, 68, 0.10);
+    }
+    body { background: #F7F6F2; color: #1F2A44; }
+    body.title-mode { background: #F5FFFC; }
+
+    /* ── ① 대문: 연민트 그라데이션 + 딥 네이비/화이트 버튼 ── */
+    .title-overlay { background: linear-gradient(180deg, #F5FFFC 0%, #D7F5EE 100%); color: #1F2A44; }
+    .tn-bar { background: rgba(31, 42, 68, 0.16); }
+    .tn-bar.on { background: #1F2A44; }
+    .tn-brand, .title-h1 { color: #1F2A44; }
+    .tn-vtag { color: #5A6478; }
+    .title-desc { color: #485A72; }
+    .tn-photo { background: #E6FAF5; box-shadow: 0 14px 30px rgba(31, 42, 68, 0.14), 0 2px 8px rgba(31, 42, 68, 0.06); }
+    .tn-btn.ghost { background: #FFFFFF; border: 1.5px solid #CBD5E1; color: #1F2A44; }
+    .tn-btn.primary { background: #1F2A44; border: 1.5px solid #1F2A44; color: #FFFFFF; }
+    .tn-testlink { color: #6B7C8C; }
+
+    /* ── ②~④ 상단 프레임: 연한 네이비 그라데이션 + 1px 하단선 ── */
+    .intro-banner {
+      background: transparent;
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      margin: 0 0 10px;
+      box-shadow: 0 8px 22px rgba(31, 42, 68, 0.08);
+      overflow: hidden;
+    }
+    .tf-navy {
+      background: linear-gradient(180deg, #E3E8F2 0%, #EDF0F6 100%);
+      border-bottom: 1px solid #D1D9E6;
+      padding: 10px 14px 11px;
+    }
+    .tf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tf-back {
+      border: 0; background: transparent; padding: 4px 2px; margin: 0;
+      color: #1F2A44; font-family: inherit; font-size: 13px; font-weight: 800;
+      letter-spacing: -0.2px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .tf-back:active { opacity: 0.6; }
+    .tf-step {
+      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-size: 17px; font-weight: 400; line-height: 1; letter-spacing: 0.4px;
+      color: #D94E41; white-space: nowrap;
+    }
+    .roadmap { display: flex; gap: 6px; margin-top: 9px; align-items: flex-start; }
+    .roadmap .rm {
+      display: block; flex: 1 1 0; min-width: 0;
+      background: transparent; border: 0; border-radius: 0; padding: 0;
+      text-align: left; font-size: 10px; line-height: 1.25; color: #7B8799;
+    }
+    .rm .rm-seg { display: block; height: 4px; border-radius: 999px; background: rgba(31, 42, 68, 0.16); transition: background 0.2s ease; }
+    .rm .rm-lbl { display: block; margin-top: 4px; font-size: 9.5px; font-weight: 800; color: #7B8799; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rm.done .rm-seg, .rm.on .rm-seg { background: #1F2A44; }
+    .rm.done .rm-lbl { color: #1F2A44; }
+    .rm.on .rm-lbl { color: #1F2A44; font-weight: 900; }
+    .tf-soft { padding: 9px 10px 9px; background: #F7F6F2; }
+    .now-tip {
+      display: flex; flex-direction: column; gap: 3px; align-items: stretch;
+      margin: 0; padding: 10px 12px;
+      background: linear-gradient(135deg, #F5FFFC 0%, #E1F8F1 100%);
+      border: 1px solid #CFECE5; border-radius: 13px;
+      color: #1F2A44; font-size: 12.5px; font-weight: 800; line-height: 1.4;
+      word-break: keep-all;
+    }
+    .now-eyebrow { font-size: 10.5px; font-weight: 900; color: #0F766E; letter-spacing: 0.1px; }
+    .now-line { display: flex; gap: 6px; align-items: flex-start; }
+    .now-line .emo { flex: 0 0 auto; }
+    .tf-note { margin-top: 7px; text-align: center; font-size: 9.5px; font-weight: 700; color: #8B93A3; letter-spacing: -0.1px; }
+    @media (max-width: 640px) {
+      .intro-banner { margin: 0 8px 8px; border-radius: 16px; }
+    }
+
+    /* ── 무대·HUD·스마트폰: 사진 위 HUD 글자는 밝게, 폰 안 CTA는 딥 민트 ── */
+    .stage { border-color: #D1D9E6; box-shadow: 0 14px 34px rgba(31, 42, 68, 0.14); }
+    .gta-hud { color: #F5F6FA; }
+    .phone-frame { color: #F5F6FA; }
+    .phone-frame .p-hint { color: #9aa3b2; }
+    .p-btn, .p-btn.mint, .p-btn.ok, .p-btn.p-btn-confirm {
+      background: linear-gradient(180deg, #128079 0%, #0F766E 100%);
+      border-color: #0F766E;
+      color: #FFFFFF;
+    }
+    .p-btn.mint, .p-btn.ok { background: linear-gradient(180deg, #128079 0%, #0F766E 100%); }
+    @keyframes btnPressGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.65); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(15, 118, 110, 0); transform: scale(1.02); }
+    }
+    .timer-fill { background: linear-gradient(90deg, #0F766E, #5eead4); }
+    .ride-overlay { color: #E2E8F0; }
+
+    /* ── ④ 정산 완료: 밝은 폰 + 연민트 정산 요약 카드 + 딥 네이비 카드/버튼 ── */
+    .phone-frame.done-light {
+      background: #FFFFFF;
+      border: 3px solid #D1D9E6;
+      color: #1F2A44;
+      padding: 8px 12px 6px;
+      box-shadow: 0 16px 36px rgba(31, 42, 68, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+    .phone-frame.done-light::after { background: #C7D1E0; }
+    .phone-frame.done-light .phone-notch { background: #E3E8F2; border-color: #D1D9E6; }
+    .phone-frame.done-light .phone-homebar { background: #C7D1E0; }
+    .phone-frame.done-light .back-btn { background: #F7F6F2; border: 1px solid #E5E0D5; color: #1F2A44; }
+    .phone-frame.done-light .back-row { display: none; }
+    .phone-frame.done-light .p-done { padding-bottom: 2px; }
+    .phone-frame.done-light .p-done-head {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 1px;
+      margin: 0 0 6px;
+      padding: 8px 10px 8px;
+      text-align: center;
+      background: linear-gradient(135deg, #F5FFFC 0%, #E1F8F1 100%);
+      border: 1px solid #CFECE5;
+      border-radius: 14px;
+    }
+    .phone-frame.done-light .p-done-title { color: #0F766E; font-size: 12px; font-weight: 800; white-space: normal; }
+    .phone-frame.done-light .p-done-amount {
+      display: flex; align-items: baseline; justify-content: center; gap: 5px;
+      border: 0; background: transparent; padding: 0; color: #5A6478;
+      font-size: 11px; font-weight: 800;
+    }
+    .phone-frame.done-light .p-done-amount b {
+      color: #0F766E; font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-size: 20px; font-weight: 400; line-height: 1.15; letter-spacing: 0.2px;
+    }
+    .phone-frame.done-light .p-sub { color: #5A6478; }
+    .phone-frame.done-light .p-hint { color: #8B93A3; }
+    .phone-frame.done-light .p-btn.amber {
+      background: #1F2A44; border-color: #1F2A44; color: #FFFFFF;
+    }
+    .phone-frame.done-light .p-btn.amber:not(:disabled) { animation: navyGlow 1.6s infinite; }
+    @keyframes navyGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(31, 42, 68, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(31, 42, 68, 0); transform: scale(1.015); }
+    }
+    .phone-frame.done-light .p-btn.ghost {
+      background: #FFFFFF; border: 1.5px solid #D1D9E6; color: #1F2A44;
+      box-shadow: 0 1px 0 rgba(31, 42, 68, 0.04);
+    }
+    .nr-link-card {
+      background: #1F2A44;
+      border: 1.5px solid #1F2A44;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(31, 42, 68, 0.22);
+    }
+    .nr-link-title { color: #FFFFFF; }
+    .nr-link-desc { color: rgba(255, 255, 255, 0.76); }
+    .nr-link-card .nr-dot { color: #FF9B8D; }
+    .nr-link-cta { background: #FFFFFF; color: #1F2A44; }
+    .nr-link-cta .nr-dot { color: #D94E41; }
+
+    /* ── ⑤ 게시판: 웜 스톤 바닥 + 연한 네이비 상단 프레임 + 화이트 카드 + 딥 네이비 활성 탭 + 코랄 포인트 ── */
+    .board-section {
+      margin: 14px 8px 0;
+      background: #F7F6F2;
+      border: 1px solid #E5E0D5;
+      border-radius: 18px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(31, 42, 68, 0.08);
+    }
+    @media (min-width: 641px) {
+      .board-section { margin: 16px 0 0; }
+    }
+    .board-topframe {
+      background: linear-gradient(180deg, #E3E8F2 0%, #EDF0F6 100%);
+      border-bottom: 1px solid #D1D9E6;
+      padding: 14px 14px 12px;
+    }
+    .board-bodywrap {
+      background: #F7F6F2;
+      padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+    }
+    .board-head { margin-bottom: 4px; gap: 8px; align-items: flex-start; }
+    .board-title { color: #1F2A44; font-size: 18px; line-height: 1.3; }
+    .board-head-right { flex: 0 0 auto; }
+    .board-count { background: #FFFFFF; color: #D94E41; border: 1px solid #F0C6BF; }
+    .board-master-btn { background: #FFFFFF; border: 1px solid #D1D9E6; color: #1F2A44; }
+    .board-sub { color: #485A72; margin-bottom: 8px; }
+    .board-warn { background: #FCF1EE; border: 1px solid #F0C6BF; color: #7A3B34; margin-bottom: 8px; }
+    .board-statusrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .board-live { margin-bottom: 0; }
+    .board-write-btn {
+      flex: 0 0 auto; border: 1px solid #F0C6BF; background: #FFFFFF; color: #D94E41;
+      font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .board-write-btn:active { opacity: 0.65; }
+    .board-live.live { background: #E1F8F1; color: #0F766E; }
+    .board-live.off { background: #FFFFFF; color: #5A6478; border: 1px solid #D1D9E6; }
+
+    /* 책갈피 3탭 → 알약형 탭 (활성: 딥 네이비) */
+    .btabs { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 0 10px; }
+    .btab {
+      flex: 0 1 auto; height: 34px; min-width: 0; padding: 0 12px;
+      border: 1px solid #E5E0D5; border-radius: 999px;
+      background: #FFFFFF; color: #5A6478;
+      font-size: 11.5px; font-weight: 800;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btab::before { display: none; }
+    .btab .btab-num { opacity: 0.55; }
+    .btab.active {
+      height: 34px; background: #1F2A44; border-color: #1F2A44; color: #FFFFFF;
+      box-shadow: none;
+    }
+    .btab.active .btab-num { color: #FFFFFF; opacity: 0.72; }
+    .bpanel {
+      margin: 0; padding: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E5E0D5;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(31, 42, 68, 0.05);
+    }
+    .board-form { background: #F7F6F2; border: 1px solid #E5E0D5; border-radius: 13px; }
+    .board-tags .b-tag { background: #FFFFFF; border: 1px solid #E5E0D5; color: #5A6478; }
+    .board-tags .b-tag.active { background: #1F2A44; border-color: #1F2A44; color: #FFFFFF; }
+    .board-input, .board-textarea { background: #FFFFFF; border: 1px solid #DFDACD; color: #1F2A44; }
+    .board-input::placeholder, .board-textarea::placeholder { color: #8B93A3; }
+    .board-input:focus, .board-textarea:focus { outline: none; border-color: #1F2A44; box-shadow: 0 0 0 2px rgba(31, 42, 68, 0.08); }
+    .board-submit { background: #D94E41; color: #FFFFFF; box-shadow: 0 4px 10px rgba(217, 78, 65, 0.22); }
+    #boardErr { color: #D94E41 !important; }
+    .board-item { background: #FFFFFF; border: 1px solid #E5E0D5; border-radius: 13px; }
+    .board-item-top { color: #5A6478; }
+    .board-item-top strong { color: #1F2A44; }
+    .b-pill.응원 { background: #E1F8F1; color: #0F766E; }
+    .b-pill.질문 { background: #E8EEF8; color: #1F2A44; }
+    .b-pill.피드백 { background: #FCF1EE; color: #A8402F; }
+    .board-body { color: #1F2A44; }
+    .board-like-btn { background: #FFFFFF; border: 1px solid #E5E0D5; color: #5A6478; }
+    .bv2-reply-toggle { color: #0F766E; }
+    .bv2-replies { border-left: 2px solid #CFECE5; }
+    .bv2-reply { background: #F7F6F2; border: 1px solid #E5E0D5; }
+    .bv2-reply-head { color: #5A6478; }
+    .bv2-reply-head strong { color: #1F2A44; }
+    .bv2-replyform { background: #F7F6F2; border: 1px solid #E5E0D5; }
+    .bv2-mini { background: #FFFFFF; border: 1px solid #D1D9E6; color: #5A6478; }
+    .bv2-mini.danger { color: #C2402F; border-color: #F0C6BF; }
+    .bv2-box { background: #F7F6F2; border-color: #D1D9E6; }
+    .bv2-box.danger { border-color: #F0C6BF; }
+    .bv2-box-title { color: #5A6478; }
+    .bv2-btn { background: #EFEAE0; color: #1F2A44; }
+    .bv2-btn.ok { background: #1F2A44; color: #FFFFFF; }
+    .bv2-btn.danger { background: linear-gradient(135deg, #E4645A, #D94E41); color: #FFFFFF; }
+    .bv2-err { color: #D94E41; }
+
+    /* Q&A 아코디언 */
+    .qa-note { color: #5A6478; }
+    .qa-note b { color: #1F2A44; }
+    .qa-item { background: #F7F6F2; border: 1px solid #E5E0D5; }
+    .qa-item > summary { color: #1F2A44; }
+    .qa-item > summary::after { color: #D94E41; }
+    .qa-item[open] > summary { border-bottom: 1px dashed #D1D9E6; }
+    .qa-q-num { background: #FCF1EE; color: #D94E41; }
+    .qa-a { color: #3C4A5E; }
+    .qa-a b { color: #1F2A44; }
+
+    /* 장비추천 카드 */
+    .gear-card { background: #F7F6F2; border: 1px solid #E5E0D5; }
+    .gear-em { background: #FFFFFF; border: 1px solid #CFECE5; }
+    .gear-title { color: #1F2A44; }
+    .gear-sub { color: #5A6478; }
+    .g-chip { color: #1F2A44; background: #FFFFFF; border: 1px solid #D1D9E6; }
+    .g-chip.warn { color: #7A3B34; background: #FCF1EE; border-color: #F0C6BF; }
+    .gear-note { color: #5A6478; }
+
+    /* 마스터 관리 창 (밝은 톤) */
+    .bm-card { background: #FFFFFF; border: 1px solid #E5E0D5; }
+    .bm-x { background: #F7F6F2; color: #1F2A44; }
+    .bm-stat { background: #F7F6F2; border: 1px solid #E5E0D5; }
+    .bm-stat b { color: #0F766E; }
+    .bm-tools button { background: #FFFFFF; border: 1px solid #D1D9E6; color: #1F2A44; }
+    .bm-tools button.danger { background: linear-gradient(135deg, #E4645A, #D94E41); color: #FFFFFF; border-color: transparent; }
+    .bm-list { background: #F7F6F2; border: 1px solid #E5E0D5; }
+    .bm-row input[type="checkbox"] { accent-color: #1F2A44; }
+    .bm-msg.ok { color: #0F766E; }
+    .bm-msg.err { color: #D94E41; }
+    .bm-role.master { background: #FCF1EE; color: #A8402F; }
+    .bm-role.admin { background: #E8EEF8; color: #1F2A44; }
+    .bm-badge { background: #E8EEF8; color: #1F2A44; }
+    .bm-badge.reply { background: #E1F8F1; color: #0F766E; }
+    .bm-secret-toggle { background: #FFFFFF; border: 1px solid #D1D9E6; color: #1F2A44; }
+    .board-empty { background: #F7F6F2; border-color: #D1D9E6; }
+
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="intro-banner">
-      <div class="ib-title">🎮 무료 체험 · 내 손안의 첫 배달 (입문 가이드)</div>
-      <div class="ib-sub">순서대로만 누르면 됩니다. 막히는 함정 없이 핵심 4단계만 익혀 보세요! (※ 실제 수익·현금이 지급되진 않습니다)</div>
-      <div class="roadmap" id="roadmap">
-        <div class="rm" data-rm="1"><b>①</b>콜 확인</div>
-        <div class="rm" data-rm="2"><b>②</b>가게 픽업</div>
-        <div class="rm" data-rm="3"><b>③</b>문 앞 촬영</div>
-        <div class="rm" data-rm="4"><b>④</b>정산</div>
+    <!-- 연한 네이비 상단 프레임: 뒤로가기 + 단계 표시 + 4칸 진행바 / 아래 연민트 STEP 안내 카드 -->
+    <header class="intro-banner" id="topFrame">
+      <div class="tf-navy">
+        <div class="tf-head">
+          <button class="tf-back" id="topBackBtn" type="button" onclick="topFrameBack()">← 처음으로</button>
+          <span class="tf-step" id="tfStep">1 / 4</span>
+        </div>
+        <div class="roadmap" id="roadmap" aria-hidden="true">
+          <div class="rm" data-rm="1"><span class="rm-seg"></span><span class="rm-lbl">① 콜 확인</span></div>
+          <div class="rm" data-rm="2"><span class="rm-seg"></span><span class="rm-lbl">② 가게 픽업</span></div>
+          <div class="rm" data-rm="3"><span class="rm-seg"></span><span class="rm-lbl">③ 문 앞 촬영</span></div>
+          <div class="rm" data-rm="4"><span class="rm-seg"></span><span class="rm-lbl">④ 정산</span></div>
+        </div>
       </div>
-      <div class="now-tip"><span class="emo">🎓</span><span id="nowTipText">화면을 눌러 체험을 시작하세요.</span></div>
-    </div>
+      <div class="tf-soft">
+        <div class="now-tip" id="stepCard">
+          <span class="now-eyebrow" id="stepEyebrow">STEP 1 · 콜 확인</span>
+          <span class="now-line"><span class="emo" aria-hidden="true">🎓</span><span id="nowTipText">화면을 눌러 체험을 시작하세요.</span></span>
+        </div>
+        <div class="tf-note">🎮 무료 체험 · 실제 수익·현금은 지급되지 않습니다</div>
+      </div>
+    </header>
 
     <!-- GTA 1인칭 실사 시뮬레이터 -->
     <section class="stage">
@@ -3522,14 +3836,10 @@
         <span class="hud-pill hud-money" id="hudMoney">₩ 0</span>
       </div>
 
-      <div class="top-back-row" id="topBackRow">
-        <button class="top-back-btn" id="topBackBtn" type="button" onclick="goBackStep()">← 이전 단계</button>
-      </div>
+      <div class="top-back-row" id="topBackRow"></div>
 
       <!-- 스마트폰 터치(cover) 화면에서 4종 랜덤 대문으로 -->
-      <div class="cover-back-row" id="coverBackRow">
-        <button class="cover-back-btn" type="button" onclick="backToTitle()">← 처음으로</button>
-      </div>
+      <div class="cover-back-row" id="coverBackRow"></div>
 
       <div class="speech-bubble" id="speechBubble"></div>
 
@@ -3977,6 +4287,7 @@
     </div>
 
     <section class="board-section" id="boardSection">
+      <div class="board-topframe">
       <div class="board-head">
         <h2 class="board-title">💬 예비 라이더 한 줄 의견 · 질문방</h2>
         <div class="board-head-right">
@@ -3986,8 +4297,13 @@
       </div>
       <p class="board-sub">체험해 보신 소감이나 궁금한 점, 개선 피드백을 편하게 남겨 주세요!</p>
       <p class="board-warn">📢 광고·도배·부적절한 글은 안내 없이 삭제될 수 있습니다.</p>
-      <div class="board-live off" id="boardLive">· 연결 확인 중</div>
+      <div class="board-statusrow">
+        <div class="board-live off" id="boardLive">· 연결 확인 중</div>
+        <button class="board-write-btn" id="boardWriteBtn" type="button" onclick="focusBoardWrite()">+ 글쓰기</button>
+      </div>
+      </div>
 
+      <div class="board-bodywrap">
       <!-- 📑 책갈피 3탭: 중요도 순(1 후기 → 2 Q&A → 3 장비) -->
       <div class="btabs" role="tablist" aria-label="게시판 탭">
         <button class="btab active" id="btab-review" type="button" role="tab" aria-selected="true" aria-controls="bpanel-review" style="--tabc:#2AC1BC" onclick="pickBoardTab('review')"><span class="btab-num">1</span>배달체험 후기</button>
@@ -4133,6 +4449,7 @@
         </div>
 
         <p class="gear-note">🔎 샘플 구성입니다. 실제 사용 후기와 가격 변동에 맞춰 다시 다듬을 예정이에요.</p>
+      </div>
       </div>
     </section>
 
@@ -5170,6 +5487,7 @@
       to_door_ride: 3, apt_buildings: 3, apt_gate: 3, apt_gate_pad: 3, elevator: 3, elev_open: 3, door: 3, door_cam: 3, door_finish: 3,
       done: 4
     };
+    const STEP_LABELS = { 1: '콜 확인', 2: '가게 픽업', 3: '문 앞 촬영', 4: '정산 완료' };
     function syncGuide(s) {
       const tipEl = document.getElementById('nowTipText');
       if (tipEl && STEP_TIPS[s]) tipEl.textContent = STEP_TIPS[s];
@@ -5179,6 +5497,12 @@
         el.classList.toggle('on', n === g);
         el.classList.toggle('done', n < g);
       });
+      // 연한 네이비 상단 프레임: 뒤로가기 라벨 + 단계 표시(2 / 4·완료) + STEP 안내 카드 머리말
+      const tfStep = document.getElementById('tfStep');
+      if (tfStep) tfStep.textContent = s === 'done' ? '완료' : (g > 0 ? g + ' / 4' : '');
+      const eyebrow = document.getElementById('stepEyebrow');
+      if (eyebrow) eyebrow.textContent = g > 0 ? ('STEP ' + g + ' · ' + (STEP_LABELS[g] || '')) : '';
+      if (topBackBtn) topBackBtn.textContent = s === 'cover' ? '← 처음으로' : '← 이전 단계';
     }
 
     // ══════════════════════════════════════════════════════════════
@@ -5367,7 +5691,7 @@
       if (elevTo) { clearTimeout(elevTo); elevTo = null; }
       if (shootTo) { clearTimeout(shootTo); shootTo = null; }
       stopAllSfx();
-      phoneFrame.classList.remove('buzz', 'riding-compact', 'mini-notify', 'slow-rise');
+      phoneFrame.classList.remove('buzz', 'riding-compact', 'mini-notify', 'slow-rise', 'done-light');
       sceneImg.classList.remove('buzz-bg', 'blur-in', 'doom-in', 'door-focus', 'contain-fit');
       speechBubble.style.display = 'none';
       rideOverlay.style.display = 'none';
@@ -5797,13 +6121,14 @@
       } else if (step === 'done') {
         phoneFrame.classList.remove('hidden');
         phoneFrame.classList.add('on-hand');
+        phoneFrame.classList.add('done-light');
         playSfx('win', 0.65);
         hudMoney.textContent = '가상 ₩ 4,200';
         hudState.textContent = '모의 배달 1건 완료!';
         phoneScreen.innerHTML = `
           <div class="p-done">
             <div class="p-done-head"><span class="p-done-title">🎉 모의 배달 체험 완료!</span><span class="p-done-amount">가상 정산 <b>+4,200원</b></span></div>
-            <div class="p-sub" style="color:#f8fafc; font-weight:700;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</div>
+            <div class="p-sub" style="font-weight:700;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</div>
             <button class="p-btn p-btn-confirm" style="padding:12px; font-size:16px; margin-top:2px;" type="button" onclick="startIntroFilm()">확인</button>
             <div class="p-hint">확인을 누르면 샘플바이크 시네마 인트로가 재생됩니다</div>
             <button class="p-btn amber" type="button" onclick="playHoyaneAd()">다시 한 번 고? 🚀</button>
@@ -6107,6 +6432,12 @@
       door_cam: 'door',
       door_finish: 'door_cam',
       done: 'door_finish'
+    };
+    // 상단 프레임 뒤로가기: cover 에서는 대문으로, 그 밖의 단계에서는 이전 단계로(브라우저 뒤로가기와 같은 길)
+    window.topFrameBack = function () {
+      if (step === 'title') return;
+      if (step === 'cover') { backToTitle(); return; }
+      goBackStep();
     };
     window.goBackStep = function () {
       // UI '← 이전 단계'도 브라우저 뒤로가기와 같은 길(history.back)로 — 상태가 어긋나지 않게
@@ -6843,6 +7174,16 @@
       playTone(659, 987);
       try { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       histPushView(snapshotView());
+    };
+    // 상단 프레임 '+ 글쓰기' — 후기 탭의 글쓰기 입력칸으로 이동해 바로 입력할 수 있게 한다
+    window.focusBoardWrite = function () {
+      try { pickBoardTab('review'); } catch (e) {}
+      var ta = document.getElementById('boardBody');
+      if (ta) {
+        try { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        setTimeout(function () { try { ta.focus(); } catch (e) {} }, 320);
+      }
+      playTone(659, 987);
     };
     window.openBoardFromDone = function () {
       var bs = document.getElementById('boardSection');
