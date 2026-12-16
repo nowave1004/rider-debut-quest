@@ -4,6 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>배달 시작하기 · 실전 시뮬레이터</title>
+  <!-- 홈 화면 바로가기 아이콘(왼쪽 방향 민트 물결 + 헬멧 스쿠터 라이더) · PWA manifest -->
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#14B8A6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
@@ -1513,14 +1519,14 @@
       50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); transform: scale(1.02); }
     }
     /* 배달 완료 축하 화면: 한 줄 제목 + 금액 칩 + 하단 여백 */
-    .p-done { padding-bottom: 12px; }
+    .p-done { padding-bottom: 10px; }
     .p-done-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
       gap: 4px 7px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .p-done-title {
       font-size: 15px;
@@ -1548,7 +1554,48 @@
       font-size: 12.5px;
       color: #ffffff;
     }
-    .p-done .p-btn.ghost { margin-top: 8px; }
+    .p-done .p-btn.ghost { margin-top: 6px; }
+    .p-done .p-btn.amber { margin-top: 6px; }
+    .p-done .p-sub { margin-bottom: 8px; }
+    .p-done .p-hint { margin-top: 4px; }
+
+    /* ── 정산 완료 화면 '나·루터' 연결 카드 — 이 카드만 나·루터 포인트(웜 스톤·딥 네이비·테라 코랄) ──
+       시뮬레이터 본체(화이트+민트) 톤은 유지하고, 나·루터로 건너가는 연결부만 별도 톤으로 둔다. */
+    .nr-link-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px 9px 8px;
+      background: #F7F6F2;
+      border: 1.5px solid #1F2A44;
+      border-radius: 14px;
+      color: #1F2A44;
+      text-decoration: none;
+      text-align: left;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.35);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nr-link-card:active { transform: scale(0.985); }
+    .nr-link-top { display: flex; align-items: center; gap: 8px; }
+    .nr-link-icon { flex: 0 0 auto; width: 38px; height: 38px; display: block; border-radius: 10px; }
+    .nr-link-copy { display: flex; flex-direction: column; min-width: 0; }
+    .nr-link-title { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.35; color: #1F2A44; letter-spacing: -0.2px; }
+    .nr-link-desc { display: block; margin-top: 2px; font-size: 10px; line-height: 1.4; color: #5A6478; }
+    .nr-dot { color: #D94E41; font-weight: 900; }
+    .nr-link-cta {
+      display: block;
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: #1F2A44;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      letter-spacing: -0.1px;
+    }
 
     /* ── 호야네 폰가게 광고 오버레이 (완료 → 재체험 전환) ── */
     .ad-overlay {
@@ -4608,6 +4655,13 @@
     if (titleVariantIdx < 0) titleVariantIdx = 0;
     let titleDotsBuilt = false;
     let titleTrackBuilt = false;
+    // 트랙은 [3번 복제, 0, 1, 2, 3, 0번 복제] 6장 — 실제 0번은 트랙 위치 1에 있다.
+    // 양 끝 복제에 도착하면 transitionend(또는 안전 타이머)에서 실제 슬라이드로 무음 점프한다.
+    const TITLE_TRACK_ORDER = [3, 0, 1, 2, 3, 0];
+    const TITLE_TRACK_OFFSET = 1;
+    let titleAbsPos = titleVariantIdx + TITLE_TRACK_OFFSET; // 지금 트랙이 향해 있거나 멈춰 있는 슬라이드 위치(0~5)
+    let titlePendingSnap = null; // 복제 슬라이드에 도착하면 무음 점프할 실제 위치(1 또는 4)
+    let titleSnapTimer = null;
 
     // 네 장 모두 미리 받아 두어 넘길 때 사진이 비지 않게 한다
     (function preloadTitleVariants() {
@@ -4638,16 +4692,20 @@
       });
     }
 
-    // ── 사진 카드 안쪽 트랙(4장) 만들기 ──
-    // 카드 폭만큼의 슬라이드 4장을 가로로 나란히 붙여 두고, 트랙 전체를 좌우로 민다.
+    // ── 사진 카드 안쪽 트랙(무한 순환 6장: [3복제, 0, 1, 2, 3, 0복제]) 만들기 ──
+    // 카드 폭만큼의 슬라이드를 가로로 나란히 붙여 두고, 트랙 전체를 좌우로 민다.
+    // 실제 카드 4장 양 끝에 반대쪽 복제를 하나씩 붙여 두어, 4→1·1→4로 넘길 때도
+    // 중간 카드를 역주행하지 않고 바로 이웃 카드가 1:1로 물려 들어온다.
     function buildTitleTrack() {
       const track = document.getElementById('tnTrack');
       if (!track || titleTrackBuilt) return;
       track.innerHTML = '';
-      TITLE_VARIANTS.forEach((v, i) => {
+      TITLE_TRACK_ORDER.forEach((vi, pos) => {
+        const v = TITLE_VARIANTS[vi];
         const slide = document.createElement('div');
         slide.className = 'tn-slide';
-        slide.dataset.idx = String(i);
+        slide.dataset.idx = String(vi);
+        slide.dataset.pos = String(pos);
         const img = document.createElement('img');
         img.src = v.photo || v.img;
         img.alt = v.head;
@@ -4655,6 +4713,11 @@
         img.style.objectPosition = v.pos || 'center 45%';
         slide.appendChild(img);
         track.appendChild(slide);
+      });
+      track.addEventListener('transitionend', ev => {
+        if (ev.target !== track || ev.propertyName !== 'transform') return;
+        if (titlePendingSnap == null) return;
+        finishTitleSnapJump();
       });
       titleTrackBuilt = true;
     }
@@ -4672,35 +4735,81 @@
       track.style.transform = 'translate3d(' + (-px) + 'px, 0, 0)';
     }
 
-    // i번 슬라이드 위치로 트랙을 옮기고, 그 장에만 Ken Burns 모션을 켠다
-    function titleTrackGo(i, animate) {
-      buildTitleTrack();
+    // 지금 대문 번호의 사진에만 Ken Burns 모션을 켠다(실제·복제 같은 사진 둘 다 켜서 무음 점프 때 끊김 없음)
+    function syncTitleKenBurns() {
       const track = document.getElementById('tnTrack');
-      setTitleTrackX(titleSlideWidth() * i, animate);
-      if (track) Array.prototype.forEach.call(track.children, (s, k) => s.classList.toggle('on', k === i));
+      if (!track) return;
+      Array.prototype.forEach.call(track.children, s => {
+        s.classList.toggle('on', Number(s.dataset.idx) === titleVariantIdx);
+      });
+    }
+
+    function cancelTitlePendingSnap() {
+      titlePendingSnap = null;
+      if (titleSnapTimer) { clearTimeout(titleSnapTimer); titleSnapTimer = null; }
+    }
+
+    // 복제 슬라이드에서 같은 그림의 실제 슬라이드로 transition 없이 순간이동
+    function finishTitleSnapJump() {
+      const realPos = titlePendingSnap;
+      if (realPos == null) return;
+      cancelTitlePendingSnap();
+      titleAbsPos = realPos;
+      setTitleTrackX(titleSlideWidth() * realPos, false);
+      const track = document.getElementById('tnTrack');
+      if (track) void track.offsetWidth; // 바뀐 위치를 확정해 다음 애니메이션이 이 위치에서 출발하게 한다
+      syncTitleKenBurns();
+    }
+
+    // 복제 위치(0 또는 마지막)로 향하면 도착 뒤 실제 위치로 점프할 준비를 해 둔다
+    function armTitleSnapIfNeeded(pos) {
+      const lastPos = TITLE_TRACK_ORDER.length - 1;
+      if (pos !== 0 && pos !== lastPos) return;
+      const realPos = pos === 0 ? lastPos - 1 : TITLE_TRACK_OFFSET; // 0(3번 복제) → 4, 5(0번 복제) → 1
+      cancelTitlePendingSnap();
+      titlePendingSnap = realPos;
+      // transitionend 가 오지 않는 경우(모션 줄이기·폭 0 등)를 위한 안전 타이머
+      titleSnapTimer = setTimeout(() => {
+        titleSnapTimer = null;
+        if (titlePendingSnap === realPos) finishTitleSnapJump();
+      }, 480);
+    }
+
+    // pos번 트랙 위치로 옮기고, 지금 대문 번호의 사진에 Ken Burns 모션을 켠다
+    function titleTrackGo(pos, animate) {
+      buildTitleTrack();
+      titleAbsPos = pos;
+      setTitleTrackX(titleSlideWidth() * pos, animate);
+      syncTitleKenBurns();
     }
 
     function syncTitleTrack(animate) {
-      titleTrackGo(titleVariantIdx, !!animate);
+      cancelTitlePendingSnap();
+      titleTrackGo(titleVariantIdx + TITLE_TRACK_OFFSET, !!animate);
       // 카드가 막 자리를 잡은 프레임에는 폭이 0일 수 있어 한 번 더 맞춘다
       if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => titleTrackGo(titleVariantIdx, !!animate));
+        requestAnimationFrame(() => {
+          if (titlePendingSnap != null) return;
+          titleTrackGo(titleVariantIdx + TITLE_TRACK_OFFSET, !!animate);
+        });
       }
     }
     window.addEventListener('resize', () => { if (step === 'title') syncTitleTrack(false); });
 
-    function applyTitleVariant(moved) {
+    function applyTitleVariant(moved, targetPos) {
       const v = TITLE_VARIANTS[titleVariantIdx] || TITLE_VARIANTS[0];
       const h1 = document.getElementById('titleH1');
       const desc = document.getElementById('titleDesc');
       const track = document.getElementById('tnTrack');
       if (h1) h1.textContent = v.head;
       if (desc) desc.textContent = v.desc;
-      titleTrackGo(titleVariantIdx, !!moved);
+      if (!moved) cancelTitlePendingSnap();
+      const pos = (typeof targetPos === 'number') ? targetPos : (titleVariantIdx + TITLE_TRACK_OFFSET);
+      titleTrackGo(pos, !!moved);
       if (track) {
-        Array.prototype.forEach.call(track.children, (s, i) => {
+        Array.prototype.forEach.call(track.children, s => {
           const im = s.firstElementChild;
-          const sv = TITLE_VARIANTS[i];
+          const sv = TITLE_VARIANTS[Number(s.dataset.idx)];
           if (!im || !sv) return;
           im.alt = sv.head;
           im.style.objectPosition = sv.pos || 'center 45%';
@@ -4712,6 +4821,7 @@
       }
       buildTitleDots();
       syncTitleDots();
+      if (moved) armTitleSnapIfNeeded(pos);
       if (moved) {
         [h1, desc].forEach(el => {
           if (!el) return;
@@ -4722,25 +4832,40 @@
       }
     }
 
-    // 대문 넘김 — 사진 카드 스와이프와 PC 방향키가 이 함수를 부른다.
-    // 화면 터치(체험 시작)로 번지지 않게 버튼은 각자 stopPropagation, 스와이프 직후 탭은 아래에서 막는다.
+    // 한 칸 넘김 — 스와이프·화살표·방향키가 모두 이 함수를 부른다.
+    // 트랙은 [3복제, 0, 1, 2, 3, 0복제] 순서라 양 끝에서도 이웃 슬라이드가 그대로 물려 들어온다.
+    function moveTitleVariantBy(dir) {
+      buildTitleTrack();
+      const d = dir < 0 ? -1 : 1;
+      if (titlePendingSnap != null) finishTitleSnapJump(); // 복제 위에서 넘기는 중이면 실제 위치에서 다시 출발
+      const n = TITLE_VARIANTS.length;
+      titleVariantIdx = ((titleVariantIdx + d) % n + n) % n;
+      applyTitleVariant(true, titleAbsPos + d);
+      if (step === 'title') histReplaceView(snapshotView()); // 카드 넘김은 히스토리 칸을 늘리지 않고 현재 칸만 갱신
+      try { playTone(587, 784); } catch (e) {}
+    }
+
+    // 대문 넘김(직접 선택 포함) — 화면 터치(체험 시작)로 번지지 않게 버튼은 각자 stopPropagation을 한다.
     function selectTitleVariant(i) {
       const n = TITLE_VARIANTS.length;
       const next = ((Number(i) % n) + n) % n;
       if (next === titleVariantIdx) { syncTitleDots(); return; }
+      const fwd = (next - titleVariantIdx + n) % n;
+      if (fwd === 1) { moveTitleVariantBy(1); return; }
+      if (fwd === n - 1) { moveTitleVariantBy(-1); return; }
+      // 두 칸 건너뛰는 직접 선택은 실제 슬라이드로 바로 옮긴다
+      cancelTitlePendingSnap();
       titleVariantIdx = next;
-      applyTitleVariant(true);
-      if (step === 'title') histReplaceView(snapshotView()); // 카드 넘김은 히스토리 칸을 늘리지 않고 현재 칸만 갱신
+      applyTitleVariant(true, next + TITLE_TRACK_OFFSET);
+      if (step === 'title') histReplaceView(snapshotView());
       try { playTone(587, 784); } catch (e) {}
     }
     window.selectTitleVariant = selectTitleVariant;
-    window.cycleTitleVariant = function (dir) {
-      selectTitleVariant(titleVariantIdx + (dir < 0 ? -1 : 1));
-    };
+    window.cycleTitleVariant = function (dir) { moveTitleVariantBy(dir < 0 ? -1 : 1); };
 
     // ── 사진 카드 1:1 물림 스와이프 (네이버 스타일) ──
     // 손가락이 움직인 거리(dx)만큼 트랙 전체가 그대로 따라 움직여, 지금 사진이 밀리고
-    // 다음·이전 사진이 같이 물려서 들어온다. 양 끝에서는 고무줄처럼 저항을 준다.
+    // 다음·이전 사진이 같이 물려서 들어온다. 양 끝도 복제 슬라이드가 이어져 고무줄 저항이 없다.
     // 45px 이상 밀거나 빠르게 튕기면(플릭) 다음·이전 슬라이드로 스냅하고,
     // 단순 탭(체험 시작)과 구분하려고 민 직후의 클릭은 잠깐 무시한다. 버튼은 건드리지 않는다.
     let titleClickSuppressUntil = 0;
@@ -4757,12 +4882,14 @@
         if (ev.target && ev.target.closest && ev.target.closest('button')) return;
         if (ev.pointerType === 'mouse' && ev.button !== 0) return;
         buildTitleTrack();
+        cancelTitlePendingSnap();
+        titleAbsPos = titleVariantIdx + TITLE_TRACK_OFFSET; // 넘김 애니메이션 도중 잡아도 실제 슬라이드에서 다시 출발
         active = true;
         pid = ev.pointerId;
         sx = ev.clientX; sy = ev.clientY; dx = 0; axis = null;
         lastX = ev.clientX; lastT = Date.now(); vel = 0;
         try { card.setPointerCapture(ev.pointerId); } catch (e) {}
-        setTitleTrackX(titleSlideWidth() * titleVariantIdx, false);
+        setTitleTrackX(titleSlideWidth() * titleAbsPos, false);
       }
 
       function moveDrag(ev) {
@@ -4778,10 +4905,8 @@
         if (now > lastT) vel = (ev.clientX - lastX) / (now - lastT);
         lastX = ev.clientX; lastT = now;
         dx = mdx;
-        // 양 끝에서는 고무줄 저항
-        let d = dx;
-        if ((titleVariantIdx === 0 && d > 0) || (titleVariantIdx === TITLE_VARIANTS.length - 1 && d < 0)) d *= 0.34;
-        setTitleTrackX(titleSlideWidth() * titleVariantIdx - d, false);
+        // 양 끝에도 복제 슬라이드가 이어져 있어 고무줄 저항 없이 1:1로 따라온다
+        setTitleTrackX(titleSlideWidth() * titleAbsPos - dx, false);
         if (ev.cancelable) ev.preventDefault();
       }
 
@@ -4791,7 +4916,7 @@
         active = false;
         // 세로 스크롤로 취소된 경우에는 넘기지 않고 제자리로
         if (ev && ev.type === 'pointercancel') {
-          setTitleTrackX(titleSlideWidth() * titleVariantIdx, true);
+          setTitleTrackX(titleSlideWidth() * titleAbsPos, true);
           return;
         }
         const flick = Math.abs(vel) > FLICK_V && Math.abs(dx) > FLICK_MIN;
@@ -4799,7 +4924,7 @@
         if (Math.abs(dx) >= MIN_DX || flick) dir = dx < 0 ? 1 : -1;
         // 민 직후에 따라오는 탭이 체험 시작으로 번지지 않게 잠시 막는다
         if (Math.abs(dx) > 5) titleClickSuppressUntil = Date.now() + 520;
-        if (!dir) { setTitleTrackX(titleSlideWidth() * titleVariantIdx, true); return; }
+        if (!dir) { setTitleTrackX(titleSlideWidth() * titleAbsPos, true); return; }
         window.cycleTitleVariant(dir); // 왼쪽으로 밀면 다음 사진
       }
 
@@ -5196,6 +5321,7 @@
         if (v.board && bs) {
           var wasShown = bs.style.display === 'block';
           bs.style.display = 'block';
+          try { showShopCardIfNeeded(); } catch (e) {}
           // 캐시된 글로 먼저 그려서(수정·삭제 상자 등이 남지 않게) 바로 맞추고, 서버 목록은 이어서 새로 받는다
           try { bv2RenderList(); } catch (e) {}
           if (!wasShown) { try { refreshBoard(); } catch (e) {} }
@@ -5681,11 +5807,44 @@
             <button class="p-btn p-btn-confirm" style="padding:12px; font-size:16px; margin-top:2px;" type="button" onclick="startIntroFilm()">확인</button>
             <div class="p-hint">확인을 누르면 샘플바이크 시네마 인트로가 재생됩니다</div>
             <button class="p-btn amber" type="button" onclick="playHoyaneAd()">다시 한 번 고? 🚀</button>
+            <a class="nr-link-card" id="doneNaruteoCard" href="https://nowave1004.github.io/naruteo/" aria-label="나·루터에서 준비가이드 보기 (같은 탭으로 이동)">
+              <span class="nr-link-top">
+                <svg class="nr-link-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="nrsa" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#F7F6F2"/>
+                      <stop offset="68%" stop-color="#ECE9DF"/>
+                      <stop offset="100%" stop-color="#E3DFD3"/>
+                    </linearGradient>
+                    <clipPath id="nrca"><rect x="3" y="3" width="58" height="58" rx="13"/></clipPath>
+                  </defs>
+                  <rect width="64" height="64" rx="16" fill="#1F2A44"/>
+                  <g clip-path="url(#nrca)">
+                    <rect x="3" y="3" width="58" height="58" fill="url(#nrsa)"/>
+                    <path d="M0 38 Q22 25 46 34 T66 30 L66 42 L0 42 Z" fill="#1F2A44" opacity="0.10"/>
+                    <rect x="3" y="41" width="58" height="20" fill="#CFD8E3"/>
+                    <path d="M7 48 Q28 45 54 48" stroke="#1F2A44" stroke-width="1.2" opacity="0.15" stroke-linecap="round"/>
+                    <g opacity="0.50">
+                      <path d="M18 43 C28 52 56 52 66 43 L62 40 C49 44 33 44 23 40 Z" fill="#1F2A44"/>
+                      <path d="M39 25 L51 25 L45 19 Z" fill="#1F2A44"/>
+                      <circle cx="45" cy="27.5" r="2.3" fill="#1F2A44"/>
+                      <path d="M40.5 41.5 L42.5 29.5 L47.5 29.5 L49.5 41.5 Z" fill="#1F2A44"/>
+                      <path d="M39 31.5 L57 53" stroke="#1F2A44" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                  </g>
+                  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="#1F2A44" stroke-width="5"/>
+                </svg>
+                <span class="nr-link-copy">
+                  <span class="nr-link-title">실제 배달이 궁금하다면, 나<span class="nr-dot">·</span>루터</span>
+                  <span class="nr-link-desc">배민·쿠팡 가입 순서, 방한장비, 양산 배달맛집 지도까지 한 번에 이어서 보세요.</span>
+                </span>
+              </span>
+              <span class="nr-link-cta">⛵ 나<span class="nr-dot">·</span>루터에서 준비가이드 보기 →</span>
+            </a>
             <button class="p-btn ghost" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
             <div class="p-hint">누르면 게시판으로 내려갑니다.</div>
           </div>
         `;
-        showShopCardIfNeeded();
         const bs = document.getElementById('boardSection');
         if (bs) {
           bs.style.display = 'block';
@@ -5700,6 +5859,8 @@
           // 예전에는 0.65초 뒤 자동으로 게시판(또는 쇼룸 카드)까지 내려가 축하 문구를 읽을 틈이 없었다.
           // 이제는 사용자가 버튼을 눌렀을 때만 이동한다.
         }
+        // 게시판이 떠 있으므로 샘플바이크 카드는 띄우지 않는다(시네마 인트로·엔딩 연결은 별도)
+        showShopCardIfNeeded();
       }
       // 대문↔게임 화면을 오갈 때 무대 높이를 다시 맞춘다(대문은 화면 전체, 게임은 배너 제외)
       try { fitStage(); } catch (e) {}
@@ -6677,6 +6838,7 @@
       if (!bs) return;
       bs.style.display = 'block';
       histBoardFocus = true;
+      try { showShopCardIfNeeded(); } catch (e) {}
       refreshBoard();
       playTone(659, 987);
       try { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
@@ -6687,6 +6849,7 @@
       if (!bs) return;
       bs.style.display = 'block';
       histBoardFocus = true;
+      try { showShopCardIfNeeded(); } catch (e) {}
       refreshBoard();
       playTone(659, 987);
       try { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
@@ -7040,10 +7203,14 @@
       }
     };
     // ── 샘플바이크 파트너 카드 (?shop=samplebike 또는 엔딩 화면 미리보기) ──
+    // 게시판(boardSection)이 화면에 떠 있을 때는 게시판 글 목록 위를 가리므로 같이 띄우지 않는다.
+    // (정산 완료 화면의 샘플바이크 시네마 인트로·엔딩·쇼룸 연결은 그대로 둔다)
     function showShopCardIfNeeded() {
       const card = document.getElementById('shopCard');
       if (!card) return;
-      card.style.display = (window.shopForced || window.shopPreview) ? 'block' : 'none';
+      const bs = document.getElementById('boardSection');
+      const boardOpen = !!(bs && bs.style.display === 'block');
+      card.style.display = ((window.shopForced || window.shopPreview) && !boardOpen) ? 'block' : 'none';
     }
     window.toggleShopCard = function () {
       window.shopPreview = !window.shopPreview;
@@ -8365,6 +8532,14 @@
     (function initHistory() {
       try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
       HIST.ready = true;
+      // 같은 탭으로 나·루터에 갔다가 폰 뒤로가기로 돌아와 문서가 새로 로드된 경우,
+      // 브라우저가 보관한 완료 화면 상태(history.state)를 그대로 복원한다(나·루터 카드에서 돌아오기).
+      var saved = histCurrentState();
+      if (saved && saved.v && saved.v.step === 'done') {
+        applyView(saved.v);
+        try { history.replaceState(saved, '', histUrlFor(saved.v)); } catch (e) {}
+        return;
+      }
       var v = snapshotView();
       try { history.replaceState(histStateFor(v, 0, null), '', histUrlFor(v)); } catch (e) {}
     })();
