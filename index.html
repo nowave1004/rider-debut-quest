@@ -807,196 +807,197 @@
       70% { opacity: 0.9; transform: scale(0.95) rotate(45deg) translateY(-12px); }
       100% { opacity: 0; transform: scale(0.3) rotate(75deg) translateY(-20px); }
     }
+    /* ── 대문(타이틀) 5번 시안 — 화이트 베이스 + 상단 스토리 바 + 둥근 사진 카드 + 2분할 버튼 ── */
     .title-overlay {
       position: absolute;
       inset: 0;
       z-index: 12;
       display: none;
       flex-direction: column;
-      justify-content: flex-end;
-      padding: 18px 16px 20px;
-      background: linear-gradient(180deg, rgba(10,14,23,0) 42%, rgba(10,14,23,0.78) 68%, rgba(10,14,23,0.95) 100%);
+      justify-content: flex-start;
+      padding: calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+      background: #ffffff;
+      color: #0f172a;
       cursor: pointer;
+      overflow: hidden;
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .title-badge {
-      display: inline-flex;
+    /* 상단 스토리 진행 바 — 표시 전용(누를 것 없음) */
+    .tn-story {
+      display: flex;
       align-items: center;
       gap: 5px;
-      align-self: flex-start;
-      background: rgba(42, 193, 188, 0.22);
-      border: 1px solid rgba(94, 234, 212, 0.55);
-      color: #5eead4;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
+      flex: 0 0 auto;
+      height: 3px;
+      margin: 2px 0 0;
+    }
+    .tn-bar {
+      flex: 1 1 0;
+      height: 3px;
       border-radius: 999px;
-      margin-bottom: 8px;
-      backdrop-filter: blur(6px);
+      background: #e2e8f0;
+      transition: background 0.2s ease;
     }
-    .title-h1 {
-      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
-      font-size: 24px;
-      line-height: 1.25;
-      color: #ffffff;
-      margin: 0 0 6px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
-      font-weight: 400;
+    .tn-bar.on { background: #0f172a; }
+    /* 헤더 — 왼쪽 서비스명 / 오른쪽 V2 표기 */
+    .tn-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 0 0 auto;
+      margin: 12px 0 10px;
     }
-    .title-desc {
-      font-size: 13px;
-      line-height: 1.5;
-      color: #e2e8f0;
-      margin: 0 0 14px;
-      word-break: keep-all;
-    }
-    .title-cta {
-      width: 100%;
-      padding: 13px;
-      border-radius: 14px;
-      border: 2px solid rgba(255,255,255,0.3);
-      background: linear-gradient(135deg, #2AC1BC, #18A49F);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 800;
-      text-align: center;
-      animation: btnPressGlow 1.5s infinite;
-    }
-    /* [TEST ONLY] 첫 화면 테스트용 바로 보기 버튼 — 실제 배포 때 이 규칙과 버튼 한 줄을 지우면 됩니다 */
-    .title-board-link {
-      width: 100%;
-      margin-top: 8px;
-      padding: 11px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(94, 234, 212, 0.55);
-      background: rgba(10, 14, 23, 0.62);
-      color: #5eead4;
+    .tn-brand {
       font-size: 14px;
       font-weight: 800;
-      text-align: center;
-      cursor: pointer;
-      font-family: inherit;
-      backdrop-filter: blur(6px);
-    }
-    .title-board-link:active { transform: translateY(1px); }
-    .title-test-btn {
-      width: 100%;
-      margin-top: 9px;
-      padding: 11px;
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 217, 209, 0.75);
-      background: rgba(21, 24, 33, 0.72);
-      color: #ffd9d1;
-      font-size: 13px;
-      font-weight: 800;
-      text-align: center;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-    }
-    .title-test-btn:active { transform: translateY(1px); }
-    /* ── 대문 4종 넘김 컨트롤 — ‹ ● ○ ○ ○ › (화면 터치=체험 시작과 겹치지 않게 stopPropagation) ── */
-    .title-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      cursor: default;
-    }
-    .tn-arrow {
-      flex: 0 0 auto;
-      width: 44px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 0 2px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(10, 14, 23, 0.62);
-      color: #e2e8f0;
-      font-family: inherit;
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
+      letter-spacing: -0.4px;
+      color: #0f172a;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-    .tn-arrow:active { transform: translateY(1px); background: rgba(255, 255, 255, 0.14); }
-    .tn-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+    .tn-vtag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    /* 둥근 사진 카드 — 남는 높이를 다 채운다 */
+    .tn-photo {
+      position: relative;
       flex: 1 1 auto;
+      min-height: 92px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #eef2f6;
+      isolation: isolate;
+      touch-action: pan-y;
     }
-    .tn-dot {
-      width: 26px;
-      height: 26px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+    .tn-photo img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      z-index: 1;
+      -webkit-user-drag: none;
+      user-drag: none;
+      pointer-events: none;
     }
-    .tn-dot::before {
-      content: '';
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.6);
-      background: transparent;
-      transition: width 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    .tn-photo.swap img { animation: tnPhotoIn 0.34s ease both; }
+    @keyframes tnPhotoIn { from { opacity: 0.3; } to { opacity: 1; } }
+    /* 제목 + 설명 */
+    .tn-copy { flex: 0 0 auto; margin: 14px 0 0; }
+    .title-h1 {
+      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-size: 22px;
+      line-height: 1.28;
+      color: #0f172a;
+      margin: 0 0 6px;
+      font-weight: 400;
+      letter-spacing: -0.3px;
     }
-    .tn-dot.on::before {
-      width: 20px;
-      border-color: #5eead4;
-      background: #2ac1bc;
-      box-shadow: 0 0 8px rgba(42, 193, 188, 0.8);
+    .title-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #64748b;
+      margin: 0;
+      word-break: keep-all;
     }
     .tn-swap { animation: tnSwap 0.26s ease both; }
     @keyframes tnSwap {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: none; }
     }
-    /* 
-       대문 단계에서는 상단 안내 배너를 잠시 숨긴다.
-       배너(약 180px) + 100dvh 스테이지가 겹치면 대문 아래 버튼이 화면 밖으로 밀려서,
-       들어오자마자 시작 버튼까지 한 화면에 보이도록 대문에서만 전체 화면을 쓴다. */
-    body.title-mode .intro-banner { display: none; }
-    @media (max-width: 640px) {
-      body.title-mode .stage { height: calc(100dvh - 12px); max-height: none; }
+    /* 하단 2분할 버튼 — 게시판(흰 바탕 테두리) / 체험 시작하기(민트) */
+    .tn-actions {
+      display: flex;
+      gap: 8px;
+      flex: 0 0 auto;
+      margin: 14px 0 0;
     }
-
-    /* ── 대문 상단 배지의 비밀 3연속 탭 제스처 — 겉모습은 일반 방문자에게 그대로 ── */
-    .gta-hud.title-tap { z-index: 13; pointer-events: none; }
-    .gta-hud.title-tap #hudStatePill {
-      pointer-events: auto;
+    .tn-btn {
+      flex: 1 1 0;
+      height: 48px;
+      padding: 0 12px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .tn-btn:active { transform: translateY(1px); }
+    .tn-btn.ghost {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      color: #1e293b;
+    }
+    .tn-btn.primary {
+      flex: 1.4 1 0;
+      background: #14b8a6;
+      border: 1.5px solid #14b8a6;
+      color: #ffffff;
+    }
+    /* 맨 아래 테스트용 텍스트 링크 */
+    .tn-testlink {
+      flex: 0 0 auto;
+      margin: 10px auto 0;
+      padding: 4px 6px;
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-    /* ── V2 실전판 티저 — 대문 CTA 바로 위 ── */
-    .title-teaser {
-      align-self: center;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin: 0 0 9px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px dashed rgba(251, 191, 36, 0.6);
-      background: rgba(251, 191, 36, 0.12);
-      color: #fde68a;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      backdrop-filter: blur(6px);
+    /* 대문 단계에서는 상단 안내 배너·HUD(₩ 0 배지)를 숨긴다.
+       배너(약 180px) + 100dvh 스테이지가 겹치면 대문 아래 버튼이 화면 밖으로 밀려서,
+       들어오자마자 시작 버튼까지 한 화면에 보이도록 대문에서만 전체 화면을 쓴다. */
+    body.title-mode .intro-banner { display: none; }
+    body.title-mode .gta-hud { display: none; }
+    @media (max-width: 640px) {
+      /* 대문에서는 무대가 화면 끝까지 차도록 아래 여백을 없앤다(높이는 fitStage()가 맞춘다) */
+      body.title-mode { padding-bottom: 0; }
+      body.title-mode .stage { height: calc(100dvh - 6px); max-height: none; margin-bottom: 0; }
+    }
+    @media (max-width: 360px) {
+      .title-h1 { font-size: 20px; }
+      .title-desc { font-size: 12px; }
+      .tn-btn { height: 46px; font-size: 14px; }
+      .tn-head { margin: 10px 0 8px; }
+      .tn-copy { margin-top: 12px; }
+      .tn-actions { margin-top: 12px; }
+    }
+    @media (min-width: 641px) {
+      /* PC에서는 대문 카드가
+         너무 납작해지지 않도록 무대를 조금 더 높게 쓴다(대문에서만) */
+      body.title-mode .stage { height: min(calc(100dvh - 96px), 720px); }
+      .title-overlay { padding: 16px 22px 18px; }
+      .tn-head { margin: 14px 0 12px; }
+      .tn-brand { font-size: 15px; }
+      .tn-vtag { font-size: 12px; }
+      .title-h1 { font-size: 26px; }
+      .title-desc { font-size: 13.5px; }
+      .tn-copy { margin-top: 16px; }
+      .tn-actions { margin-top: 16px; }
+      .tn-btn { height: 50px; font-size: 15px; }
     }
 
     /* ── 게시판 책갈피 탭 (엑셀 시트 · 다이어리 챕터) ── */
@@ -3419,21 +3420,28 @@
 
       <div class="speech-bubble" id="speechBubble"></div>
 
-      <div class="title-overlay" id="titleOverlay" onclick="startFromTitle()">
-        <span class="title-badge">🛵 예비 라이더 실전 체험</span>
-        <h2 class="title-h1" id="titleH1">혼자가 아니에요, 첫 콜 타볼까요?</h2>
-        <p class="title-desc" id="titleDesc">청년·중장년 누구나 부담 없이 시작할 수 있도록 만든 1인칭 배달 모의 체험 시뮬레이터입니다. 콜 수락부터 문 앞 배달까지 미리 경험해 보세요!</p>
-        <span class="title-teaser">🚧 V2 실전판(맵·다중배차) 준비 중</span>
-        <div class="title-cta">👆 화면을 터치해 체험 시작하기</div>
-        <button class="title-board-link" id="titleBoardBtn" type="button" onclick="event.stopPropagation(); openBoardFromTitle(event)">💬 게시판 바로가기</button>
-        <!-- 4종 대문 넘김 — 점을 눌러도 그 대문으로 바로 간다 (기존 랜덤 오픈은 그대로) -->
-        <div class="title-nav" id="titleNav" role="group" aria-label="대문 4가지 넘겨보기" onclick="event.stopPropagation();">
-          <button class="tn-arrow" id="titlePrevBtn" type="button" aria-label="이전 대문" onclick="event.stopPropagation(); cycleTitleVariant(-1)">‹</button>
-          <div class="tn-dots" id="titleDots"></div>
-          <button class="tn-arrow" id="titleNextBtn" type="button" aria-label="다음 대문" onclick="event.stopPropagation(); cycleTitleVariant(1)">›</button>
+      <!-- 대문(타이틀) 5번 시안 — 화이트 베이스 + 상단 스토리 바 + 둥근 사진 카드 + 2분할 버튼 -->
+      <div class="title-overlay" id="titleOverlay" onclick="onTitleOverlayClick(event)">
+        <!-- 상단 스토리 진행 바(4칸, 표시 전용) -->
+        <div class="tn-story" id="titleDots" aria-hidden="true" onclick="event.stopPropagation();"></div>
+        <div class="tn-head" onclick="event.stopPropagation();">
+          <span class="tn-brand" id="titleBrand">배달 입문 시뮬레이터</span>
+          <span class="tn-vtag">V2 실전판 준비 중</span>
         </div>
-        <!-- [TEST ONLY] 인트로·샘플바이크 샵 바로 보기 (테스트용) — 실제 배포 때 이 버튼 한 줄(+위 CSS)만 지우면 됩니다 -->
-        <button class="title-test-btn" id="titleTestBtn" type="button" onclick="event.stopPropagation(); startFromTitleTest()">🎬 인트로·샘플바이크 샵 보기 (테스트용)</button>
+        <!-- 둥근 사진 카드 — 좌우로 밀면 4장이 순환 전환 -->
+        <div class="tn-photo" id="tnPhoto">
+          <img id="titlePhoto" src="title-1-day-team-bright.jpg" alt="배달 입문 시뮬레이터 대문 사진" draggable="false" />
+        </div>
+        <div class="tn-copy">
+          <h2 class="title-h1" id="titleH1">혼자가 아니에요, 첫 콜 타볼까요?</h2>
+          <p class="title-desc" id="titleDesc">낯선 첫 배달도 혼자 하는 일이 아니에요. 콜 수락부터 문 앞 전달까지 1분이면 감이 잡힙니다.</p>
+        </div>
+        <div class="tn-actions">
+          <button class="tn-btn ghost" id="titleBoardBtn" type="button" onclick="event.stopPropagation(); openBoardFromTitle(event)">게시판</button>
+          <button class="tn-btn primary" id="titleStartBtn" type="button" onclick="event.stopPropagation(); startFromTitle()">체험 시작하기</button>
+        </div>
+        <!-- [TEST ONLY] 인트로·샘플바이크 샵 바로 보기 (테스트용) — 실제 배포 때 이 버튼 한 줄(+위 CSS 두 줄)만 지우면 됩니다 -->
+        <button class="tn-testlink" id="titleTestBtn" type="button" onclick="event.stopPropagation(); startFromTitleTest()">인트로·샘플바이크 샵 보기 (테스트용)</button>
         <!-- [TEST ONLY] 끝 -->
       </div>
 
@@ -4391,11 +4399,17 @@
     const phoneScreen = document.getElementById('phoneScreen');
 
     // 폰 화면에서 배너 + 무대가 한 화면에 들어오도록 무대 높이를 맞춘다
+    // 대문(title)에서는 배너·HUD를 숨기고 화면 전체를 쓰므로 위 여백만 빼고 딱 맞춘다.
     function fitStage() {
       if (!stageEl) return;
       const banner = document.querySelector('.intro-banner');
       const isPhone = window.matchMedia('(max-width: 640px)').matches;
       if (!isPhone) { stageEl.style.height = ''; return; }
+      if (document.body.classList.contains('title-mode')) {
+        const avail = window.innerHeight - 6; // body 위 여백 6px만 제외(아래 여백은 대문에서 0)
+        stageEl.style.height = Math.max(430, avail) + 'px';
+        return;
+      }
       const bannerH = banner ? banner.offsetHeight : 0;
       const avail = window.innerHeight - bannerH - 18;
       stageEl.style.height = Math.max(430, Math.min(800, avail)) + 'px';
@@ -4480,13 +4494,19 @@
     const TITLE_VARIANTS = [
       {
         img: 'title-1-day-team.jpg',
+        // 1번 단체 사진은 사진 자체 하단(약 40%)에 검정 그라데이션이 구워져 있어서, 그대로 카드에 넣으면
+        // 아래가 검게 깔린다. 그래서 밝은 인물 영역만 잘라낸 -bright 파일을 대문 카드에 쓴다.
+        photo: 'title-1-day-team-bright.jpg',
+        // 모바일처럼 세로로 긴 카드에서는 좌우가 잘리므로, 인물 두 명이 중앙에 오도록 가로 위치를 잡고
+        // PC의 납작한 카드에서는 세로로 잘리므로 얼굴이 다 보이게 위쪽에 맞춘다.
+        pos: '36% 22%',
         head: '혼자가 아니에요, 첫 콜 타볼까요?',
-        desc: '낯선 첫 배달, 혼자 시작하는 것 같아도 다 같이 하는 일이에요. 콜 수락부터 문 앞 전달까지 1분이면 감이 잡힙니다.'
+        desc: '낯선 첫 배달도 혼자 하는 일이 아니에요. 콜 수락부터 문 앞 전달까지 1분이면 감이 잡힙니다.'
       },
       {
         img: 'title-2-pickup-day.jpg',
         head: '픽업 확인부터 국물 체크까지 1분 체험',
-        desc: '가게에서 주문서 확인 → 배달통에 넣기 → 국물이 안 쏟히게 잡는 요령까지, 손으로 직접 해 보세요.'
+        desc: '주문서 확인 → 배달통에 넣기 → 국물이 안 쏟히게 잡는 요령까지, 손으로 직접 해 보세요.'
       },
       {
         img: 'title-3-dusk-call.jpg',
@@ -4495,7 +4515,7 @@
       },
       {
         img: 'title-4-rain-dual.jpg',
-        head: '체험판 다음은? 2배차·돌발 미션 실전판 예고',
+        head: '체험판 다음은? 2배차·돌발 미션 실전판',
         desc: '비 오는 밤, 두 건을 동시에 받아 경로를 짜는 실전판을 만들고 있어요. 지금은 1건 체험으로 기본기부터.'
       }
     ];
@@ -4509,14 +4529,17 @@
     }
     const TITLE_VARIANT = TITLE_VARIANTS[pickTitleVariantIndex()];
     // 현재 보고 있는 대문 번호 — 처음 값은 랜덤(또는 ?title=)에서 시작하고,
-    // 그 뒤로는 하단 넘김 버튼(‹ ● ○ ○ ○ ›)으로만 바뀐다.
+    // 그 뒤로는 사진 카드를 좌우로 밀거나(스와이프) PC 좌우 방향키로 바뀐다.
     let titleVariantIdx = TITLE_VARIANTS.indexOf(TITLE_VARIANT);
     if (titleVariantIdx < 0) titleVariantIdx = 0;
     let titleDotsBuilt = false;
 
     // 네 장 모두 미리 받아 두어 넘길 때 사진이 비지 않게 한다
     (function preloadTitleVariants() {
-      TITLE_VARIANTS.forEach(v => { const i = new Image(); i.src = v.img; });
+      TITLE_VARIANTS.forEach(v => {
+        const i = new Image();
+        i.src = v.photo || v.img;
+      });
     })();
 
     function buildTitleDots() {
@@ -4524,15 +4547,9 @@
       if (!dots || titleDotsBuilt) return;
       dots.innerHTML = '';
       TITLE_VARIANTS.forEach((v, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'tn-dot';
+        const b = document.createElement('span');
+        b.className = 'tn-bar';
         b.dataset.idx = String(i);
-        b.setAttribute('aria-label', (i + 1) + '번 대문 — ' + v.head);
-        b.addEventListener('click', ev => {
-          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-          selectTitleVariant(i);
-        });
         dots.appendChild(b);
       });
       titleDotsBuilt = true;
@@ -4543,24 +4560,33 @@
       if (!dots) return;
       Array.prototype.forEach.call(dots.children, (d, i) => {
         d.classList.toggle('on', i === titleVariantIdx);
-        if (i === titleVariantIdx) d.setAttribute('aria-current', 'true');
-        else d.removeAttribute('aria-current');
       });
-      const nav = document.getElementById('titleNav');
-      if (nav) nav.setAttribute('aria-label', '대문 ' + (titleVariantIdx + 1) + ' / ' + TITLE_VARIANTS.length + ' — 넘겨보기');
     }
 
     function applyTitleVariant(moved) {
       const v = TITLE_VARIANTS[titleVariantIdx] || TITLE_VARIANTS[0];
       const h1 = document.getElementById('titleH1');
       const desc = document.getElementById('titleDesc');
+      const card = document.getElementById('tnPhoto');
+      const photo = document.getElementById('titlePhoto');
+      const src = v.photo || v.img;
       if (h1) h1.textContent = v.head;
       if (desc) desc.textContent = v.desc;
+      if (photo) {
+        if (photo.getAttribute('src') !== src) photo.setAttribute('src', src);
+        photo.alt = v.head;
+        photo.style.objectPosition = v.pos || 'center 45%';
+      }
       if (sceneImg.getAttribute('src') !== v.img) sceneImg.src = v.img;
       sceneImg.style.objectPosition = 'center 46%';
       buildTitleDots();
       syncTitleDots();
       if (moved) {
+        if (card) {
+          card.classList.remove('swap');
+          void card.offsetWidth;
+          card.classList.add('swap');
+        }
         [h1, desc].forEach(el => {
           if (!el) return;
           el.classList.remove('tn-swap');
@@ -4570,7 +4596,8 @@
       }
     }
 
-    // 대문 넘김 — 점·화살표가 이 함수를 부른다. 화면 터치(체험 시작)로 번지지 않게 각 버튼이 stopPropagation.
+    // 대문 넘김 — 사진 카드 스와이프와 PC 방향키가 이 함수를 부른다.
+    // 화면 터치(체험 시작)로 번지지 않게 버튼은 각자 stopPropagation, 스와이프 직후 탭은 아래에서 막는다.
     function selectTitleVariant(i) {
       const n = TITLE_VARIANTS.length;
       const next = ((Number(i) % n) + n) % n;
@@ -4582,6 +4609,48 @@
     window.selectTitleVariant = selectTitleVariant;
     window.cycleTitleVariant = function (dir) {
       selectTitleVariant(titleVariantIdx + (dir < 0 ? -1 : 1));
+    };
+
+    // ── 대문 좌우 스와이프 — 사진 카드(대문 전체)를 좌우로 밀면 4장이 순환 전환 ──
+    // 단순 탭(체험 시작)과 구분하려고 일정 거리(42px) 이상 가로로 밀었을 때만 넘기고,
+    // 넘긴 직후에 따라오는 클릭은 잠시 무시한다. 버튼에서 시작한 포인터는 건드리지 않는다.
+    let titleClickSuppressUntil = 0;
+    (function bindTitleSwipe() {
+      const surface = document.getElementById('titleOverlay');
+      if (!surface) return;
+      const MIN_DX = 42;
+      const MAX_MS = 1200;
+      let tracking = false, sx = 0, sy = 0, st = 0, pid = null;
+      const stop = () => { tracking = false; pid = null; };
+      surface.addEventListener('pointerdown', ev => {
+        if (ev.target && ev.target.closest && ev.target.closest('button')) { stop(); return; }
+        if (ev.pointerType === 'mouse' && ev.button !== 0) { stop(); return; }
+        tracking = true;
+        pid = ev.pointerId;
+        sx = ev.clientX;
+        sy = ev.clientY;
+        st = Date.now();
+      }, { passive: true });
+      surface.addEventListener('pointerup', ev => {
+        if (!tracking || ev.pointerId !== pid) { stop(); return; }
+        const dx = ev.clientX - sx;
+        const dy = ev.clientY - sy;
+        const dt = Date.now() - st;
+        stop();
+        if (dt > MAX_MS) return;
+        if (Math.abs(dx) < MIN_DX) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        titleClickSuppressUntil = Date.now() + 500;
+        window.cycleTitleVariant(dx < 0 ? 1 : -1); // 왼쪽으로 밀면 다음 사진
+      });
+      surface.addEventListener('pointercancel', stop);
+    })();
+
+    // 대문 빈 곳을 탭하면 체험 시작(스와이프 직후의 탭은 무시)
+    window.onTitleOverlayClick = function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (Date.now() < titleClickSuppressUntil) return;
+      startFromTitle();
     };
 
     // PC에서는 좌우 방향키로도 넘길 수 있게 (게시판 입력 중에는 건드리지 않는다)
@@ -4622,6 +4691,8 @@
         if (ev.stopPropagation) ev.stopPropagation();
       }
       titleTapCount += 1;
+      // 배지를 두드리는 동안에는 대문 탭(체험 시작)이 같이 걸리지 않게 잠시 막아 둔다
+      titleClickSuppressUntil = Date.now() + TITLE_TAP_WINDOW_MS;
       if (titleTapCount === 1) titleTapFirstAt = Date.now();
       else if (Date.now() - titleTapFirstAt > TITLE_TAP_WINDOW_MS) {
         // 1.2초 창을 벗어나면 이번 탭을 새 시작으로 본다
@@ -4637,13 +4708,12 @@
       titleTapTimer = setTimeout(resetTitleTaps, TITLE_TAP_WINDOW_MS);
     }
 
-    if (hudStatePill) {
-      if (window.PointerEvent) {
-        hudStatePill.addEventListener('pointerdown', onTitleBadgeTap);
-      } else {
-        hudStatePill.addEventListener('click', onTitleBadgeTap);
-      }
-    }
+    // 3연속 탭 제스처는 새 헤더의 서비스명(#titleBrand)과, 남아 있는 상단 배지 양쪽에서 받는다
+    [document.getElementById('titleBrand'), hudStatePill].forEach(el => {
+      if (!el) return;
+      if (window.PointerEvent) el.addEventListener('pointerdown', onTitleBadgeTap);
+      else el.addEventListener('click', onTitleBadgeTap);
+    });
 
     function isCamFramed() {
       if (!stageEl || !camFrame) return false;
@@ -5280,6 +5350,8 @@
           // 이제는 사용자가 버튼을 눌렀을 때만 이동한다.
         }
       }
+      // 대문↔게임 화면을 오갈 때 무대 높이를 다시 맞춘다(대문은 화면 전체, 게임은 배너 제외)
+      try { fitStage(); } catch (e) {}
     }
 
     window.eduTick = function (el) {
