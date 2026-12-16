@@ -4730,6 +4730,7 @@
       if (next === titleVariantIdx) { syncTitleDots(); return; }
       titleVariantIdx = next;
       applyTitleVariant(true);
+      if (step === 'title') histReplaceView(snapshotView()); // 카드 넘김은 히스토리 칸을 늘리지 않고 현재 칸만 갱신
       try { playTone(587, 784); } catch (e) {}
     }
     window.selectTitleVariant = selectTitleVariant;
@@ -5055,6 +5056,180 @@
       });
     }
 
+    // ══════════════════════════════════════════════════════════════
+    //  브라우저 뒤로가기 히스토리 (삼성인터넷·크롬·아이폰 사파리·안드로이드 공통)
+    //  화면(대문·체험 단계·완료·게시판·광고·시네마·쇼룸·모달)을 옮길 때마다
+    //  history.pushState 로 한 칸씩 쌓고, popstate(뒤로가기)에서는 push 없이 그 화면을 복원한다.
+    //   · 사용자가 누른 이동 = push / 자동으로 넘어가는 연출(타이머·영상 종료) = replace
+    //   · popstate 로 복원하는 동안에는 HIST.applying 으로 기록을 막는다
+    // ══════════════════════════════════════════════════════════════
+    var HIST = { ready: false, applying: false };
+    var histBoardFocus = false;   // 게시판을 버튼으로 열어 게시판에 포커스한 상태
+    var histOpenReply = null;     // 펼친 답글 스레드 id (뒤로가기로 닫기)
+    var elevIv = null, elevTo = null, shootTo = null;
+
+    function histCurrentState() {
+      try {
+        var s = history.state;
+        return (s && s.rdq === 1 && s.v) ? s : null;
+      } catch (e) { return null; }
+    }
+    function histCanBack() {
+      var s = histCurrentState();
+      return !!(s && typeof s.i === 'number' && s.i > 0);
+    }
+    function histViewKey(v) {
+      return [v.step || 'title', v.board ? 1 : 0, v.ov || '', v.bsub || '',
+        (v.step === 'title' ? (v.titleIdx == null ? '' : v.titleIdx) : '')].join('|');
+    }
+    function histUrlFor(v) {
+      var bits = [v.step || 'title'];
+      if (v.board) bits.push('board');
+      if (v.bsub) bits.push(String(v.bsub).replace(':', ''));
+      if (v.ov) bits.push(v.ov);
+      return '#' + bits.join('-').replace(/[^A-Za-z0-9_-]/g, '');
+    }
+    function snapshotView() {
+      var v = { step: step, board: false, ov: null, bsub: null };
+      var bs = document.getElementById('boardSection');
+      if ((step === 'title' || step === 'done') && histBoardFocus) v.board = true;
+      if (step === 'title' && bs && bs.style.display === 'block') v.board = true;
+      if (adOpen) v.ov = 'ad';
+      else {
+        var cin = document.getElementById('cinema');
+        if (cin && cin.classList.contains('on')) v.ov = cinemaDone ? 'cinemaEnd' : 'cinema';
+        var room = document.getElementById('shopRoom');
+        if (room && room.classList.contains('open')) {
+          var inq = document.getElementById('inqSheet');
+          var adm = document.getElementById('adminLayer');
+          var dtp = document.getElementById('dtPanel');
+          if (inq && inq.classList.contains('open')) v.ov = 'inquiry';
+          else if (adm && adm.classList.contains('open')) v.ov = 'admin';
+          else if (dtp && dtp.classList.contains('on')) v.ov = 'detail';
+          else v.ov = 'shop';
+        }
+        var bm = document.getElementById('bmOverlay');
+        if (bm && bm.classList.contains('on')) v.ov = 'master';
+      }
+      if (v.ov === 'master') v.board = true;
+      if (!v.ov) {
+        if (BV2.editId != null) v.bsub = 'edit:' + BV2.editId;
+        else if (BV2.delId != null) v.bsub = 'del:' + BV2.delId;
+        else if (histOpenReply != null && BV2.expanded[histOpenReply]) v.bsub = 'reply:' + histOpenReply;
+      }
+      if (step === 'title') v.titleIdx = titleVariantIdx;
+      return v;
+    }
+    function histStateFor(v, i, from) {
+      return { rdq: 1, i: i, v: v, k: histViewKey(v), from: from || null };
+    }
+    function histPushView(v) {
+      if (!HIST.ready || HIST.applying) return;
+      v = v || snapshotView();
+      var cur = histCurrentState();
+      if (cur && cur.k === histViewKey(v)) { histReplaceView(v); return; }
+      var i = cur ? ((typeof cur.i === 'number' ? cur.i : 0) + 1) : 0;
+      var from = cur ? cur.v : null;
+      try { history.pushState(histStateFor(v, i, from), '', histUrlFor(v)); } catch (e) {}
+    }
+    function histReplaceView(v) {
+      if (!HIST.ready) return;
+      v = v || snapshotView();
+      var cur = histCurrentState();
+      var i = cur && typeof cur.i === 'number' ? cur.i : 0;
+      var from = cur ? cur.from : null;
+      try { history.replaceState(histStateFor(v, i, from), '', histUrlFor(v)); } catch (e) {}
+    }
+    // 게시판 수정·삭제·답글 펼침 같은 '한 겹'을 뒤로가기로 닫는다
+    function histCloseSub() {
+      var s = histCurrentState();
+      if (s && s.v && s.v.bsub && typeof s.i === 'number' && s.i > 0) { history.back(); return true; }
+      return false;
+    }
+    // 단계 이동: replace=false(사용자 조작) → 새 히스토리 칸 / replace=true(자동 연출) → 현재 칸 갱신
+    function navStep(next, replace) {
+      histBoardFocus = false;
+      step = next;
+      renderPhone();
+      if (replace) histReplaceView(snapshotView());
+      else histPushView(snapshotView());
+    }
+    // popstate로 넘어온 화면 상태를 실제 화면·오버레이로 복원한다 (기록은 하지 않는다)
+    function applyView(v) {
+      if (!v) return;
+      HIST.applying = true;
+      try {
+        var ov = v.ov || null;
+        // 1) 원치 않는 오버레이 닫기 (DOM만)
+        closeAdDOM();
+        if (ov !== 'cinema' && ov !== 'cinemaEnd') closeCinemaDOM();
+        if (ov !== 'shop' && ov !== 'detail' && ov !== 'inquiry' && ov !== 'admin') {
+          closeShopRoomDOM();
+        } else {
+          if (ov !== 'detail') closeDetailDOM();
+          if (ov !== 'inquiry') closeInquiryDOM();
+          if (ov !== 'admin') closeAdminDOM();
+        }
+        if (ov !== 'master') closeMasterPanelDOM();
+
+        // 2) 게시판 안쪽 한 겹(수정·삭제·답글 펼침) 복원
+        var sub = v.bsub || null;
+        if (sub && sub.indexOf('edit:') === 0) { BV2.editId = Number(sub.slice(5)) || null; BV2.delId = null; }
+        else if (sub && sub.indexOf('del:') === 0) { BV2.delId = Number(sub.slice(4)) || null; BV2.editId = null; }
+        else { BV2.editId = null; BV2.delId = null; }
+        if (sub && sub.indexOf('reply:') === 0) {
+          histOpenReply = Number(sub.slice(6)) || null;
+          BV2.expanded = {}; if (histOpenReply != null) BV2.expanded[histOpenReply] = true;
+        } else { histOpenReply = null; BV2.expanded = {}; }
+
+        // 3) 기본 화면 렌더
+        if (step === 'done' && v.step !== 'done') hudMoney.textContent = '₩ 0';
+        histBoardFocus = !!v.board;
+        if (v.step === 'title' && typeof v.titleIdx === 'number') {
+          titleVariantIdx = Math.max(0, Math.min(TITLE_VARIANTS.length - 1, v.titleIdx));
+        }
+        step = v.step || 'title';
+        renderPhone();
+
+        // 4) 게시판 표시·스크롤
+        var bs = document.getElementById('boardSection');
+        if (v.board && bs) {
+          var wasShown = bs.style.display === 'block';
+          bs.style.display = 'block';
+          // 캐시된 글로 먼저 그려서(수정·삭제 상자 등이 남지 않게) 바로 맞추고, 서버 목록은 이어서 새로 받는다
+          try { bv2RenderList(); } catch (e) {}
+          if (!wasShown) { try { refreshBoard(); } catch (e) {} }
+        }
+        if (!ov) {
+          if (v.board && bs) {
+            try { bs.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (e) {}
+          } else {
+            try {
+              var st = document.querySelector('.stage');
+              if (st) st.scrollIntoView({ behavior: 'auto', block: 'start' });
+            } catch (e) {}
+          }
+        }
+
+        // 5) 오버레이 복원
+        if (ov === 'cinema' || ov === 'cinemaEnd') {
+          startIntroFilmDOM();
+          if (ov === 'cinemaEnd') cinemaFinish();
+        } else if (ov === 'ad') {
+          openAdDOM();
+        } else if (ov === 'shop' || ov === 'detail' || ov === 'inquiry' || ov === 'admin') {
+          openShopRoomDOM();
+          if (ov === 'detail') openDetailDOM();
+          else if (ov === 'inquiry') openInquiryDOM(null);
+          else if (ov === 'admin') openAdminPinDOM();
+        } else if (ov === 'master') {
+          openMasterPanelDOM();
+        }
+      } finally {
+        HIST.applying = false;
+      }
+    }
+
     function renderPhone() {
       document.body.classList.toggle('title-mode', step === 'title');
       if (timerId) { clearInterval(timerId); timerId = null; }
@@ -5062,6 +5237,9 @@
       if (popTimer) { clearTimeout(popTimer); popTimer = null; }
       if (popTimer2) { clearTimeout(popTimer2); popTimer2 = null; }
       if (boardTimer) { clearInterval(boardTimer); boardTimer = null; }
+      if (elevIv) { clearInterval(elevIv); elevIv = null; }
+      if (elevTo) { clearTimeout(elevTo); elevTo = null; }
+      if (shootTo) { clearTimeout(shootTo); shootTo = null; }
       stopAllSfx();
       phoneFrame.classList.remove('buzz', 'riding-compact', 'mini-notify', 'slow-rise');
       sceneImg.classList.remove('buzz-bg', 'blur-in', 'doom-in', 'door-focus', 'contain-fit');
@@ -5149,8 +5327,7 @@
           </div>
         `;
         popTimer = setTimeout(() => {
-          step = 'ready';
-          renderPhone();
+          navStep('ready', true);
         }, 2900);
       } else if (step === 'ready') {
         sceneImg.src = 'scene-hand.png';
@@ -5302,8 +5479,7 @@
           if (cf) cf.style.width = '100%';
         }, 60);
         popTimer = setTimeout(() => {
-          step = 'store';
-          renderPhone();
+          navStep('store', true);
         }, 3200);
       } else if (step === 'store') {
         phoneFrame.classList.remove('on-hand');
@@ -5396,6 +5572,7 @@
         sceneImg.classList.add('contain-fit');
         hudState.textContent = '메가히트 아파트 단지 내 · 101동 찾기';
         showAfterImgReady(sceneImg, () => {
+          if (step !== 'apt_buildings') return;
           b101Hotspot.style.display = 'flex';
           b102Hotspot.style.display = 'flex';
           topBackRow.style.display = 'block';
@@ -5443,6 +5620,7 @@
         elevFloorBadge.textContent = '1F';
         elevFloorBadge.style.display = 'block';
         showAfterImgReady(sceneImg, () => {
+          if (step !== 'elevator') return;
           elevHotspot.style.display = 'flex';
           topBackRow.style.display = 'block';
         }, 650);
@@ -5454,8 +5632,7 @@
         sceneImg.classList.add('contain-fit');
         hudState.textContent = '12층 도착 · 문이 열립니다';
         popTimer = setTimeout(() => {
-          step = 'door';
-          renderPhone();
+          navStep('door', true);
         }, 1600);
       } else if (step === 'door') {
         phoneFrame.classList.remove('on-hand');
@@ -5558,8 +5735,7 @@
 
     window.openGatePad = function () {
       playTone(523, 784);
-      step = 'apt_gate_pad';
-      renderPhone();
+      navStep('apt_gate_pad', false);
     };
 
     window.tapKey = function (k) {
@@ -5584,7 +5760,7 @@
       }
     };
 
-    window.goStep = function (s) { step = s; playTone(523, 659); renderPhone(); };
+    window.goStep = function (s) { playTone(523, 659); navStep(s, false); };
 
     window.startOnline = function () {
       hudDot.classList.add('live');
@@ -5638,29 +5814,26 @@
         }, 50);
       }, 2000);
 
-      rideTimer = setTimeout(() => { step = opts.nextStep; renderPhone(); }, opts.ms);
+      rideTimer = setTimeout(() => { navStep(opts.nextStep, true); }, opts.ms);
     }
 
     window.skipRide = function (next) {
       if (rideTimer) { clearTimeout(rideTimer); rideTimer = null; }
       if (popTimer) { clearTimeout(popTimer); popTimer = null; }
       playTone(587, 784);
-      step = next;
-      renderPhone();
+      navStep(next, true);
     };
 
     window.pickGender = function (g) {
       riderGender = g;
       playTone(587, 784);
-      step = 'store_door_open';
-      renderPhone();
+      navStep('store_door_open', false);
     };
 
     window.pickBuilding = function (num) {
       if (num === 101) {
         playTone(659, 987);
-        step = 'apt_gate';
-        renderPhone();
+        navStep('apt_gate', false);
       } else {
         playAlert();
         warnToast.innerHTML = '🚨 오배송 주의! 주문서는 <strong>메가히트 아파트 101동</strong>이에요!<br/>102동으로 들어가면 다시 내려와야 합니다.';
@@ -5675,17 +5848,19 @@
       hudState.textContent = '엘리베이터 상승 중...';
       const floors = ['1F', '3F', '6F', '9F', '12F'];
       let idx = 0;
-      const iv = setInterval(() => {
+      if (elevIv) { clearInterval(elevIv); elevIv = null; }
+      if (elevTo) { clearTimeout(elevTo); elevTo = null; }
+      elevIv = setInterval(() => {
         idx++;
         if (idx < floors.length) {
           elevFloorBadge.textContent = floors[idx];
           playTone(440 + idx * 60, null);
         }
         if (idx >= floors.length - 1) {
-          clearInterval(iv);
-          setTimeout(() => {
-            step = 'elev_open';
-            renderPhone();
+          clearInterval(elevIv); elevIv = null;
+          elevTo = setTimeout(() => {
+            elevTo = null;
+            navStep('elev_open', false);
           }, 800);
         }
       }, 480);
@@ -5716,22 +5891,19 @@
       window.callAttempt = 0;
       unlockSfx(['bell', 'moto', 'motoRide', 'elev', 'win']);
       playTone(523, 659);
-      step = 'search_ride';
-      renderPhone();
+      navStep('search_ride', false);
     };
 
     window.acceptCall = function () {
       if (timerId) { clearInterval(timerId); timerId = null; }
       playTone(587, 784);
-      step = 'to_store_ride';
-      renderPhone();
+      navStep('to_store_ride', false);
     };
 
     window.goDoor = function () {
       playTone(587, 784);
       speechBubble.style.display = 'none';
-      step = 'to_door_ride';
-      renderPhone();
+      navStep('to_door_ride', true);
     };
 
     window.finishCall = function () {
@@ -5745,7 +5917,8 @@
       flashFx.classList.add('on');
       playShutter();
       setTimeout(() => { flashFx.classList.remove('on'); }, 180);
-      setTimeout(() => { step = 'door_finish'; renderPhone(); }, 350);
+      if (shootTo) clearTimeout(shootTo);
+      shootTo = setTimeout(() => { shootTo = null; navStep('door_finish', false); }, 350);
     };
 
     const prevMap = {
@@ -5775,6 +5948,8 @@
       done: 'door_finish'
     };
     window.goBackStep = function () {
+      // UI '← 이전 단계'도 브라우저 뒤로가기와 같은 길(history.back)로 — 상태가 어긋나지 않게
+      if (histCanBack()) { history.back(); return; }
       if (timerId) { clearInterval(timerId); timerId = null; }
       if (rideTimer) { clearTimeout(rideTimer); rideTimer = null; }
       if (popTimer) { clearTimeout(popTimer); popTimer = null; }
@@ -5782,30 +5957,38 @@
       stopAllSfx();
       const prev = prevMap[step] || 'cover';
       if (step === 'done') hudMoney.textContent = '₩ 0';
+      histBoardFocus = false;
       step = prev;
       playTone(440, 392);
       renderPhone();
+      histReplaceView(snapshotView());
     };
 
     // cover(스마트폰 터치) → 4종 랜덤 대문(title)
     window.backToTitle = function () {
       getAC();
       playTone(523, 392);
+      var cur = histCurrentState();
+      // 바로 앞 칸이 대문이면(대문→cover) 히스토리 한 칸을 되돌린다
+      if (cur && cur.from && cur.from.step === 'title' && !cur.from.ov && typeof cur.i === 'number' && cur.i > 0) {
+        history.back();
+        return;
+      }
+      histBoardFocus = false;
       step = 'title';
       renderPhone();
+      histPushView(snapshotView());
     };
 
     window.openPhoneFromCover = function () {
       playTone(523, 784);
-      step = 'home';
-      renderPhone();
+      navStep('home', false);
     };
 
     window.startFromTitle = function () {
       getAC();
       playTone(523, 659);
-      step = 'cover';
-      renderPhone();
+      navStep('cover', false);
     };
 
     // [TEST ONLY] 첫 화면 테스트 버튼 — 게임 진행 없이 인트로 영상 → 엔딩 3가지 선택지 → 쇼룸
@@ -5858,11 +6041,9 @@
       }
       adUi();
     };
-    window.playHoyaneAd = function () {
+    function openAdDOM() {
       var e = adEls();
-      getAC();
-      playTone(523, 659);
-      if (!e.ov || !e.v) { resetGame('cover'); return; }
+      if (!e.ov || !e.v) return false;
       stopAllSfx();
       adOpen = true;
       adClosed = false;
@@ -5875,19 +6056,33 @@
       adUi();
       var p = e.v.play();
       if (p && p.catch) p.catch(function () {});
-    };
-    window.closeAdToCover = function () {
+      return true;
+    }
+    function closeAdDOM() {
       var e = adEls();
-      if (!adOpen || adClosed) return;   // ended + SKIP 중복 실행 방지
-      adClosed = true;
+      if (!adOpen && !(e.ov && e.ov.classList.contains('show'))) return;
       adOpen = false;
+      adClosed = true;
       if (e.v) {
         try { e.v.pause(); } catch (err) {}
         try { e.v.currentTime = 0; } catch (err) {}
       }
       if (e.ov) e.ov.classList.remove('show');
       document.body.classList.remove('ad-open');
+    }
+    window.playHoyaneAd = function () {
+      var e = adEls();
+      getAC();
+      playTone(523, 659);
+      if (!e.ov || !e.v) { resetGame('cover'); histReplaceView(snapshotView()); return; }
+      openAdDOM();
+      histPushView(snapshotView());
+    };
+    window.closeAdToCover = function () {
+      if (!adOpen || adClosed) return;   // ended + SKIP 중복 실행 방지
+      closeAdDOM();
       resetGame('cover');                // → 스마트폰 터치 화면
+      histReplaceView(snapshotView());
     };
     (function bindAd() {
       var e = adEls();
@@ -6335,8 +6530,17 @@
     // ── 리플 펼치기 / 등록 ──
     window.bvBoardToggle = function (id) {
       var key = Number(id);
-      BV2.expanded[key] = BV2.expanded[key] !== true;
-      bv2RenderList();
+      var opening = BV2.expanded[key] !== true;
+      BV2.expanded[key] = opening;
+      if (opening) {
+        histOpenReply = key;
+        bv2RenderList();
+        histPushView(snapshotView());
+      } else {
+        if (histOpenReply === key) histOpenReply = null;
+        if (histCloseSub()) return;
+        bv2RenderList();
+      }
     };
     window.bvBoardSubmitReply = async function (rootId) {
       var id = Number(rootId);
@@ -6380,6 +6584,7 @@
       BV2.delId = null;
       BV2.delErr = '';
       bv2RenderList();
+      histPushView(snapshotView());
       setTimeout(function () {
         var el = document.getElementById('bv2EditText');
         if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
@@ -6389,6 +6594,7 @@
       BV2.editId = null;
       BV2.editDraft = null;
       BV2.editErr = '';
+      if (histCloseSub()) return;
       bv2RenderList();
     };
     window.bvBoardSaveEdit = async function (id) {
@@ -6418,6 +6624,7 @@
       BV2.editErr = '';
       await refreshBoard();
       playTone(659, 880);
+      if (histCloseSub()) return;
     };
     window.bvBoardAskDelete = function (id) {
       BV2.delId = Number(id);
@@ -6426,6 +6633,7 @@
       BV2.editDraft = null;
       BV2.editErr = '';
       bv2RenderList();
+      histPushView(snapshotView());
       setTimeout(function () {
         var el = document.getElementById('bv2DelPin');
         if (el) el.focus();
@@ -6434,6 +6642,7 @@
     window.bvBoardCancelDelete = function () {
       BV2.delId = null;
       BV2.delErr = '';
+      if (histCloseSub()) return;
       bv2RenderList();
     };
     window.bvBoardConfirmDelete = async function (id) {
@@ -6458,6 +6667,7 @@
       BV2.delErr = '';
       await refreshBoard();
       playTone(440, 330);
+      if (histCloseSub()) return;
     };
 
     // ── 게시판 열기 ──
@@ -6466,17 +6676,21 @@
       var bs = document.getElementById('boardSection');
       if (!bs) return;
       bs.style.display = 'block';
+      histBoardFocus = true;
       refreshBoard();
       playTone(659, 987);
       try { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      histPushView(snapshotView());
     };
     window.openBoardFromDone = function () {
       var bs = document.getElementById('boardSection');
       if (!bs) return;
       bs.style.display = 'block';
+      histBoardFocus = true;
       refreshBoard();
       playTone(659, 987);
       try { bs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      histPushView(snapshotView());
     };
 
     // ── 방문 로그: 같은 세션에서는 1회만 (실패해도 게임 진행에 영향 없음) ──
@@ -6524,7 +6738,7 @@
       el.className = 'bm-msg' + (text ? ' on ' + (kind || 'ok') : '');
       el.textContent = text || '';
     }
-    window.openMasterPanel = function () {
+    function openMasterPanelDOM() {
       var ov = document.getElementById('bmOverlay');
       if (!ov) return;
       ov.classList.add('on');
@@ -6545,14 +6759,25 @@
       if (bodyEl) bodyEl.style.display = 'none';
       var inp = document.getElementById('bmPin');
       if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 80); }
+    }
+    window.openMasterPanel = function () {
+      histBoardFocus = true;
+      openMasterPanelDOM();
+      histPushView(snapshotView());
     };
-    window.closeMasterPanel = function () {
+    function closeMasterPanelDOM() {
       var ov = document.getElementById('bmOverlay');
       if (!ov) return;
       ov.classList.remove('on');
       ov.setAttribute('aria-hidden', 'true');
       bmCancelDelete();
       bmSetMsg('', 'ok');
+    }
+    window.closeMasterPanel = function () {
+      if (HIST.applying) { closeMasterPanelDOM(); return; }
+      if (histCanBack()) { history.back(); return; }
+      closeMasterPanelDOM();
+      histReplaceView(snapshotView());
     };
     window.masterLogin = async function () {
       var inp = document.getElementById('bmPin');
@@ -6965,7 +7190,7 @@
       if (SHOP.detail) {
         const fresh = SHOP.bikes.filter(b => String(b.id) === String(SHOP.detail.id))[0];
         if (fresh) { SHOP.detail = fresh; renderDetail(fresh); }
-        else closeDetail();
+        else closeDetailDOM();
       }
       renderShop();
     }
@@ -7122,7 +7347,7 @@
     })();
 
     // ── 상세 판매창 ──
-    window.openDetail = function () {
+    function openDetailDOM() {
       const rows = shopRows();
       const b = rows[SHOP.idx];
       if (!b) return;
@@ -7133,14 +7358,23 @@
       document.getElementById('dtPanel').classList.add('on');
       document.getElementById('roomScroll').scrollTop = 0;
       try { playTone(720, 980); } catch (e) {}
+    }
+    window.openDetail = function () {
+      openDetailDOM();
+      histPushView(snapshotView());
     };
 
-    window.closeDetail = function () {
+    function closeDetailDOM() {
       SHOP.detail = null;
-      document.getElementById('dtPanel').classList.remove('on');
-      document.getElementById('ttWrap').classList.remove('tt-off');
-      document.getElementById('roomScroll').scrollTop = 0;
-      try { playTone(540, 660); } catch (e) {}
+      var dp = document.getElementById('dtPanel'); if (dp) dp.classList.remove('on');
+      var tw = document.getElementById('ttWrap'); if (tw) tw.classList.remove('tt-off');
+      var rs = document.getElementById('roomScroll'); if (rs) rs.scrollTop = 0;
+    }
+    window.closeDetail = function () {
+      if (HIST.applying) { closeDetailDOM(); return; }
+      if (histCanBack()) { history.back(); return; }
+      closeDetailDOM();
+      histReplaceView(snapshotView());
     };
 
     function renderDetail(b) {
@@ -7275,33 +7509,32 @@
 
     // 쇼룸 → 샘플바이크 모바일 샵 대문(cinemaEnd)
     window.backToSampleDoor = function () {
-      closeShopRoom();
       try { playTone(523, 659); } catch (e) {}
-      if (cinemaEl) {
-        cinemaEl.classList.add('on');
-        cinemaEl.setAttribute('aria-hidden', 'false');
-        document.documentElement.style.overflow = 'hidden';
-        document.body.style.overflow = 'hidden';
-        cinemaEnd.classList.add('show');
-        cinemaSkip.classList.add('hidden');
-        window.shopPreview = true;
-        try { showShopCardIfNeeded(); } catch (e) {}
-        try { cinemaEnd.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+      var cur = histCurrentState();
+      // 바로 앞 칸이 샵 대문(엔딩)이면 히스토리 한 칸을 되돌린다
+      if (cur && cur.from && cur.from.ov === 'cinemaEnd' && typeof cur.i === 'number' && cur.i > 0) {
+        history.back();
+        return;
       }
+      closeShopRoomDOM();
+      openCinemaEndDOM();
+      histPushView(snapshotView());
     };
 
     // 쇼룸 → 시뮬레이터 첫 대문(title)
     window.backToSimTitle = function () {
-      closeShopRoom();
       try { playTone(523, 392); } catch (e) {}
+      closeShopRoomDOM();
       resetGame('title');
+      histBoardFocus = false;
       try {
         const st = document.querySelector('.stage');
         if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e) {}
+      histPushView(snapshotView());
     };
 
-    window.openShopRoom = function () {
+    function openShopRoomDOM() {
       const room = document.getElementById('shopRoom');
       if (!room) return;
       room.classList.add('open');
@@ -7313,16 +7546,27 @@
       const top = document.getElementById('rmTop');
       if (top) top.scrollTop = 0;
       refreshShop();
+    }
+    window.openShopRoom = function () {
+      openShopRoomDOM();
+      histPushView(snapshotView());
     };
 
-    window.closeShopRoom = function () {
+    function closeShopRoomDOM() {
       const room = document.getElementById('shopRoom');
       if (!room) return;
-      closeInquiry();
-      closeAdmin();
+      closeInquiryDOM();
+      closeAdminDOM();
+      closeDetailDOM();
       room.classList.remove('open');
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
+    }
+    window.closeShopRoom = function () {
+      if (HIST.applying) { closeShopRoomDOM(); return; }
+      if (histCanBack()) { history.back(); return; }
+      closeShopRoomDOM();
+      histReplaceView(snapshotView());
     };
 
     async function refreshShop() {
@@ -7346,7 +7590,7 @@
     }
 
     // ── 문의 작성 ──
-    window.openInquiry = function (index) {
+    function openInquiryDOM(index) {
       const bike = (index !== null && index !== undefined && SHOP.bikes[index]) || null;
       SHOP.inqBikeId = bike ? index : null;
       const sel = document.getElementById('inqBike');
@@ -7360,6 +7604,10 @@
       document.getElementById('inqErr').className = 'f-err';
       document.getElementById('inqSheet').classList.add('open');
       try { playTone(587, 784); } catch (e) {}
+    }
+    window.openInquiry = function (index) {
+      openInquiryDOM(index);
+      histPushView(snapshotView());
     };
 
     window.openInquiryForDetail = function () {
@@ -7378,9 +7626,15 @@
       label.textContent = text;
     };
 
-    window.closeInquiry = function () {
+    function closeInquiryDOM() {
       const sheet = document.getElementById('inqSheet');
       if (sheet) sheet.classList.remove('open');
+    }
+    window.closeInquiry = function () {
+      if (HIST.applying) { closeInquiryDOM(); return; }
+      if (histCanBack()) { history.back(); return; }
+      closeInquiryDOM();
+      histReplaceView(snapshotView());
     };
 
     window.setInquirySecret = function (secret) {
@@ -7458,14 +7712,18 @@
       pad.dataset.ready = '1';
     }
 
-    window.openAdminPin = function () {
-      if (window.shopExampleMode) return shopExampleBlock();
+    function openAdminPinDOM() {
       const layer = document.getElementById('adminLayer');
       if (!layer) return;
       layer.classList.add('open');
       document.getElementById('admBody').scrollTop = 0;
       if (SHOP.pin) adminEnter();
       else showPinScreen();
+    }
+    window.openAdminPin = function () {
+      if (window.shopExampleMode) return shopExampleBlock();
+      openAdminPinDOM();
+      histPushView(snapshotView());
     };
 
     function showPinScreen() {
@@ -7524,9 +7782,15 @@
       }
     }
 
-    window.closeAdmin = function () {
+    function closeAdminDOM() {
       const layer = document.getElementById('adminLayer');
       if (layer) layer.classList.remove('open');
+    }
+    window.closeAdmin = function () {
+      if (HIST.applying) { closeAdminDOM(); return; }
+      if (histCanBack()) { history.back(); return; }
+      closeAdminDOM();
+      histReplaceView(snapshotView());
     };
 
     window.adminLogout = function () {
@@ -7942,7 +8206,7 @@
     // 모바일 첫 로딩을 가볍게 하려고 실제 mp4 파일로 두었고, 재생이 안 되는 기기에서는
     // 아래 startIntroFilm 의 2.5초 폴백이 엔딩 화면으로 넘겨 막히지 않게 한다.
 
-    window.startIntroFilm = function () {
+    function startIntroFilmDOM() {
       if (!cinemaEl || !cinemaVideo) return;
       cinemaDone = false;
       try { stopAllSfx(); } catch (e) {}
@@ -7972,6 +8236,10 @@
         cinemaFallback = null;
         if (!started && !(cinemaVideo.currentTime > 0)) cinemaFinish();
       }, 2500);
+    }
+    window.startIntroFilm = function () {
+      startIntroFilmDOM();
+      histPushView(snapshotView());
     };
 
     function cinemaFinish() {
@@ -7984,6 +8252,25 @@
       cinemaEnd.classList.add('show');
       window.shopPreview = true;
       try { showShopCardIfNeeded(); } catch (e) {}
+      histReplaceView(snapshotView());  // 영상→엔딩은 같은 칸에서 갱신(뒤로가기 한 번이면 앞 화면)
+    }
+
+    // 쇼룸의 '← 샵 대문으로'처럼 샵 대문(엔딩)을 바로 열 때
+    function openCinemaEndDOM() {
+      if (!cinemaEl) return;
+      closeCinemaDOM();
+      cinemaDone = true;
+      cinemaEl.classList.add('on');
+      cinemaEl.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      cinemaEnd.classList.add('show');
+      cinemaEnd.classList.remove('note-open');
+      if (ceNote) ceNote.classList.remove('show');
+      cinemaSkip.classList.add('hidden');
+      window.shopPreview = true;
+      try { showShopCardIfNeeded(); } catch (e) {}
+      try { cinemaEnd.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
     }
 
     window.skipIntroFilm = function () {
@@ -7991,7 +8278,7 @@
       cinemaFinish();
     };
 
-    window.closeCinema = function () {
+    function closeCinemaDOM() {
       if (!cinemaEl) return;
       cinemaEl.classList.remove('on');
       cinemaEl.setAttribute('aria-hidden', 'true');
@@ -8002,17 +8289,21 @@
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
       cinemaDone = false;
-    };
+      if (cinemaFallback) { clearTimeout(cinemaFallback); cinemaFallback = null; }
+    }
+    window.closeCinema = closeCinemaDOM;
 
     window.cinemaRestart = function () {
-      closeCinema();
+      closeCinemaDOM();
       window.shopPreview = false;
       try { showShopCardIfNeeded(); } catch (e) {}
       resetGame();
+      histBoardFocus = false;
       try {
         const st = document.querySelector('.stage');
         if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e) {}
+      histPushView(snapshotView());
     };
 
     window.cinemaExpansion = function () {
@@ -8031,22 +8322,34 @@
     };
 
     window.cinemaShowroom = function () {
-      closeCinema();
+      closeCinemaDOM();
       try { playTone(659, 987); } catch (e) {}
-      setTimeout(() => { try { openShopRoom(); } catch (e) {} }, 90);
+      histBoardFocus = false;
+      var before = histCurrentState();
+      var beforeKey = before ? (before.k + '#' + before.i) : '';
+      setTimeout(() => {
+        try {
+          var now = histCurrentState();
+          if ((now ? (now.k + '#' + now.i) : '') !== beforeKey) return; // 그사이 뒤로가기로 이동했으면 취소
+          openShopRoomDOM();
+          histPushView(snapshotView());
+        } catch (e) {}
+      }, 90);
     };
 
     // 샘플바이크 엔딩 → 시뮬레이터 첫 대문(4종 랜덤 title)
     window.cinemaToTitle = function () {
-      closeCinema();
+      closeCinemaDOM();
       window.shopPreview = false;
       try { showShopCardIfNeeded(); } catch (e) {}
       try { playTone(523, 392); } catch (e) {}
       resetGame('title');
+      histBoardFocus = false;
       try {
         const st = document.querySelector('.stage');
         if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e) {}
+      histPushView(snapshotView());
     };
 
     if (cinemaVideo) {
@@ -8054,6 +8357,25 @@
       // 코덱·로드 실패해도 엔딩 화면으로는 넘어가게
       cinemaVideo.addEventListener('error', cinemaFinish);
     }
+
+    // ══════════════════════════════════════════════════════════════
+    //  히스토리 시작 — 초기 화면(대문)을 replaceState 로 시작 칸으로 지정하고
+    //  popstate(뒤로가기·앞으로가기) 이벤트를 등록한다.
+    // ══════════════════════════════════════════════════════════════
+    (function initHistory() {
+      try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+      HIST.ready = true;
+      var v = snapshotView();
+      try { history.replaceState(histStateFor(v, 0, null), '', histUrlFor(v)); } catch (e) {}
+    })();
+    window.addEventListener('popstate', function (ev) {
+      var st = ev && ev.state;
+      if (st && st.rdq === 1 && st.v) { applyView(st.v); return; }
+      // 우리가 쌓은 칸이 아닌 자리(처음 문서·외부 해시)로 오면 대문 화면으로 되돌린다
+      var v = { step: 'title', board: false, ov: null, bsub: null, titleIdx: titleVariantIdx };
+      applyView(v);
+      try { history.replaceState(histStateFor(v, 0, null), '', histUrlFor(v)); } catch (e) {}
+    });
   </script>
 </body>
 </html>
