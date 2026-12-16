@@ -6925,6 +6925,13 @@
     };
 
     async function refreshShop() {
+      // GitHub Pages(정적 배포)에는 Flask 백엔드가 없어 api/shop/load 가 늘 404 다.
+      // 이미 shopBoot() 가 예시 샘플을 채웠으니 요청 없이 그대로 둔다(콘솔 오류·대기 없음).
+      if (/\.github\.io$/i.test(location.hostname)) {
+        if (!SHOP.bikes.length) applyShopState(null);
+        else renderShopStatus();
+        return;
+      }
       try {
         const res = await fetch('api/shop/load');
         if (!res.ok) throw new Error('http ' + res.status);
