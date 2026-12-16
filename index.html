@@ -891,6 +891,77 @@
       backdrop-filter: blur(6px);
     }
     .title-test-btn:active { transform: translateY(1px); }
+    /* ── 대문 4종 넘김 컨트롤 — ‹ ● ○ ○ ○ › (화면 터치=체험 시작과 겹치지 않게 stopPropagation) ── */
+    .title-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      cursor: default;
+    }
+    .tn-arrow {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0 2px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 14, 23, 0.62);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .tn-arrow:active { transform: translateY(1px); background: rgba(255, 255, 255, 0.14); }
+    .tn-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1 1 auto;
+    }
+    .tn-dot {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .tn-dot::before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      background: transparent;
+      transition: width 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .tn-dot.on::before {
+      width: 20px;
+      border-color: #5eead4;
+      background: #2ac1bc;
+      box-shadow: 0 0 8px rgba(42, 193, 188, 0.8);
+    }
+    .tn-swap { animation: tnSwap 0.26s ease both; }
+    @keyframes tnSwap {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
     /* 
        대문 단계에서는 상단 안내 배너를 잠시 숨긴다.
        배너(약 180px) + 100dvh 스테이지가 겹치면 대문 아래 버튼이 화면 밖으로 밀려서,
@@ -3353,6 +3424,12 @@
         <span class="title-teaser">🚧 V2 실전판(맵·다중배차) 준비 중</span>
         <div class="title-cta">👆 화면을 터치해 체험 시작하기</div>
         <button class="title-board-link" id="titleBoardBtn" type="button" onclick="event.stopPropagation(); openBoardFromTitle(event)">💬 게시판 바로가기</button>
+        <!-- 4종 대문 넘김 — 점을 눌러도 그 대문으로 바로 간다 (기존 랜덤 오픈은 그대로) -->
+        <div class="title-nav" id="titleNav" role="group" aria-label="대문 4가지 넘겨보기" onclick="event.stopPropagation();">
+          <button class="tn-arrow" id="titlePrevBtn" type="button" aria-label="이전 대문" onclick="event.stopPropagation(); cycleTitleVariant(-1)">‹</button>
+          <div class="tn-dots" id="titleDots"></div>
+          <button class="tn-arrow" id="titleNextBtn" type="button" aria-label="다음 대문" onclick="event.stopPropagation(); cycleTitleVariant(1)">›</button>
+        </div>
         <!-- [TEST ONLY] 인트로·샘플바이크 샵 바로 보기 (테스트용) — 실제 배포 때 이 버튼 한 줄(+위 CSS)만 지우면 됩니다 -->
         <button class="title-test-btn" id="titleTestBtn" type="button" onclick="event.stopPropagation(); startFromTitleTest()">🎬 인트로·샘플바이크 샵 보기 (테스트용)</button>
         <!-- [TEST ONLY] 끝 -->
@@ -4086,7 +4163,8 @@
     <!-- ── 샘플바이크 시네마 인트로 · 엔딩 (모의 정산 [확인] → 영상 → 모바일 샵 대문) ── -->
     <div class="cinema" id="cinema" aria-hidden="true">
       <div class="cinema-film" id="cinemaFilm">
-        <video class="cinema-video" id="cinemaVideo" poster="sample-bike-sign.jpg" src="intro-sample-bike.mp4" playsinline webkit-playsinline preload="metadata"></video>
+        <!-- poster 는 영상 0.0초 첫 프레임(intro-poster.jpg) — 인트로가 열리는 순간 간판 사진이 비치지 않게 한다 -->
+        <video class="cinema-video" id="cinemaVideo" poster="intro-poster.jpg" src="intro-sample-bike.mp4" playsinline webkit-playsinline preload="metadata"></video>
         <button class="cinema-skip" id="cinemaSkip" type="button" onclick="skipIntroFilm()">건너뛰기 ›</button>
       </div>
 
@@ -4325,6 +4403,7 @@
 
     (function preloadScenes() {
       const imgs = [
+        'intro-poster.jpg', // 인트로 영상 포스터(0.0초 프레임) — 엉뚱한 사진이 먼지 비치지 않게 미리 받아 둔다
         'scene-hand.png',
         'scene-store-door.png', 'scene-store-empty.png', 'scene-store.png',
         'scene-store-male.png', 'scene-store-cook.png', 'scene-store-cook-pickup.png',
@@ -4427,15 +4506,92 @@
       return Math.floor(Math.random() * TITLE_VARIANTS.length);
     }
     const TITLE_VARIANT = TITLE_VARIANTS[pickTitleVariantIndex()];
+    // 현재 보고 있는 대문 번호 — 처음 값은 랜덤(또는 ?title=)에서 시작하고,
+    // 그 뒤로는 하단 넘김 버튼(‹ ● ○ ○ ○ ›)으로만 바뀐다.
+    let titleVariantIdx = TITLE_VARIANTS.indexOf(TITLE_VARIANT);
+    if (titleVariantIdx < 0) titleVariantIdx = 0;
+    let titleDotsBuilt = false;
 
-    function applyTitleVariant() {
+    // 네 장 모두 미리 받아 두어 넘길 때 사진이 비지 않게 한다
+    (function preloadTitleVariants() {
+      TITLE_VARIANTS.forEach(v => { const i = new Image(); i.src = v.img; });
+    })();
+
+    function buildTitleDots() {
+      const dots = document.getElementById('titleDots');
+      if (!dots || titleDotsBuilt) return;
+      dots.innerHTML = '';
+      TITLE_VARIANTS.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tn-dot';
+        b.dataset.idx = String(i);
+        b.setAttribute('aria-label', (i + 1) + '번 대문 — ' + v.head);
+        b.addEventListener('click', ev => {
+          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+          selectTitleVariant(i);
+        });
+        dots.appendChild(b);
+      });
+      titleDotsBuilt = true;
+    }
+
+    function syncTitleDots() {
+      const dots = document.getElementById('titleDots');
+      if (!dots) return;
+      Array.prototype.forEach.call(dots.children, (d, i) => {
+        d.classList.toggle('on', i === titleVariantIdx);
+        if (i === titleVariantIdx) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+      const nav = document.getElementById('titleNav');
+      if (nav) nav.setAttribute('aria-label', '대문 ' + (titleVariantIdx + 1) + ' / ' + TITLE_VARIANTS.length + ' — 넘겨보기');
+    }
+
+    function applyTitleVariant(moved) {
+      const v = TITLE_VARIANTS[titleVariantIdx] || TITLE_VARIANTS[0];
       const h1 = document.getElementById('titleH1');
       const desc = document.getElementById('titleDesc');
-      if (h1) h1.textContent = TITLE_VARIANT.head;
-      if (desc) desc.textContent = TITLE_VARIANT.desc;
-      if (sceneImg.getAttribute('src') !== TITLE_VARIANT.img) sceneImg.src = TITLE_VARIANT.img;
+      if (h1) h1.textContent = v.head;
+      if (desc) desc.textContent = v.desc;
+      if (sceneImg.getAttribute('src') !== v.img) sceneImg.src = v.img;
       sceneImg.style.objectPosition = 'center 46%';
+      buildTitleDots();
+      syncTitleDots();
+      if (moved) {
+        [h1, desc].forEach(el => {
+          if (!el) return;
+          el.classList.remove('tn-swap');
+          void el.offsetWidth;
+          el.classList.add('tn-swap');
+        });
+      }
     }
+
+    // 대문 넘김 — 점·화살표가 이 함수를 부른다. 화면 터치(체험 시작)로 번지지 않게 각 버튼이 stopPropagation.
+    function selectTitleVariant(i) {
+      const n = TITLE_VARIANTS.length;
+      const next = ((Number(i) % n) + n) % n;
+      if (next === titleVariantIdx) { syncTitleDots(); return; }
+      titleVariantIdx = next;
+      applyTitleVariant(true);
+      try { playTone(587, 784); } catch (e) {}
+    }
+    window.selectTitleVariant = selectTitleVariant;
+    window.cycleTitleVariant = function (dir) {
+      selectTitleVariant(titleVariantIdx + (dir < 0 ? -1 : 1));
+    };
+
+    // PC에서는 좌우 방향키로도 넘길 수 있게 (게시판 입력 중에는 건드리지 않는다)
+    document.addEventListener('keydown', ev => {
+      if (step !== 'title') return;
+      const t = ev.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      const bs = document.getElementById('boardSection');
+      if (bs && bs.style.display === 'block') return;
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); window.cycleTitleVariant(-1); }
+      else if (ev.key === 'ArrowRight') { ev.preventDefault(); window.cycleTitleVariant(1); }
+    });
 
     // ── 대문 상단 '배달 입문 시뮬레이터' 배지 비밀 제스처 ──
     // 1.2초 안에 3번 연속 탭하면 어떤 대문이 떠 있든 완료(모의 정산) 화면으로 직행한다.
