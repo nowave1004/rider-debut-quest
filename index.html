@@ -3518,6 +3518,7 @@
     }
     body { background: #F7F6F2; color: #1F2A44; }
     body.title-mode { background: #F5FFFC; }
+    body.title-mode.board-open { background: #F7F6F2; }
 
     /* ── ① 대문: 연민트 그라데이션 + 딥 네이비/화이트 버튼 ── */
     .title-overlay { background: linear-gradient(180deg, #F5FFFC 0%, #D7F5EE 100%); color: #1F2A44; }
@@ -5639,6 +5640,7 @@
         }
         step = v.step || 'title';
         renderPhone();
+        document.body.classList.toggle('board-open', !!(v.board && v.step === 'title'));
 
         // 4) 게시판 표시·스크롤
         var bs = document.getElementById('boardSection');
@@ -5682,6 +5684,7 @@
 
     function renderPhone() {
       document.body.classList.toggle('title-mode', step === 'title');
+      document.body.classList.remove('board-open');
       if (timerId) { clearInterval(timerId); timerId = null; }
       if (rideTimer) { clearTimeout(rideTimer); rideTimer = null; }
       if (popTimer) { clearTimeout(popTimer); popTimer = null; }
@@ -7168,6 +7171,7 @@
       var bs = document.getElementById('boardSection');
       if (!bs) return;
       bs.style.display = 'block';
+      document.body.classList.add('board-open');
       histBoardFocus = true;
       try { showShopCardIfNeeded(); } catch (e) {}
       refreshBoard();
