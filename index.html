@@ -1410,6 +1410,110 @@
     }
     .p-done .p-btn.ghost { margin-top: 8px; }
 
+    /* ── 호야네 폰가게 광고 오버레이 (완료 → 재체험 전환) ── */
+    .ad-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at 50% 38%, rgba(12, 26, 52, 0.92), rgba(2, 5, 12, 0.97) 62%);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    .ad-overlay.show { opacity: 1; visibility: visible; }
+    body.ad-open { overflow: hidden; }
+    .ad-shell {
+      position: relative;
+      width: min(92vw, 430px, 92vh * 9 / 16);
+      max-height: 92vh;
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      border: 3px solid #47516b;
+      background: #000;
+      overflow: hidden;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.07) inset;
+      transform: scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ad-overlay.show .ad-shell { transform: scale(1); }
+    .ad-shell video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .ad-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #dbe3ef;
+    }
+    .ad-skip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(6, 10, 20, 0.62);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      opacity: 0.92;
+      transition: background 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
+    }
+    .ad-skip:hover { background: rgba(6, 10, 20, 0.85); opacity: 1; transform: scale(1.03); }
+    .ad-sound {
+      position: absolute;
+      bottom: 18px;
+      right: 12px;
+      z-index: 2;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      background: rgba(6, 10, 20, 0.66);
+      color: #ffe6b5;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .ad-sound:hover { background: rgba(30, 20, 4, 0.85); border-color: #fbbf24; }
+    .ad-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .ad-bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      transition: width 0.15s linear;
+    }
+
     /* Gate & Guide */
     .gate-card {
       background: var(--surface);
@@ -1647,7 +1751,7 @@
     .cn-btn:active { background: rgba(42,193,188,0.35); }
     .cn-hint { font-size: 9px; font-weight: 800; color: #94a3b8; letter-spacing: 0.2px; }
 
-    /* ── 90바이크 파트너 카드 ── */
+    /* ── 샘플바이크 파트너 카드 ── */
     .shop-card {
       display: none;
       margin: 16px 10px 0;
@@ -1726,6 +1830,92 @@
       padding: 3px 8px;
       border-radius: 7px;
     }
+    /* 예시 모드: 실제 연결이 없는 버튼 */
+    .ex-off, .ex-off:active {
+      background: #262a35 !important;
+      border: 1px dashed #4b5263 !important;
+      color: #98a1b0 !important;
+      box-shadow: none !important;
+      opacity: 0.78;
+      cursor: not-allowed !important;
+      filter: grayscale(0.55);
+      pointer-events: none;
+    }
+    .sc-tel-element-note { display: none; }
+
+    /* 스마트폰 터치(cover) 화면의 '← 대문으로' */
+    .cover-back-row {
+      position: absolute;
+      left: 14px;
+      top: calc(56px + env(safe-area-inset-top));
+      z-index: 12;
+      display: none;
+    }
+    .cover-back-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(8, 10, 16, 0.62);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      color: #e9eef7;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cover-back-btn:active { transform: translateY(1px); }
+
+    /* 쇼룸 예시 모드 안내 + 돌아가기 */
+    .rm-example {
+      margin: 9px 12px 0;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.10);
+      text-align: left;
+    }
+    .rm-ex-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.22);
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      vertical-align: 1px;
+    }
+    .rm-ex-txt {
+      display: inline;
+      margin-left: 5px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #ffe9b0;
+      font-weight: 700;
+      word-break: keep-all;
+    }
+    .rm-ex-nav { display: flex; gap: 6px; margin-top: 8px; }
+    .rm-ex-btn {
+      flex: 1 1 0;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid #3a4152;
+      background: #1b1f2a;
+      color: #dfe6f2;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rm-ex-btn.home {
+      background: linear-gradient(135deg, #2AC1BC, #18A49F);
+      border-color: rgba(42, 193, 188, 0.55);
+      color: #06211f;
+    }
+    .rm-ex-btn:active { transform: translateY(1px); }
+
     .sc-tel {
       position: relative;
       display: flex;
@@ -1815,7 +2005,7 @@
     }
     .sc-room:active { transform: translateY(1px); }
 
-    /* ── 90바이크 쇼룸 (모바일 한 손 · 3D 회전판) ── */
+    /* ── 샘플바이크 쇼룸 (모바일 한 손 · 3D 회전판 · 예시 모드) ── */
     .room { position: fixed; inset: 0; z-index: 60; display: none; background: #0b0d12; }
     .room.open { display: flex; flex-direction: column; }
 
@@ -2564,7 +2754,7 @@
     .pin-help { display: none; margin-top: 10px; text-align: left; padding: 12px; border-radius: 12px; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.35); color: #ffe9b0; font-size: 12px; line-height: 1.6; }
     .pin-help.open { display: block; }
     .pin-help b { color: #fff; }
-    /* ── 90바이크 시네마 인트로 · 엔딩 ── */
+    /* ── 시네마 인트로 · 샘플바이크 엔딩 ── */
     .p-btn-confirm {
       background: linear-gradient(135deg, #2AC1BC, #18A49F);
       letter-spacing: 1.5px;
@@ -2649,7 +2839,7 @@
     .ce-signbg {
       position: absolute;
       inset: -24px;
-      background: url('90bike-sign.jpg') center 42% / cover no-repeat;
+      background: url('sample-bike-sign.jpg') center 42% / cover no-repeat;
       filter: blur(28px) brightness(0.4) saturate(0.8);
       transform: scale(1.12);
     }
@@ -2687,6 +2877,7 @@
     .cinema-end.show .ce-btn:nth-child(1) { animation: ceUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both 0.32s; }
     .cinema-end.show .ce-btn:nth-child(2) { animation: ceUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both 0.42s; }
     .cinema-end.show .ce-btn:nth-child(3) { animation: ceUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both 0.52s; }
+    .cinema-end.show .ce-btn:nth-child(4) { animation: ceUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both 0.6s; }
     @keyframes ceUp {
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
@@ -2759,6 +2950,11 @@
       background: linear-gradient(135deg, #f2543f, #c9331f);
       border-color: rgba(255, 196, 170, 0.45);
       box-shadow: 0 10px 26px rgba(242, 84, 63, 0.28);
+    }
+    .ce-btn.ghost {
+      background: #10141c;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #c8d2e2;
     }
     .ce-pill {
       display: inline-block;
@@ -3142,7 +3338,12 @@
       </div>
 
       <div class="top-back-row" id="topBackRow">
-        <button class="top-back-btn" type="button" onclick="goBackStep()">← 이전 단계</button>
+        <button class="top-back-btn" id="topBackBtn" type="button" onclick="goBackStep()">← 이전 단계</button>
+      </div>
+
+      <!-- 스마트폰 터치(cover) 화면에서 4종 랜덤 대문으로 -->
+      <div class="cover-back-row" id="coverBackRow">
+        <button class="cover-back-btn" type="button" onclick="backToTitle()">← 대문으로</button>
       </div>
 
       <div class="speech-bubble" id="speechBubble"></div>
@@ -3154,8 +3355,8 @@
         <span class="title-teaser">🚧 V2 실전판(맵·다중배차) 준비 중</span>
         <div class="title-cta">👆 화면을 터치해 체험 시작하기</div>
         <button class="title-board-link" id="titleBoardBtn" type="button" onclick="event.stopPropagation(); openBoardFromTitle(event)">💬 게시판 바로가기</button>
-        <!-- [TEST ONLY] 인트로·90쇼룸 바로 보기 (테스트용) — 실제 배포 때 이 버튼 한 줄(+위 CSS)만 지우면 됩니다 -->
-        <button class="title-test-btn" id="titleTestBtn" type="button" onclick="event.stopPropagation(); startFromTitleTest()">🎬 인트로·90쇼룸 바로 보기 (테스트용)</button>
+        <!-- [TEST ONLY] 인트로·샘플바이크 샵 바로 보기 (테스트용) — 실제 배포 때 이 버튼 한 줄(+위 CSS)만 지우면 됩니다 -->
+        <button class="title-test-btn" id="titleTestBtn" type="button" onclick="event.stopPropagation(); startFromTitleTest()">🎬 인트로·샘플바이크 샵 보기 (테스트용)</button>
         <!-- [TEST ONLY] 끝 -->
       </div>
 
@@ -3250,12 +3451,12 @@
 
     <section class="shop-card" id="shopCard">
       <div class="sc-top">
-        <div class="sc-logo">90</div>
+        <div class="sc-logo">SB</div>
         <div class="sc-id">
-          <div class="sc-name">90 BIKE MOTORS</div>
-          <div class="sc-brand">90바이크</div>
+          <div class="sc-name">SAMPLE BIKE</div>
+          <div class="sc-brand">샘플바이크 · 제휴 매장 예시</div>
         </div>
-        <div class="sc-badge">라이더 파트너</div>
+        <div class="sc-badge">가상 샘플</div>
       </div>
       <p class="sc-line">배달 오토바이, <b>수리·경정비·매입/판매</b>까지 한 곳에서</p>
       <div class="sc-tags">
@@ -3265,28 +3466,32 @@
         <span>보험처리 가능</span>
         <span>출장수리 가능</span>
       </div>
-      <button class="sc-room" type="button" onclick="openShopRoom()">🏍️ 90바이크 매물 쇼룸 · 문의</button>
-      <a class="sc-tel" href="tel:01079077707">📞 010-7907-7707</a>
-      <div class="sc-addr">📍 경남 양산시 평산남1길 10</div>
-      <div class="sc-note">점검·수리·매입 상담은 전화 한 통이면 됩니다. 평산동에서 배달하는 라이더가 소개하는 카드예요.</div>
+      <button class="sc-room" type="button" onclick="openShopRoom()">🏍️ 매물 쇼룸 둘러보기 (예시)</button>
+      <button class="sc-tel ex-off" type="button" disabled>📞 전화 걸기 (예시)</button>
+      <div class="sc-addr">📍 위치 보기 (예시)</div>
+      <div class="sc-note">이 카드는 시뮬레이터용 <b>가상 예시 매장</b>입니다. 실제 매장·연락처·위치와 연결되지 않습니다.</div>
     </section>
 
-    <!-- ── 90바이크 모바일 쇼룸 (3D 회전판 + 상세 판매창) ── -->
-    <div class="room" id="shopRoom" role="dialog" aria-label="90바이크 매물 쇼룸">
+    <!-- ── 샘플바이크 모바일 쇼룸 (3D 회전판 + 상세 판매창 · 예시 모드) ── -->
+    <div class="room" id="shopRoom" role="dialog" aria-label="샘플바이크 매물 쇼룸 (예시)">
 
       <!-- 상단 고정 영역: 스크롤해도 늘 붙어 있는 헤더·전화·안내·상태 필터 -->
       <div class="rm-top" id="rmTop">
         <div class="rm-hero-top">
-          <div class="rm-logo">90</div>
+          <div class="rm-logo">SB</div>
           <div class="rm-id">
-            <div class="rm-name">90 BIKE MOTORS</div>
-            <div class="rm-sub">90바이크 · 양산 평산동</div>
+            <div class="rm-name">SAMPLE BIKE</div>
+            <div class="rm-sub">샘플바이크 · 제휴 매장 예시 (가상 샘플)</div>
           </div>
-          <a class="rm-call" href="tel:01079077707">📞 010-7907-7707</a>
+          <button class="rm-call ex-off" type="button" disabled>📞 전화 (예시)</button>
           <button class="rm-x" type="button" onclick="closeShopRoom()" aria-label="쇼룸 닫기">✕</button>
         </div>
-        <div class="rm-notice" id="rmNotice">
-          <span class="ni">ℹ️</span><span>안내: 본 매물은 매장·타 채널에 동시 게재되어 판매되었을 수 있으니 방문·계약 전 확인 부탁드립니다.</span>
+        <div class="rm-example">
+          <span class="rm-ex-badge">예시 모드</span><span class="rm-ex-txt">3D 회전판만 둘러보는 가상 샘플 화면입니다. 전화·문의·매물 등록은 열려 있지 않아요.</span>
+          <div class="rm-ex-nav">
+            <button class="rm-ex-btn" type="button" onclick="backToSampleDoor()">← 샵 대문으로</button>
+            <button class="rm-ex-btn home" type="button" onclick="backToSimTitle()">🏠 시뮬레이터 첫 화면</button>
+          </div>
         </div>
         <div class="rm-filters" id="rmFilters">
           <button class="rm-chip on" type="button" data-f="전체" onclick="setShopFilter('전체')">전체</button>
@@ -3338,24 +3543,24 @@
             <div id="dtOwner"></div>
             <div class="dt-spec" id="dtSpec"></div>
             <div class="dt-memo" id="dtMemo"></div>
-            <button class="dt-ask" type="button" id="dtAsk" onclick="openInquiryForDetail()">💬 이 매물 구매·시승 문의</button>
+            <button class="dt-ask ex-off" type="button" id="dtAsk" disabled>💬 구매·시승 문의 (예시)</button>
           </div>
 
           <section class="qa">
             <div class="qa-head">💬 이 매물 Q&amp;A<span>비밀글은 사장님만 확인</span></div>
             <div id="qaList"></div>
-            <button class="qa-write" type="button" onclick="openInquiryForDetail()">✍️ 이 매물에 문의 남기기</button>
+            <button class="qa-write ex-off" type="button" disabled>✍️ 문의 남기기 (예시)</button>
           </section>
         </section>
 
-        <section class="rm-inq">
+        <section class="rm-inq" id="rmInqSection" hidden>
           <div class="rm-inq-head">📝 최근 문의 <span>사장님 답글이 달린 문의는 여기 바로 보여요</span></div>
           <div id="rmInqList"></div>
         </section>
 
         <footer class="rm-foot">
-          <button class="rm-admin" type="button" onclick="openAdminPin()">⚙️ 사장님 관리</button>
-          <div class="rm-foot-note">90바이크 · 경남 양산시 평산남1길 10 · 010-7907-7707<br/>문 닫힌 뒤에도 쇼룸은 24시간 열려 있어요 · 쇼룸 관리 담당: 이정석</div>
+          <button class="rm-admin ex-off" type="button" disabled>⚙️ 사장님 관리 (예시)</button>
+          <div class="rm-foot-note">샘플바이크 · 제휴 매장 예시 (가상 샘플)<br/>실제 매장·연락처·위치와 연결되지 않는 체험용 화면입니다</div>
         </footer>
       </div>
 
@@ -3365,7 +3570,7 @@
           <div class="sheet-grab"></div>
           <button class="sheet-x" type="button" onclick="closeInquiry()" aria-label="닫기">✕</button>
           <div class="sheet-title">💬 구매·시승 문의</div>
-          <div class="sheet-bike" id="inqBikeLabel">90바이크</div>
+          <div class="sheet-bike" id="inqBikeLabel">샘플바이크</div>
 
           <div class="f-field" style="margin-top:14px;">
             <label class="f-label" for="inqBike">관심 매물</label>
@@ -3394,14 +3599,14 @@
             <div class="f-hint">비밀글이면 내용·연락처·답글이 다른 방문자에게 보이지 않습니다. 공개글도 연락처는 가려서 보여 드려요.</div>
           </div>
           <div class="f-err" id="inqErr"></div>
-          <button class="f-save" id="inqSave" type="button" onclick="submitInquiry()">문의 남기기</button>
+          <button class="f-save ex-off" id="inqSave" type="button" disabled>문의 남기기 (예시)</button>
         </div>
       </div>
 
       <!-- 사장님 관리 -->
       <div class="adm" id="adminLayer">
         <div class="adm-head">
-          <div class="adm-title">⚙️ 사장님 관리<small id="admSub">90바이크 쇼룸</small></div>
+          <div class="adm-title">⚙️ 사장님 관리 (예시)<small id="admSub">샘플바이크 예시 쇼룸</small></div>
           <span class="sp"></span>
           <button class="adm-icon-btn" type="button" id="admLogout" style="display:none;" onclick="adminLogout()">로그아웃</button>
           <button class="adm-icon-btn" type="button" onclick="closeAdmin()">닫기</button>
@@ -3416,7 +3621,7 @@
             <div class="pin-pad" id="pinPad"></div>
             <button class="pin-help-btn" type="button" onclick="togglePinHelp()">🔑 비밀번호 초기화 안내</button>
             <div class="pin-help" id="pinHelp">
-              <b>비밀번호를 잊으셨나요?</b><br/>관리 담당자(이정석 님)에게 초기화를 요청하시면 기본 PIN(9090)으로 재설정해 드립니다.
+              <b>비밀번호를 잊으셨나요?</b><br/>예시 화면이라 관리 기능은 열리지 않습니다. 실제 운영용 쇼룸에서는 관리자에게 초기화를 요청합니다.
             </div>
           </div>
 
@@ -3536,14 +3741,14 @@
               <div class="adm-card">
                 <h4>🔑 비밀번호 초기화 안내</h4>
                 <div class="pin-help open" style="margin-top:0;">
-                  <b>비밀번호를 잊으셨나요?</b><br/>관리 담당자(이정석 님)에게 초기화를 요청하시면 기본 PIN(9090)으로 재설정해 드립니다.
+                  <b>비밀번호를 잊으셨나요?</b><br/>예시 화면이라 관리 기능은 열리지 않습니다. 실제 운영용 쇼룸에서는 관리자에게 초기화를 요청합니다.
                 </div>
               </div>
               <div class="adm-card">
                 <h4>ℹ️ 쇼룸 정보</h4>
                 <div class="ad-row-meta" style="font-size:11.5px; line-height:1.7;">
-                  90바이크 · 경남 양산시 평산남1길 10<br/>
-                  대표 전화 010-7907-7707<br/>
+                  샘플바이크 · 제휴 매장 예시 (가상 샘플)<br/>
+                  실제 연락처 없음 (체험용)<br/>
                   PIN 변경 <span id="pinChangedAt">-</span>
                 </div>
               </div>
@@ -3555,6 +3760,21 @@
       <div class="rm-toast" id="rmToast"></div>
     </div>
 
+
+    <!-- 호야네 폰가게 6.6초 광고 — 완료 화면 '다시 한 번 고?' 를 누르면 1회 재생되고,
+         끝나거나 SKIP · 오류면 곧바로 스마트폰 터치(cover) 화면으로 들어간다. -->
+    <div class="ad-overlay" id="adOverlay" role="dialog" aria-modal="true" aria-label="호야네 폰가게 광고">
+      <div class="ad-shell">
+        <video id="adVideo" playsinline webkit-playsinline muted preload="none"
+               disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate">
+          <source src="assets/hoyane-ad.mp4" type="video/mp4" />
+        </video>
+        <span class="ad-badge">AD · 호야네 폰가게</span>
+        <button class="ad-skip" id="adSkip" type="button" onclick="closeAdToCover(true)">SKIP ›</button>
+        <button class="ad-sound" id="adSound" type="button" onclick="toggleAdSound()">🔇 소리 켜기</button>
+        <div class="ad-bar"><span id="adBarFill"></span></div>
+      </div>
+    </div>
 
     <section class="board-section" id="boardSection">
       <div class="board-head">
@@ -3865,28 +4085,29 @@
     </div>
   </div>
 
-    <!-- ── 90바이크 시네마 인트로 · 엔딩 (모의 정산 [확인] → 영상 → 3가지 선택지) ── -->
+    <!-- ── 샘플바이크 시네마 인트로 · 엔딩 (모의 정산 [확인] → 영상 → 모바일 샵 대문) ── -->
     <div class="cinema" id="cinema" aria-hidden="true">
       <div class="cinema-film" id="cinemaFilm">
-        <video class="cinema-video" id="cinemaVideo" poster="90bike-sign.jpg" src="intro-90bike.mp4" playsinline webkit-playsinline preload="metadata"></video>
+        <video class="cinema-video" id="cinemaVideo" poster="sample-bike-sign.jpg" src="intro-sample-bike.mp4" playsinline webkit-playsinline preload="metadata"></video>
         <button class="cinema-skip" id="cinemaSkip" type="button" onclick="skipIntroFilm()">건너뛰기 ›</button>
       </div>
 
       <div class="cinema-end" id="cinemaEnd">
         <div class="ce-signwrap">
           <div class="ce-signbg"></div>
-          <img class="ce-sign" src="90bike-sign.jpg" alt="90 BIKE MOTORS 매장 간판" />
+          <img class="ce-sign" src="sample-bike-sign.jpg" alt="샘플바이크 매장 간판 (가상 예시)" />
         </div>
         <div class="ce-body">
           <div class="ce-kicker">배달의 끝에서 만나는 곳</div>
-          <h2 class="ce-title">90 BIKE MOTORS<small>90바이크 · 양산 평산동</small></h2>
+          <h2 class="ce-title">SAMPLE BIKE<small>샘플바이크 · 제휴 매장 예시 (가상 샘플)</small></h2>
           <div class="ce-metaline">수리 · 경정비 · 매입/판매 · 보험처리<br/>
-            📞 <a href="tel:01079077707">010-7907-7707</a> · 경남 양산시 평산남1길 10
+            실제 매장·연락처가 없는 <b>가상 예시</b> 화면입니다
           </div>
           <div class="ce-btns">
             <button class="ce-btn again" type="button" onclick="cinemaRestart()">🔄 배달 시뮬레이터 다시 하기</button>
             <button class="ce-btn next" type="button" onclick="cinemaExpansion()">🚀 확장판 바로가기<span class="ce-pill">준비 중</span></button>
-            <button class="ce-btn shop" type="button" onclick="cinemaShowroom()">🏍️ 90바이크 쇼룸 둘러보기</button>
+            <button class="ce-btn shop" type="button" onclick="cinemaShowroom()">🏍️ 쇼룸 둘러보기 (예시)</button>
+            <button class="ce-btn ghost" type="button" onclick="cinemaToTitle()">🏠 시뮬레이터 첫 대문으로</button>
           </div>
           <div class="ce-note" id="ceNote">
             <strong>🚀 V2 실전 시뮬레이터 — 준비 중</strong><br/>
@@ -3927,7 +4148,7 @@
     window.shopForced = false;
     try {
       const shopParam = new URLSearchParams(location.search).get('shop');
-      window.shopForced = String(shopParam || '').toLowerCase() === '90bike';
+      window.shopForced = String(shopParam || '').toLowerCase() === 'samplebike';
     } catch (e) { window.shopForced = false; }
     window.callAttempt = 0;
 
@@ -4087,6 +4308,8 @@
     const topBackRow = document.getElementById('topBackRow');
     const sparkleLayer = document.getElementById('sparkleLayer');
     const titleOverlay = document.getElementById('titleOverlay');
+    const coverBackRow = document.getElementById('coverBackRow');
+    const topBackBtn = document.getElementById('topBackBtn');
     const phoneScreen = document.getElementById('phoneScreen');
 
     // 폰 화면에서 배너 + 무대가 한 화면에 들어오도록 무대 높이를 맞춘다
@@ -4462,6 +4685,8 @@
       camOverlay.style.display = 'none';
       topBackRow.style.display = 'none';
       if (titleOverlay) titleOverlay.style.display = 'none';
+      if (coverBackRow) coverBackRow.style.display = 'none';
+      if (topBackBtn) topBackBtn.textContent = '← 이전 단계';
       if (gtaHud) gtaHud.classList.remove('title-tap');
       resetTitleTaps();
       if (sparkleLayer) { sparkleLayer.style.display = 'none'; sparkleLayer.innerHTML = ''; }
@@ -4484,6 +4709,7 @@
       } else if (step === 'cover') {
         sceneImg.style.objectPosition = '';
         sceneImg.src = 'scene-hand.png';
+        if (coverBackRow) coverBackRow.style.display = 'block';
         sceneImg.classList.remove('riding', 'hand-focus');
         hudDot.classList.remove('live');
         hudState.textContent = '배달 시작 전 · 화면을 눌러보세요';
@@ -4876,8 +5102,9 @@
             <div class="p-done-head"><span class="p-done-title">🎉 모의 배달 체험 완료!</span><span class="p-done-amount">가상 정산 <b>+4,200원</b></span></div>
             <div class="p-sub" style="color:#f8fafc; font-weight:700;">※ 본 체험은 연습용 가상 화면으로, 실제 수익·현금은 지급되지 않습니다.</div>
             <button class="p-btn p-btn-confirm" style="padding:12px; font-size:16px; margin-top:2px;" type="button" onclick="startIntroFilm()">확인</button>
-            <div class="p-hint">확인을 누르면 90바이크 시네마 인트로가 재생됩니다</div>
-            <button class="p-btn amber" type="button" onclick="beginFreshRun()">다시 한 번 고? 🚀</button>
+            <div class="p-hint">확인을 누르면 샘플바이크 시네마 인트로가 재생됩니다</div>
+            <div class="p-hint">누르면 짧은 광고 한 편이 재생된 뒤 첫 화면으로 돌아갑니다</div>
+            <button class="p-btn amber" type="button" onclick="playHoyaneAd()">다시 한 번 고? 🚀</button>
             <button class="p-btn ghost" type="button" onclick="openBoardFromDone()">💬 게시판에서 의견 남기기</button>
             <div class="p-hint">누르면 게시판으로 내려갑니다.</div>
           </div>
@@ -5121,6 +5348,7 @@
     };
 
     const prevMap = {
+      cover: 'title',
       home: 'cover',
       app_splash: 'home',
       ready: 'home',
@@ -5155,6 +5383,14 @@
       if (step === 'done') hudMoney.textContent = '₩ 0';
       step = prev;
       playTone(440, 392);
+      renderPhone();
+    };
+
+    // cover(스마트폰 터치) → 4종 랜덤 대문(title)
+    window.backToTitle = function () {
+      getAC();
+      playTone(523, 392);
+      step = 'title';
       renderPhone();
     };
 
@@ -5195,13 +5431,77 @@
       renderPhone();
     };
 
-    // 완료 화면 '다시 한 번 고? 🚀' → 대문을 건너뛰고 곧바로 첫 체험 화면(스마트폰을 누르는 화면)으로.
-    //  (호야네 가게 광고 오버레이는 법 검증에서 보류 → 광고 없이 바로 재시작)
-    window.beginFreshRun = function () {
+    // 완료 화면 '다시 한 번 고? 🚀' → 호야네 폰가게 광고 1회 → 첫 체험 화면(스마트폰을 누르는 화면).
+    //  광고는 무한 루프 없이 한 번만, SKIP·종료·오류 어느 쪽이든 cover 로 복원한다.
+    var adOpen = false;
+    var adClosed = false;
+    function adEls() {
+      return {
+        ov: document.getElementById('adOverlay'),
+        v: document.getElementById('adVideo'),
+        snd: document.getElementById('adSound'),
+        bar: document.getElementById('adBarFill')
+      };
+    }
+    function adUi() {
+      var e = adEls();
+      if (e.snd && e.v) e.snd.textContent = e.v.muted ? '🔇 소리 켜기' : '🔊 소리 끄기';
+    }
+    window.toggleAdSound = function () {
+      var e = adEls();
+      if (!e.v) return;
+      e.v.muted = !e.v.muted;
+      if (!e.v.muted && e.v.paused && adOpen) {
+        var p = e.v.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      adUi();
+    };
+    window.playHoyaneAd = function () {
+      var e = adEls();
       getAC();
       playTone(523, 659);
-      resetGame('cover');
+      if (!e.ov || !e.v) { resetGame('cover'); return; }
+      stopAllSfx();
+      adOpen = true;
+      adClosed = false;
+      e.v.muted = true;            // 자동재생 정책: 음소거로 시작
+      e.v.loop = false;            // 1회 재생
+      try { e.v.currentTime = 0; } catch (err) {}
+      if (e.bar) e.bar.style.width = '0%';
+      e.ov.classList.add('show');
+      document.body.classList.add('ad-open');
+      adUi();
+      var p = e.v.play();
+      if (p && p.catch) p.catch(function () {});
     };
+    window.closeAdToCover = function () {
+      var e = adEls();
+      if (!adOpen || adClosed) return;   // ended + SKIP 중복 실행 방지
+      adClosed = true;
+      adOpen = false;
+      if (e.v) {
+        try { e.v.pause(); } catch (err) {}
+        try { e.v.currentTime = 0; } catch (err) {}
+      }
+      if (e.ov) e.ov.classList.remove('show');
+      document.body.classList.remove('ad-open');
+      resetGame('cover');                // → 스마트폰 터치 화면
+    };
+    (function bindAd() {
+      var e = adEls();
+      if (!e.v) return;
+      e.v.addEventListener('ended', function () { closeAdToCover(); });
+      e.v.addEventListener('error', function () { closeAdToCover(); }); // 코덱·로드 실패해도 막히지 않게
+      e.v.addEventListener('timeupdate', function () {
+        if (!e.bar || !e.v.duration) return;
+        e.bar.style.width = Math.min(100, (e.v.currentTime / e.v.duration) * 100) + '%';
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && adOpen) closeAdToCover();
+      });
+      adUi();
+    })();
 
     let boardTag = '응원';
     window.pickBoardTag = function (t, btn) {
@@ -6113,7 +6413,7 @@
         bmSecretMsg('bmMasterMsg', '바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.', false);
       }
     };
-    // ── 90바이크 파트너 카드 (?shop=90bike 또는 엔딩 화면 미리보기) ──
+    // ── 샘플바이크 파트너 카드 (?shop=samplebike 또는 엔딩 화면 미리보기) ──
     function showShopCardIfNeeded() {
       const card = document.getElementById('shopCard');
       if (!card) return;
@@ -6177,21 +6477,21 @@
     logVisitOnce();
 
     // ══════════════════════════════════════════════════════════════
-    //  90바이크 쇼룸 · 3D 회전판 · 상세 판매창 · Q&A
+    //  샘플바이크 쇼룸(예시 모드) · 3D 회전판 · 상세 판매창 · Q&A
     // ══════════════════════════════════════════════════════════════
     // 시연용 예시 샘플 4대의 연출 정보 (사진 3장 · 주인 명찰)
     const SAMPLE_META = {
-      '혼다|포르자 750 (흰색)': { photos: ['bike-forza-1.jpg', 'bike-forza-2.jpg', 'bike-forza-3.jpg'], owner: '이정권' },
+      '혼다|포르자 750 (흰색)': { photos: ['bike-forza-1.jpg', 'bike-forza-2.jpg', 'bike-forza-3.jpg'], owner: '샘플 주인' },
       '야마하|X맥스 300': { photos: ['bike-xmax-1.jpg', 'bike-xmax-2.jpg', 'bike-xmax-3.jpg'], owner: '' },
       '혼다|PCX 125': { photos: ['bike-pcx-1.jpg', 'bike-pcx-2.jpg', 'bike-pcx-3.jpg'], owner: '' },
       '야마하|엔맥스 125': { photos: ['bike-nmax-1.jpg', 'bike-nmax-2.jpg', 'bike-nmax-3.jpg'], owner: '' }
     };
 
     const SHOP_SAMPLES = [
-      { id: 's1', sale_type: '중고', brand: '혼다', model: '포르자 750 (흰색)', year: 2021, cc: 745, mileage: 18400, price: 10000, price_text: '1억원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: '이정권 사장님 애마라 비쌈 😎 · 펄 화이트 풀옵션' },
+      { id: 's1', sale_type: '중고', brand: '혼다', model: '포르자 750 (흰색)', year: 2021, cc: 745, mileage: 18400, price: 10000, price_text: '1억원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: '풀옵션 펄 화이트 모델 · 연출용 가상 샘플 매물' },
       { id: 's2', sale_type: '중고', brand: '야마하', model: 'X맥스 300', year: 2023, cc: 292, mileage: 8700, price: 560, price_text: '560만원', doc_status: '폐지완료', status: '예약중', is_sample: true, memo: '무광 그레이 · 원주인 1인, 순정 상태. 고속 주행 안정감 좋은 맥시 스쿠터입니다.' },
       { id: 's3', sale_type: '중고', brand: '혼다', model: 'PCX 125', year: 2023, cc: 125, mileage: 12400, price: 285, price_text: '285만원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: '연료 1리터로 45km · 엔진 오일·브레이크 패드 신품 교체 완료. 배달용으로 바로 투입 가능.' },
-      { id: 's4', sale_type: '중고', brand: '야마하', model: '엔맥스 125', year: 2022, cc: 125, mileage: 18500, price: 265, price_text: '265만원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: 'ABS 모델 · 타이어 앞뒤 80% 이상. 좁은 골목 많은 평산동 배달에 편한 차체입니다.' }
+      { id: 's4', sale_type: '중고', brand: '야마하', model: '엔맥스 125', year: 2022, cc: 125, mileage: 18500, price: 265, price_text: '265만원', doc_status: '폐지완료', status: '판매중', is_sample: true, memo: 'ABS 모델 · 타이어 앞뒤 80% 이상. 좁은 골목이 많은 동네 배달에 편한 차체입니다.' }
     ];
 
     const SHOP = {
@@ -6277,7 +6577,7 @@
         el.innerHTML = '<span>🟢</span><b>' + SHOP.bikes.length + '대 매물 · 지금 상태 그대로 보여 드립니다</b>';
       } else {
         el.className = 'rm-status off';
-        el.innerHTML = '<span>🟡</span><b>쇼룸 서버 연결 대기 중 — 예시 샘플로 보여 드립니다</b>';
+        el.innerHTML = '<span>🟡</span><b>예시 샘플 매물 4대를 돌려 보는 화면입니다</b>';
       }
     }
 
@@ -6566,6 +6866,40 @@
       document.getElementById('roomScroll').scrollTop = 0;
     };
 
+    // 쇼룸은 항상 '예시 모드' — 3D 회전판만 열고 전화·문의·관리·매물 등록은 막는다.
+    window.shopExampleMode = true;
+    function shopExampleBlock() {
+      shopToast('예시 화면입니다. 실제 전화·문의·매물 등록은 연결되지 않아요.', true);
+    }
+
+    // 쇼룸 → 샘플바이크 모바일 샵 대문(cinemaEnd)
+    window.backToSampleDoor = function () {
+      closeShopRoom();
+      try { playTone(523, 659); } catch (e) {}
+      if (cinemaEl) {
+        cinemaEl.classList.add('on');
+        cinemaEl.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        cinemaEnd.classList.add('show');
+        cinemaSkip.classList.add('hidden');
+        window.shopPreview = true;
+        try { showShopCardIfNeeded(); } catch (e) {}
+        try { cinemaEnd.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+      }
+    };
+
+    // 쇼룸 → 시뮬레이터 첫 대문(title)
+    window.backToSimTitle = function () {
+      closeShopRoom();
+      try { playTone(523, 392); } catch (e) {}
+      resetGame('title');
+      try {
+        const st = document.querySelector('.stage');
+        if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {}
+    };
+
     window.openShopRoom = function () {
       const room = document.getElementById('shopRoom');
       if (!room) return;
@@ -6575,6 +6909,8 @@
       renderShop();
       const sc = document.getElementById('roomScroll');
       if (sc) sc.scrollTop = 0;
+      const top = document.getElementById('rmTop');
+      if (top) top.scrollTop = 0;
       refreshShop();
     };
 
@@ -6619,6 +6955,7 @@
     };
 
     window.openInquiryForDetail = function () {
+      if (window.shopExampleMode) return shopExampleBlock();
       const b = SHOP.detail;
       if (!b) return;
       const i = SHOP.bikes.indexOf(b);
@@ -6629,7 +6966,7 @@
       const sel = document.getElementById('inqBike');
       const label = document.getElementById('inqBikeLabel');
       if (!sel || !label) return;
-      const text = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '90바이크';
+      const text = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '샘플바이크';
       label.textContent = text;
     };
 
@@ -6646,6 +6983,7 @@
     };
 
     window.submitInquiry = async function () {
+      if (window.shopExampleMode) return shopExampleBlock();
       const errEl = document.getElementById('inqErr');
       const btn = document.getElementById('inqSave');
       const sel = document.getElementById('inqBike');
@@ -6713,6 +7051,7 @@
     }
 
     window.openAdminPin = function () {
+      if (window.shopExampleMode) return shopExampleBlock();
       const layer = document.getElementById('adminLayer');
       if (!layer) return;
       layer.classList.add('open');
@@ -6725,7 +7064,7 @@
       document.getElementById('pinWrap').style.display = 'block';
       document.getElementById('admMain').style.display = 'none';
       document.getElementById('admLogout').style.display = 'none';
-      document.getElementById('admSub').textContent = '90바이크 쇼룸';
+      document.getElementById('admSub').textContent = '샘플바이크 예시 쇼룸';
       pinInput = '';
       renderPinPad();
       renderPinDots();
@@ -6793,7 +7132,7 @@
       document.getElementById('pinWrap').style.display = 'none';
       document.getElementById('admMain').style.display = 'block';
       document.getElementById('admLogout').style.display = 'inline-block';
-      document.getElementById('admSub').textContent = '90바이크 쇼룸 · 로그인됨';
+      document.getElementById('admSub').textContent = '샘플바이크 예시 쇼룸 · 로그인됨';
       adminLoad();
     }
 
@@ -7180,7 +7519,7 @@
     };
 
     // ══════════════════════════════════════════════════════════════
-    //  90바이크 시네마 인트로 · 엔딩
+    //  샘플바이크 시네마 인트로 · 엔딩
     //  모의 정산 [확인] → 인트로 영상 → 간판 엔딩 컷 + 3가지 선택지
     // ══════════════════════════════════════════════════════════════
     const cinemaEl = document.getElementById('cinema');
@@ -7191,30 +7530,9 @@
     let cinemaDone = false;
     let cinemaFallback = null;
 
-    // 인트로 영상은 rider-repo/intro-90bike.mp4 (165만 바이트급) 로 직접 재생한다.
-    // 예전에는 번들 제약 때문에 2.2MB짜리 base64 data URL(intro-90bike.data.js)을 먼저 받았지만,
-    // 모바일 첫 로딩을 가볍게 하려고 실제 mp4 파일로 바꿨다. (파일이 없으면 기존 data URL 폴백)
-    let cinemaBlobTried = false;
-    function cinemaFallbackToBlob() {
-      const data = window.INTRO_90BIKE_VIDEO || '';
-      const i = data.indexOf('base64,');
-      if (i < 0) return false;
-      try {
-        const bin = atob(data.slice(i + 7));
-        const bytes = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-        const url = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
-        cinemaVideo.src = url;
-        cinemaVideo.load();
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-    if (cinemaVideo && window.INTRO_90BIKE_VIDEO) {
-      cinemaVideo.src = window.INTRO_90BIKE_VIDEO;
-      try { cinemaVideo.load(); } catch (e) {}
-    }
+    // 인트로 영상은 rider-repo/intro-sample-bike.mp4 (2.3MB 남짓) 를 직접 재생한다.
+    // 모바일 첫 로딩을 가볍게 하려고 실제 mp4 파일로 두었고, 재생이 안 되는 기기에서는
+    // 아래 startIntroFilm 의 2.5초 폴백이 엔딩 화면으로 넘겨 막히지 않게 한다.
 
     window.startIntroFilm = function () {
       if (!cinemaEl || !cinemaVideo) return;
@@ -7310,16 +7628,23 @@
       setTimeout(() => { try { openShopRoom(); } catch (e) {} }, 90);
     };
 
+    // 샘플바이크 엔딩 → 시뮬레이터 첫 대문(4종 랜덤 title)
+    window.cinemaToTitle = function () {
+      closeCinema();
+      window.shopPreview = false;
+      try { showShopCardIfNeeded(); } catch (e) {}
+      try { playTone(523, 392); } catch (e) {}
+      resetGame('title');
+      try {
+        const st = document.querySelector('.stage');
+        if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {}
+    };
+
     if (cinemaVideo) {
       cinemaVideo.addEventListener('ended', cinemaFinish);
-      cinemaVideo.addEventListener('error', function () {
-        // data URL을 막는 기기에서는 blob URL로 한 번 더 시도한다
-        if (!cinemaBlobTried && cinemaFallbackToBlob()) {
-          cinemaBlobTried = true;
-          return;
-        }
-        cinemaFinish();
-      });
+      // 코덱·로드 실패해도 엔딩 화면으로는 넘어가게
+      cinemaVideo.addEventListener('error', cinemaFinish);
     }
   </script>
 </body>
