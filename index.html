@@ -6509,6 +6509,8 @@
 
     // 완료 화면 '다시 한 번 고? 🚀' → 호야네 폰가게 광고 1회 → 첫 체험 화면(스마트폰을 누르는 화면).
     //  광고는 무한 루프 없이 한 번만, SKIP·종료·오류 어느 쪽이든 cover 로 복원한다.
+    //  소리: 버튼 클릭(사용자 제스처) 안에서 동기로 play() 하므로 소리 포함 재생을 먼저 시도하고,
+    //        브라우저/모바일 정책이 거부할 때만 음소거로 폴백 + '🔇 소리 켜기' 버튼 노출.
     var adOpen = false;
     var adClosed = false;
     function adEls() {
@@ -6539,15 +6541,26 @@
       stopAllSfx();
       adOpen = true;
       adClosed = false;
-      e.v.muted = true;            // 자동재생 정책: 음소거로 시작
       e.v.loop = false;            // 1회 재생
       try { e.v.currentTime = 0; } catch (err) {}
       if (e.bar) e.bar.style.width = '0%';
       e.ov.classList.add('show');
       document.body.classList.add('ad-open');
+
+      // 1) 소리 켜고 시작 — playHoyaneAd() 는 버튼 onclick 안에서 동기로 불리므로
+      //    사용자 제스처로 인정되어 대부분 브라우저·모바일에서 소리 포함 재생이 허용된다.
+      e.v.muted = false;
       adUi();
       var p = e.v.play();
-      if (p && p.catch) p.catch(function () {});
+      if (p && p.catch) {
+        p.catch(function () {
+          // 2) 폴백: 무음 재생만 허용된 경우 → 음소거로 재생하고 '🔇 소리 켜기' 버튼을 그대로 드러낸다.
+          e.v.muted = true;
+          adUi();
+          var p2 = e.v.play();
+          if (p2 && p2.catch) p2.catch(function () {});
+        });
+      }
       return true;
     }
     function closeAdDOM() {
